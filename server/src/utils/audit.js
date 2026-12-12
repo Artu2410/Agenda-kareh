@@ -41,6 +41,8 @@ export const auditActions = {
   billingInvoiceDeleted: 'BILLING_INVOICE_DELETED',
   billingPaymentCreated: 'BILLING_PAYMENT_CREATED',
   billingPaymentDeleted: 'BILLING_PAYMENT_DELETED',
+  cokibaReceiptCreated: 'COKIBA_RECEIPT_CREATED',
+  cokibaReceiptDeleted: 'COKIBA_RECEIPT_DELETED',
   obraSocialCreated: 'OBRA_SOCIAL_CREATED',
   obraSocialUpdated: 'OBRA_SOCIAL_UPDATED',
   obraSocialDeleted: 'OBRA_SOCIAL_DELETED',

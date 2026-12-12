@@ -254,7 +254,7 @@ const resolveInvoicePayer = async (prisma, { payerType, payerName, obraSocialId,
   };
 };
 
-const updateInvoicePaymentStatus = async (tx, invoiceId) => {
+export const updateInvoicePaymentStatus = async (tx, invoiceId) => {
   const [invoice, paymentAggregate] = await Promise.all([
     tx.billingInvoice.findUnique({
       where: { id: invoiceId },
@@ -761,10 +761,21 @@ export const deleteBillingPayment = async (req, res, prisma) => {
   try {
     const payment = await prisma.billingPayment.findUnique({
       where: { id },
+      include: { cokibaReceiptLine: { select: { receipt: { select: { receiptNumber: true } } } } },
     });
 
     if (!payment) {
       return res.status(404).json({ error: 'Cobro no encontrado' });
+    }
+
+    // Los cobros que vienen de un recibo COKIBA se borran borrando el recibo entero,
+    // para que el neto en caja y las demás facturas del recibo no queden descuadrados.
+    if (payment.cokibaReceiptLine) {
+      const receiptNumber = payment.cokibaReceiptLine.receipt?.receiptNumber;
+      const receiptLabel = receiptNumber ? `el recibo COKIBA ${receiptNumber}` : 'un recibo COKIBA';
+      return res.status(409).json({
+        error: `Este cobro es parte de ${receiptLabel}. Para corregirlo, eliminá el recibo.`,
+      });
     }
 
     const updatedInvoice = await prisma.$transaction(async (tx) => {

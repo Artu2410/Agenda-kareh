@@ -172,6 +172,30 @@ const invoiceShape = {
 export const createInvoiceBodySchema = z.object(invoiceShape).loose();
 export const updateInvoiceBodySchema = z.object(invoiceShape).loose();
 
+// ---------- Recibos COKIBA ----------
+const cokibaReceiptLineSchema = z.object({
+  obraSocialId: id(),
+  obraSocialName: text(200),
+  serviceMonth: text(20),
+  grossAmount: z.union([z.number().finite(), z.string().max(30)], { error: 'Monto bruto requerido' }),
+  invoiceId: id(),
+}).loose();
+
+export const createCokibaReceiptBodySchema = z.object({
+  receiptNumber: requiredText('El número de recibo', 60),
+  paymentDate: z.string({ error: 'La fecha de pago es obligatoria' }).max(40).refine(isParsableDate, 'Fecha inválida'),
+  account: text(60),
+  notes: text(2000),
+  netAmount: z.union([z.number().finite(), z.string().max(30)], { error: 'El neto depositado es obligatorio' }),
+  contributionAmount: amount(),
+  subsidyAmount: amount(),
+  bankFeeAmount: amount(),
+  coinsuranceAmount: amount(),
+  matriculaAmount: amount(),
+  otherDeductions: amount(),
+  lines: z.array(cokibaReceiptLineSchema).min(1, 'El recibo necesita al menos una obra social').max(100, 'Demasiadas líneas'),
+}).loose();
+
 export const addPaymentBodySchema = z.object({
   amount: z.union([z.number().finite(), z.string().max(30)], { error: 'Monto requerido' }),
   paymentMethod: text(60),
