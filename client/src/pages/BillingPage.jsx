@@ -17,6 +17,7 @@ import {
 import api from '../services/api';
 import { showErrorToast, showSuccessToast } from '../components/toastHelpers';
 import ReceiptsSection from '../components/documents/ReceiptsSection';
+import CokibaReceiptsSection from '../components/billing/CokibaReceiptsSection';
 
 const todayInputValue = () => new Date().toISOString().slice(0, 10);
 const currentMonthValue = () => new Date().toISOString().slice(0, 7);
@@ -978,6 +979,12 @@ const BillingPage = () => {
             </>
           )}
         </section>
+
+        <CokibaReceiptsSection
+          invoices={invoices}
+          obrasSociales={obraSocialOptions}
+          onChanged={() => fetchBillingData({ silent: true })}
+        />
 
         <ReceiptsSection />
       </div>
