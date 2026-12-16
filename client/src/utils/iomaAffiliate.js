@@ -6,18 +6,21 @@ export const IOMA_AFFILIATE_TYPES = {
   OBLIGATORIO: {
     key: 'OBLIGATORIO',
     label: 'Obligatorio',
+    shortLabel: 'Oblig.',
     rule: 'N° de afiliado numérico',
     className: 'border-blue-700 bg-blue-600 text-white',
   },
   INDIVIDUAL: {
     key: 'INDIVIDUAL',
     label: 'Individual',
+    shortLabel: 'Indiv.',
     rule: 'N° de afiliado que empieza con A–I',
     className: 'border-violet-700 bg-violet-600 text-white',
   },
   COLECTIVO: {
     key: 'COLECTIVO',
     label: 'Colectivo',
+    shortLabel: 'Colect.',
     rule: 'N° de afiliado que empieza con J–Z',
     className: 'border-orange-600 bg-orange-500 text-white',
   },
@@ -26,6 +29,7 @@ export const IOMA_AFFILIATE_TYPES = {
 export const IOMA_MISSING_AFFILIATE = {
   key: 'SIN_NUMERO',
   label: 'Falta N° afiliado',
+  shortLabel: 'Sin N° afil.',
   rule: 'Cargá el N° de afiliado para identificar el plan',
   className: 'border-rose-700 bg-rose-600 text-white',
 };
@@ -33,6 +37,7 @@ export const IOMA_MISSING_AFFILIATE = {
 export const IOMA_UNKNOWN_AFFILIATE = {
   key: 'DESCONOCIDO',
   label: 'N° afiliado inválido',
+  shortLabel: 'N° inválido',
   rule: 'Debe empezar con un número o con una letra A–Z',
   className: 'border-rose-700 bg-rose-600 text-white',
 };

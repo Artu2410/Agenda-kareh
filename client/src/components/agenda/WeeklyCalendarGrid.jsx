@@ -4,6 +4,7 @@ import { es } from 'date-fns/locale';
 import { Activity, Zap, Plus, CheckCircle2, Flag, AlertTriangle, CalendarClock, Banknote, Clock3 } from 'lucide-react';
 import { getCoverageLabel } from '@/utils/coverage';
 import { getAppointmentColorScheme } from './appointmentColors';
+import IomaAffiliateBadge from '../patients/IomaAffiliateBadge';
 
 const DAY_ORDER = [1, 2, 3, 4, 5, 6, 0];
 const DAY_OFFSET_MAP = { 1: 0, 2: 1, 3: 2, 4: 3, 5: 4, 6: 5, 0: 6 };
@@ -390,11 +391,14 @@ const WeeklyCalendarGrid = ({ currentDate, scrollContainerRef = null, onSlotClic
                           </div>
 
                           <div className="flex items-center justify-between gap-1">
+                            <div className="flex min-w-0 flex-wrap items-center gap-1">
                             {statusMeta.showCoverageBadge && (
                               <span className={`text-[9px] sm:text-[10px] font-extrabold px-1.5 py-0.5 rounded uppercase tracking-wider border ${statusMeta.coverageBorderClass} ${statusMeta.coverageBadgeClass}`}>
                                 {getCoverageLabel(app.patient?.healthInsurance, app.patient?.treatAsParticular)}
                               </span>
                             )}
+                            <IomaAffiliateBadge variant="compact" patient={app.patient} />
+                            </div>
                             <span className="text-[8px] sm:text-[9px] font-bold text-slate-400 whitespace-nowrap">
                               SESIÓN {app.isFirstSession ? 1 : app.sessionNumber}
                             </span>

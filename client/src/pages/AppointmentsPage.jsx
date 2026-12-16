@@ -8,6 +8,7 @@ import { buildAppointmentDailyPresentation } from '../components/agenda/appointm
 import MonthDayAppointmentsModal from '../components/agenda/MonthDayAppointmentsModal';
 import SlotTimersPanel from '../components/agenda/SlotTimersPanel';
 import AppointmentModal from '../components/AppointmentModal';
+import IomaAffiliateBadge from '../components/patients/IomaAffiliateBadge';
 import api from '../services/api'; 
 import toast from 'react-hot-toast';
 
@@ -361,7 +362,10 @@ const AppointmentsPage = () => {
 
       {/* Único contenedor de scroll de la agenda (vertical y horizontal). La grilla semanal
           no tiene scroll propio: sus cabeceras sticky se pegan a este contenedor. */}
-      <main ref={scrollContainerRef} className="calendar-page-scroll min-h-0 flex-1 overflow-auto overscroll-contain p-3 pt-2 sm:p-4">
+      <main ref={scrollContainerRef} className="calendar-page-scroll min-h-0 flex-1 overflow-auto overscroll-contain">
+        {/* El padding va adentro: si estuviera en el contenedor de scroll, las cabeceras sticky
+            se pegarían debajo de ese margen y se verían los turnos pasando por arriba. */}
+        <div className="p-3 pt-2 sm:p-4">
         {/* Los feriados y cierres no se listan arriba de la agenda: se ven en los días mismos
             y se administran desde Configuración. */}
         {viewMode === VIEW_MODE.week && !mobileAgendaViewport && (
@@ -504,6 +508,7 @@ const AppointmentsPage = () => {
                           <span>{badge.label}</span>
                         </span>
                       ))}
+                      <IomaAffiliateBadge patient={appointment.patient} />
                     </div>
 
                     {appointment.diagnosis && (
@@ -550,6 +555,7 @@ const AppointmentsPage = () => {
             )}
           </div>
         )}
+        </div>
       </main>
 
       {isAppointmentModalOpen && (

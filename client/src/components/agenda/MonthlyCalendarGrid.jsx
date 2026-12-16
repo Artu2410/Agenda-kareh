@@ -12,6 +12,7 @@ import {
 import { es } from 'date-fns/locale';
 import { Activity, AlertTriangle, CalendarClock, CheckCircle2, ChevronRight, Clock3, Zap, Banknote } from 'lucide-react';
 import { getCoverageLabel } from '@/utils/coverage';
+import IomaAffiliateBadge from '../patients/IomaAffiliateBadge';
 import { getAppointmentColorScheme } from './appointmentColors';
 
 const WEEKDAY_HEADERS = ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'];
@@ -274,6 +275,7 @@ const MonthlyCalendarGrid = ({
                               {getCoverageLabel(appointment.patient?.healthInsurance, appointment.patient?.treatAsParticular)}
                             </span>
                           )}
+                          <IomaAffiliateBadge variant="compact" patient={appointment.patient} className="ml-1" />
                         </div>
                         <div className="flex flex-col items-end gap-1">
                           {statusMeta.icon}
@@ -429,6 +431,7 @@ const MonthlyCalendarGrid = ({
                               {getCoverageLabel(appointment.patient?.healthInsurance, appointment.patient?.treatAsParticular)}
                             </span>
                           )}
+                          <IomaAffiliateBadge variant="compact" patient={appointment.patient} className="ml-1" />
                           <div className="flex flex-wrap justify-end gap-1">
                             {appointment.paidInAdvance && (
                               <span className="inline-flex items-center gap-1 rounded-full bg-emerald-100 px-2 py-1 text-[10px] font-black uppercase tracking-[0.16em] text-emerald-700">

@@ -2,6 +2,37 @@ import { createInternalError, createPublicError } from '../errors/AppError.js';
 import { auditActions, safeWriteAuditLog } from '../utils/audit.js';
 import { buildProfessionalPatientWhere } from '../utils/accessScope.js';
 
+// Cada folio del libro de actas físico tiene lugar para 32 pacientes.
+export const PATIENTS_PER_ACTA_FOLIO = 32;
+
+const parseFolioNumber = (folio) => {
+  const match = String(folio ?? '').trim().match(/^\d+$/);
+  return match ? Number(match[0]) : null;
+};
+
+/**
+ * Próximo folio libre: el último folio numérico usado si todavía tiene lugar,
+ * o el siguiente si ya tiene 32 pacientes. Sin folios previos arranca en 1.
+ */
+export const computeNextActaFolio = (folios = []) => {
+  const counts = new Map();
+  folios.forEach((folio) => {
+    const number = parseFolioNumber(folio);
+    if (number !== null) counts.set(number, (counts.get(number) || 0) + 1);
+  });
+  if (!counts.size) return '1';
+  const lastFolio = Math.max(...counts.keys());
+  return String(counts.get(lastFolio) >= PATIENTS_PER_ACTA_FOLIO ? lastFolio + 1 : lastFolio);
+};
+
+const assignNextActaFolio = async (prisma) => {
+  const rows = await prisma.patient.findMany({
+    where: { actaBookRecordedAt: { not: null }, actaBookFolio: { not: null } },
+    select: { actaBookFolio: true },
+  });
+  return computeNextActaFolio(rows.map((row) => row.actaBookFolio));
+};
+
 /**
  * Marca (o desmarca) que el paciente ya se pasó al libro de actas físico,
  * para no copiarlo dos veces.
@@ -19,11 +50,16 @@ export const setActaBookStatus = async (req, res, prisma) => {
       throw createPublicError(404, 'Paciente no encontrado');
     }
 
+    // Al pasarlo al libro sin folio, se asigna solo (cada 32 pacientes cambia de folio).
+    // Si ya estaba pasado, el folio que mande el usuario se respeta tal cual (edición manual).
+    const isNewRecord = recorded && !patient.actaBookRecordedAt;
+    const resolvedFolio = folio || (isNewRecord ? await assignNextActaFolio(prisma) : null);
+
     const data = recorded
       ? {
         // Si ya estaba marcado se conserva la fecha original; solo se corrige el folio.
         actaBookRecordedAt: patient.actaBookRecordedAt || new Date(),
-        actaBookFolio: folio || null,
+        actaBookFolio: resolvedFolio,
       }
       : { actaBookRecordedAt: null, actaBookFolio: null };
 

@@ -3,12 +3,14 @@ import express from 'express';
 import request from 'supertest';
 import createPatientRoutes from '../src/routes/patient.routes.js';
 import { errorHandler } from '../src/middlewares/errorHandler.js';
+import { computeNextActaFolio } from '../src/controllers/actaBook.controller.js';
 
 const PATIENT_ID = 'cmpatient000000000000001';
 
-const buildPrisma = (current = { id: PATIENT_ID, actaBookRecordedAt: null, actaBookFolio: null }) => ({
+const buildPrisma = (current = { id: PATIENT_ID, actaBookRecordedAt: null, actaBookFolio: null }, existingFolios = []) => ({
   patient: {
     findFirst: jest.fn().mockResolvedValue(current),
+    findMany: jest.fn().mockResolvedValue(existingFolios.map((actaBookFolio) => ({ actaBookFolio }))),
     update: jest.fn(async ({ data }) => ({ id: PATIENT_ID, ...data })),
   },
   auditLog: { create: jest.fn().mockResolvedValue({}) },
@@ -22,6 +24,38 @@ const buildApp = (prisma) => {
   app.use(errorHandler);
   return app;
 };
+
+describe('folio automático del libro de actas', () => {
+  it('arranca en 1, sigue en el último folio y salta cada 32 pacientes', () => {
+    expect(computeNextActaFolio([])).toBe('1');
+    expect(computeNextActaFolio(Array(31).fill('1'))).toBe('1');
+    expect(computeNextActaFolio(Array(32).fill('1'))).toBe('2');
+    expect(computeNextActaFolio([...Array(32).fill('1'), '2', 'A-3'])).toBe('2');
+  });
+
+  it('asigna el folio al marcar sin folio', async () => {
+    const prisma = buildPrisma(undefined, Array(32).fill('5'));
+
+    const response = await request(buildApp(prisma))
+      .patch(`/api/patients/${PATIENT_ID}/acta-book`)
+      .send({ recorded: true, folio: null })
+      .expect(200);
+
+    expect(response.body.actaBookFolio).toBe('6');
+  });
+
+  it('no reasigna si ya estaba pasado y el usuario borra el folio', async () => {
+    const prisma = buildPrisma({ id: PATIENT_ID, actaBookRecordedAt: new Date(), actaBookFolio: '3' }, ['3']);
+
+    await request(buildApp(prisma))
+      .patch(`/api/patients/${PATIENT_ID}/acta-book`)
+      .send({ recorded: true, folio: null })
+      .expect(200);
+
+    expect(prisma.patient.update.mock.calls[0][0].data.actaBookFolio).toBeNull();
+    expect(prisma.patient.findMany).not.toHaveBeenCalled();
+  });
+});
 
 describe('libro de actas', () => {
   it('marca al paciente como pasado al libro con folio', async () => {
