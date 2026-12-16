@@ -181,7 +181,7 @@ const MonthlyCalendarGrid = ({
         <div>
           <p className="text-xs font-black uppercase tracking-[0.25em] text-teal-600">Vista mensual</p>
           <p className="mt-1 text-sm font-semibold text-slate-500">
-            Toca un turno para editarlo, usa Ver más para ver la lista completa del día o Abrir semana para gestionar horarios.
+            Toca un turno para editarlo, usa Ver más para ver la lista completa del día o Ver día para abrir la agenda de ese día.
           </p>
         </div>
 
@@ -314,7 +314,7 @@ const MonthlyCalendarGrid = ({
                 onClick={() => onOpenWeek(day)}
                 className="mt-3 inline-flex min-h-11 w-full items-center justify-center gap-1 rounded-full border border-slate-200 bg-white px-3 py-2 text-[11px] font-black uppercase tracking-[0.18em] text-slate-500 transition hover:border-teal-500 hover:text-teal-600"
               >
-                Abrir semana
+                Ver día
                 <ChevronRight size={14} />
               </button>
             </div>
@@ -475,7 +475,7 @@ const MonthlyCalendarGrid = ({
                     <div className={`inline-flex items-center gap-1 text-[11px] font-black uppercase tracking-[0.18em] ${
                       isCurrentMonth ? 'text-slate-400' : 'text-slate-300'
                     }`}>
-                      Abrir semana
+                      Ver día
                       <ChevronRight size={14} />
                     </div>
                   )}

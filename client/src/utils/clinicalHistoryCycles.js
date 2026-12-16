@@ -164,7 +164,7 @@ export const findAutoFixableEntries = (cycles, entries) => {
 /** Solo si se marcó "Abandonó tratamiento" en un turno del ciclo. */
 export const buildAbandonMessage = (cycle) => {
   if (!cycle || cycle.abandonedAtSession == null) return null;
-  return `PACIENTE ABANDONA TRATAMIENTO EN LA SESIÓN ${cycle.abandonedAtSession} SIN AVISAR`;
+  return `PACIENTE ABANDONA TRATAMIENTO EN LA SESIÓN ${cycle.abandonedAtSession}`;
 };
 
 /** Aviso de abandono por ficha: va en la primera ficha de cada ciclo cortado. */

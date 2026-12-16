@@ -49,7 +49,7 @@ const findClosestTimeSlotIndex = (timeSlots, currentMinutes) => {
 const sortSchedules = (workSchedule = []) =>
   [...workSchedule].sort((a, b) => DAY_ORDER.indexOf(a.dayOfWeek) - DAY_ORDER.indexOf(b.dayOfWeek));
 
-const WeeklyCalendarGrid = ({ currentDate, scrollContainerRef = null, onSlotClick, appointments, workSchedule = [], selectedProfessional = null, currentTime, capacityPerSlot = 5, closedDays = [] }) => {
+const WeeklyCalendarGrid = ({ currentDate, visibleDate = null, scrollContainerRef = null, onSlotClick, appointments, workSchedule = [], selectedProfessional = null, currentTime, capacityPerSlot = 5, closedDays = [] }) => {
   const gridRef = useRef(null);
   const autoScrolledWeekRef = useRef(null);
   const closedDayByDate = new Map(closedDays.map((entry) => [entry.date, entry]));
@@ -163,7 +163,26 @@ const WeeklyCalendarGrid = ({ currentDate, scrollContainerRef = null, onSlotClic
     };
   };
 
+  const visibleDateKey = visibleDate ? format(visibleDate, 'yyyy-MM-dd') : null;
+
+  // Vista Día: sólo la columna de ese día (con su horario, o el horario por defecto si no atiende).
+  const daySchedule = useMemo(() => (
+    visibleDate ? workSchedule.filter((item) => item.dayOfWeek === visibleDate.getDay()) : workSchedule
+  ), [visibleDate, workSchedule]);
+
   const dayColumns = useMemo(() => {
+    if (visibleDate) {
+      const schedule = daySchedule[0];
+      return [{
+        dayOfWeek: visibleDate.getDay(),
+        startTime: schedule?.startTime || '08:00',
+        endTime: schedule?.endTime || '20:30',
+        ...(schedule || {}),
+        date: visibleDate,
+        hasConfiguredSchedule: Boolean(schedule),
+      }];
+    }
+
     const sortedSchedule = sortSchedules(workSchedule);
 
     if (!sortedSchedule.length) {
@@ -181,10 +200,10 @@ const WeeklyCalendarGrid = ({ currentDate, scrollContainerRef = null, onSlotClic
       date: addDays(currentDate, DAY_OFFSET_MAP[schedule.dayOfWeek]),
       hasConfiguredSchedule: true,
     }));
-  }, [currentDate, workSchedule]);
+  }, [currentDate, daySchedule, visibleDate, workSchedule]);
 
   const timeSlots = useMemo(() => {
-    if (!workSchedule.length) {
+    if (!daySchedule.length) {
       const appointmentStarts = appointments.map((item) => parseTimeToMinutes(item.time));
       const appointmentEnds = appointmentStarts.map((minutes) => minutes + SLOT_STEP_MINUTES);
 
@@ -207,7 +226,7 @@ const WeeklyCalendarGrid = ({ currentDate, scrollContainerRef = null, onSlotClic
 
     const activeMinutes = new Set();
 
-    workSchedule.forEach((item) => {
+    daySchedule.forEach((item) => {
       const start = parseTimeToMinutes(item.startTime);
       const end = parseTimeToMinutes(item.endTime);
 
@@ -223,9 +242,9 @@ const WeeklyCalendarGrid = ({ currentDate, scrollContainerRef = null, onSlotClic
     return [...activeMinutes]
       .sort((a, b) => a - b)
       .map((minutes) => formatMinutesToTime(minutes));
-  }, [appointments, workSchedule]);
+  }, [appointments, daySchedule]);
 
-  const weekKey = format(currentDate, 'yyyy-MM-dd');
+  const weekKey = visibleDateKey || format(currentDate, 'yyyy-MM-dd');
 
   // Lleva la vista a la hora actual sólo al abrir una semana distinta. Antes se ejecutaba con
   // cada tick del reloj (cada minuto) y con cada refresco de turnos, y le movía la vista al usuario.

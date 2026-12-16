@@ -522,7 +522,7 @@ const AppointmentModal = ({ isOpen, onClose, onSave, onDelete, onRefresh, select
                           <p className="text-[9px] font-black uppercase tracking-widest text-amber-800">Paciente abandonó tratamiento</p>
                           <p className="mt-1 text-[11px] font-semibold text-slate-600">
                             Marcalo en la última sesión a la que vino. En la historia clínica aparece
-                            {' '}<b>PACIENTE ABANDONA TRATAMIENTO EN LA SESIÓN {appointment?.sessionNumber || 'X'} SIN AVISAR</b>.
+                            {' '}<b>PACIENTE ABANDONA TRATAMIENTO EN LA SESIÓN {appointment?.sessionNumber || 'X'}</b>.
                           </p>
                         </div>
                         <button

@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react';
-import { format, startOfWeek, startOfMonth, endOfMonth, addDays, addWeeks, addMonths, subWeeks, subMonths, isValid, isSameDay, isToday } from 'date-fns';
+import { format, startOfWeek, startOfMonth, endOfMonth, addDays, addWeeks, addMonths, subWeeks, subMonths, isValid, isSameDay, isToday, parseISO } from 'date-fns';
 import { es } from 'date-fns/locale';
-import { ChevronLeft, ChevronRight, Loader2, UserRound, CalendarClock, Clock } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Loader2, UserRound, CalendarClock, CalendarDays, Clock } from 'lucide-react';
 import WeeklyCalendarGrid from '../components/agenda/WeeklyCalendarGrid';
 import MonthlyCalendarGrid from '../components/agenda/MonthlyCalendarGrid';
 import { buildAppointmentDailyPresentation } from '../components/agenda/appointmentVisuals.jsx';
@@ -25,11 +25,39 @@ const DEFAULT_AGENDA_CONFIG = {
 };
 
 const VIEW_MODE = {
+  day: 'day',
   week: 'week',
   month: 'month',
 };
 
-const getRangeForView = (date, viewMode) => {
+const VIEW_OPTIONS = [
+  { mode: VIEW_MODE.day, label: 'Día' },
+  { mode: VIEW_MODE.week, label: 'Semanal' },
+  { mode: VIEW_MODE.month, label: 'Mensual' },
+];
+
+// Vista y fecha se recuerdan en la pestaña: al volver a la agenda se sigue donde estaba.
+const AGENDA_VIEW_STORAGE_KEY = 'agenda:view';
+
+const readStoredAgendaView = () => {
+  try {
+    const stored = JSON.parse(window.sessionStorage.getItem(AGENDA_VIEW_STORAGE_KEY) || 'null');
+    const date = stored?.date ? parseISO(stored.date) : null;
+    return {
+      viewMode: Object.values(VIEW_MODE).includes(stored?.viewMode) ? stored.viewMode : VIEW_MODE.week,
+      date: date && isValid(date) ? date : new Date(),
+    };
+  } catch {
+    return { viewMode: VIEW_MODE.week, date: new Date() };
+  }
+};
+
+const getRangeForView = (date, viewMode, isMobile = false) => {
+  // En el celular la vista diaria trae la semana entera para mostrar los turnos por día arriba.
+  if (viewMode === VIEW_MODE.day && !isMobile) {
+    return { startDate: date, endDate: date };
+  }
+
   if (viewMode === VIEW_MODE.month) {
     return {
       startDate: startOfMonth(date),
@@ -45,8 +73,9 @@ const getRangeForView = (date, viewMode) => {
 };
 
 const AppointmentsPage = () => {
-  const [viewMode, setViewMode] = useState(VIEW_MODE.week);
-  const [currentDate, setCurrentDate] = useState(new Date());
+  const [initialView] = useState(readStoredAgendaView);
+  const [viewMode, setViewMode] = useState(initialView.viewMode);
+  const [currentDate, setCurrentDate] = useState(initialView.date);
   const [appointments, setAppointments] = useState([]);
   const [calendarEntries, setCalendarEntries] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -56,6 +85,7 @@ const AppointmentsPage = () => {
   const [selectedMonthDay, setSelectedMonthDay] = useState(null);
   const [professionals, setProfessionals] = useState([]);
   const [selectedProfessionalId, setSelectedProfessionalId] = useState('');
+  const [professionalsLoaded, setProfessionalsLoaded] = useState(false);
   const [currentTime, setCurrentTime] = useState(new Date());
   const [agendaConfig, setAgendaConfig] = useState(DEFAULT_AGENDA_CONFIG);
   const [mobileAgendaViewport, setMobileAgendaViewport] = useState(isMobileAgendaViewport);
@@ -71,10 +101,20 @@ const AppointmentsPage = () => {
     () => startOfWeek(currentDate, { weekStartsOn: 1 }),
     [currentDate]
   );
-  const viewTitle = viewMode === VIEW_MODE.month ? 'Agenda Mensual' : 'Agenda Semanal';
+  // En el celular, Día y Semana usan la misma vista diaria con la tira de días.
+  const showMobileDayList = mobileAgendaViewport && viewMode !== VIEW_MODE.month;
+  const isDesktopDayView = viewMode === VIEW_MODE.day && !mobileAgendaViewport;
+  const viewTitle = viewMode === VIEW_MODE.month
+    ? 'Agenda Mensual'
+    : viewMode === VIEW_MODE.day ? 'Agenda del Día' : 'Agenda Semanal';
+  const currentDateKey = format(currentDate, 'yyyy-MM-dd');
   const currentRangeLabel = useMemo(() => {
     if (viewMode === VIEW_MODE.month) {
       return format(currentDate, 'MMMM yyyy', { locale: es });
+    }
+
+    if (viewMode === VIEW_MODE.day && !mobileAgendaViewport) {
+      return format(currentDate, "EEEE d 'de' MMMM yyyy", { locale: es });
     }
 
     if (mobileAgendaViewport) {
@@ -120,6 +160,7 @@ const AppointmentsPage = () => {
     try {
       const response = await api.get('/professionals');
       const list = response.data || [];
+      setProfessionalsLoaded(true);
       setProfessionals(list);
 
       if (!list.length) {
@@ -135,6 +176,7 @@ const AppointmentsPage = () => {
         return exists ? currentId : fallbackProfessional.id;
       });
     } catch {
+      setProfessionalsLoaded(true);
       toast.error('No se pudo cargar el staff profesional');
     }
   }, []);
@@ -160,30 +202,30 @@ const AppointmentsPage = () => {
     if (hasLoadedOnceRef.current) setRefreshing(true);
     else setLoading(true);
     try {
-      const { startDate, endDate } = getRangeForView(date, mode);
-      
-      const response = await api.get('/appointments/week', {
-        params: {
-          startDate: format(startDate, 'yyyy-MM-dd'),
-          endDate: format(endDate, 'yyyy-MM-dd'),
-          ...(selectedProfessionalId ? { professionalId: selectedProfessionalId } : {})
-        }
-      });
-      
-      if (requestId !== fetchRequestIdRef.current) return;
-      setAppointments(response.data || []);
-      try {
-        const calendarResponse = await api.get('/agenda/calendar-entries', {
+      const { startDate, endDate } = getRangeForView(date, mode, isMobileAgendaViewport());
+      const professionalParams = selectedProfessionalId ? { professionalId: selectedProfessionalId } : {};
+
+      // Turnos y feriados/cierres se piden a la vez (antes iban uno detrás del otro).
+      const [response, calendarEntriesData] = await Promise.all([
+        api.get('/appointments/week', {
+          params: {
+            startDate: format(startDate, 'yyyy-MM-dd'),
+            endDate: format(endDate, 'yyyy-MM-dd'),
+            ...professionalParams,
+          },
+        }),
+        api.get('/agenda/calendar-entries', {
           params: {
             from: format(startDate, 'yyyy-MM-dd'),
             to: format(endDate, 'yyyy-MM-dd'),
-            ...(selectedProfessionalId ? { professionalId: selectedProfessionalId } : {}),
+            ...professionalParams,
           },
-        });
-        if (requestId === fetchRequestIdRef.current) setCalendarEntries(calendarResponse.data || []);
-      } catch {
-        if (requestId === fetchRequestIdRef.current) setCalendarEntries([]);
-      }
+        }).then((calendarResponse) => calendarResponse.data || []).catch(() => []),
+      ]);
+
+      if (requestId !== fetchRequestIdRef.current) return;
+      setAppointments(response.data || []);
+      setCalendarEntries(calendarEntriesData);
     } catch {
       toast.error("Error al cargar agenda");
     } finally {
@@ -217,17 +259,28 @@ const AppointmentsPage = () => {
     return () => window.removeEventListener('resize', handleResize);
   }, []);
 
+  // Se espera a tener el profesional: antes se pedía la agenda dos veces al entrar
+  // (una sin profesional y otra con él).
   useEffect(() => {
+    if (!professionalsLoaded) return;
     if (!selectedProfessionalId && professionals.length) return;
     fetchAppointments(currentDate, viewMode);
-  }, [currentDate, fetchAppointments, professionals.length, selectedProfessionalId, viewMode]);
+  }, [currentDate, fetchAppointments, professionals.length, professionalsLoaded, selectedProfessionalId, viewMode]);
+
+  useEffect(() => {
+    try {
+      window.sessionStorage.setItem(AGENDA_VIEW_STORAGE_KEY, JSON.stringify({ viewMode, date: currentDateKey }));
+    } catch {
+      // sessionStorage puede no estar disponible (modo privado); no es crítico.
+    }
+  }, [currentDateKey, viewMode]);
 
   const refreshAppointments = useCallback(() => {
     fetchAppointments(currentDate, viewMode);
   }, [currentDate, fetchAppointments, viewMode]);
 
   const scrollMobileDayIntoView = useCallback((date) => {
-    if (!mobileAgendaViewport || viewMode !== VIEW_MODE.week) return;
+    if (!showMobileDayList) return;
 
     const dateKey = format(date, 'yyyy-MM-dd');
     const dayElement = mobileDayRefs.current.get(dateKey);
@@ -238,17 +291,17 @@ const AppointmentsPage = () => {
         inline: 'center',
       });
     }
-  }, [mobileAgendaViewport, viewMode]);
+  }, [showMobileDayList]);
 
   useEffect(() => {
-    if (!mobileAgendaViewport || viewMode !== VIEW_MODE.week) return undefined;
+    if (!showMobileDayList) return undefined;
 
     const frameId = window.requestAnimationFrame(() => {
       scrollMobileDayIntoView(currentDate);
     });
 
     return () => window.cancelAnimationFrame(frameId);
-  }, [currentDate, mobileAgendaViewport, scrollMobileDayIntoView, viewMode]);
+  }, [currentDate, scrollMobileDayIntoView, showMobileDayList]);
 
   const navigatePeriod = useCallback((direction) => {
     setCurrentDate((previous) => {
@@ -256,7 +309,7 @@ const AppointmentsPage = () => {
         return direction > 0 ? addMonths(previous, 1) : subMonths(previous, 1);
       }
 
-      if (mobileAgendaViewport) {
+      if (mobileAgendaViewport || viewMode === VIEW_MODE.day) {
         return addDays(previous, direction > 0 ? 1 : -1);
       }
 
@@ -267,17 +320,30 @@ const AppointmentsPage = () => {
   const handleGoToToday = useCallback(() => {
     setSelectedMonthDay(null);
     setCurrentDate(new Date());
-    setViewMode(VIEW_MODE.week);
+    setViewMode((current) => (current === VIEW_MODE.month ? VIEW_MODE.week : current));
   }, []);
+
+  const handleJumpToDate = useCallback((value) => {
+    const nextDate = value ? parseISO(value) : null;
+    if (!nextDate || !isValid(nextDate)) return;
+    setSelectedMonthDay(null);
+    setCurrentDate(nextDate);
+  }, []);
+
+  const dayViewAppointments = useMemo(() => (
+    isDesktopDayView
+      ? appointments.filter((appointment) => String(appointment.date || '').split('T')[0] === currentDateKey)
+      : appointments
+  ), [appointments, currentDateKey, isDesktopDayView]);
 
   const handleMonthDayOpen = useCallback((date) => {
     setSelectedMonthDay(date);
   }, []);
 
-  const handleMonthWeekOpen = useCallback((date) => {
+  const handleMonthDayView = useCallback((date) => {
     setSelectedMonthDay(null);
     setCurrentDate(date);
-    setViewMode(VIEW_MODE.week);
+    setViewMode(VIEW_MODE.day);
   }, []);
 
   const handleSlotClick = (data) => {
@@ -313,6 +379,17 @@ const AppointmentsPage = () => {
               <h2 className="px-4 text-center text-sm font-bold capitalize sm:text-[15px]">{currentRangeLabel}</h2>
               <button type="button" onClick={() => navigatePeriod(1)} className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-md p-2 hover:bg-white" aria-label="Período siguiente"><ChevronRight size={18} /></button>
             </div>
+            <label className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-1 shadow-sm focus-within:ring-2 focus-within:ring-teal-500">
+              <CalendarDays size={16} className="shrink-0 text-teal-600" />
+              <span className="sr-only">Ir a fecha</span>
+              <input
+                type="date"
+                aria-label="Ir a fecha"
+                value={currentDateKey}
+                onChange={(event) => handleJumpToDate(event.target.value)}
+                className="bg-transparent text-sm font-bold text-slate-700 outline-none"
+              />
+            </label>
             <button
               type="button"
               onClick={handleGoToToday}
@@ -321,24 +398,19 @@ const AppointmentsPage = () => {
               Hoy
             </button>
             <div className="flex flex-wrap items-center rounded-xl border border-slate-200 bg-white p-1 shadow-sm">
-              <button
-                type="button"
-                onClick={() => setViewMode(VIEW_MODE.week)}
-                className={`min-h-11 rounded-lg px-4 py-2 text-xs font-black uppercase tracking-wide transition ${
-                  viewMode === VIEW_MODE.week ? 'bg-teal-600 text-white shadow-sm' : 'text-slate-500 hover:bg-slate-100'
-                }`}
-              >
-                Semanal
-              </button>
-              <button
-                type="button"
-                onClick={() => setViewMode(VIEW_MODE.month)}
-                className={`min-h-11 rounded-lg px-4 py-2 text-xs font-black uppercase tracking-wide transition ${
-                  viewMode === VIEW_MODE.month ? 'bg-teal-600 text-white shadow-sm' : 'text-slate-500 hover:bg-slate-100'
-                }`}
-              >
-                Mensual
-              </button>
+              {VIEW_OPTIONS.map((option) => (
+                <button
+                  key={option.mode}
+                  type="button"
+                  aria-pressed={viewMode === option.mode}
+                  onClick={() => setViewMode(option.mode)}
+                  className={`min-h-11 rounded-lg px-4 py-2 text-xs font-black uppercase tracking-wide transition ${
+                    viewMode === option.mode ? 'bg-teal-600 text-white shadow-sm' : 'text-slate-500 hover:bg-slate-100'
+                  }`}
+                >
+                  {option.label}
+                </button>
+              ))}
             </div>
           </div>
           <div className="flex w-full min-h-11 items-center gap-2 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 xl:w-auto">
@@ -368,7 +440,7 @@ const AppointmentsPage = () => {
         <div className="p-3 pt-2 sm:p-4">
         {/* Los feriados y cierres no se listan arriba de la agenda: se ven en los días mismos
             y se administran desde Configuración. */}
-        {viewMode === VIEW_MODE.week && !mobileAgendaViewport && (
+        {viewMode !== VIEW_MODE.month && !mobileAgendaViewport && (
           <SlotTimersPanel
             currentTime={currentTime}
             appointments={appointments}
@@ -385,8 +457,8 @@ const AppointmentsPage = () => {
         )}
 
         {loading ? <div className="flex justify-center h-full items-center"><Loader2 className="animate-spin text-teal-500" size={40}/></div> : (
-          <div className={`relative rounded-2xl border bg-white shadow-sm ${viewMode === VIEW_MODE.week && !mobileAgendaViewport ? 'min-w-fit' : 'min-w-0 overflow-hidden'}`}>
-        {viewMode === VIEW_MODE.week && mobileAgendaViewport ? (
+          <div className={`relative rounded-2xl border bg-white shadow-sm ${viewMode !== VIEW_MODE.month && !mobileAgendaViewport ? 'min-w-fit' : 'min-w-0 overflow-hidden'}`}>
+        {showMobileDayList ? (
           <div className="space-y-3 p-4">
               <div className="sticky top-0 z-10 -mx-4 border-b border-slate-200 bg-white/95 px-4 pb-3 pt-3 backdrop-blur">
                 <div className="space-y-3">
@@ -530,12 +602,13 @@ const AppointmentsPage = () => {
                 );
               })}
               </div>
-            ) : viewMode === VIEW_MODE.week ? (
+            ) : viewMode !== VIEW_MODE.month ? (
               <WeeklyCalendarGrid
                 currentDate={currentWeek}
+                visibleDate={isDesktopDayView ? currentDate : null}
                 scrollContainerRef={scrollContainerRef}
                 onSlotClick={handleSlotClick}
-                appointments={appointments}
+                appointments={dayViewAppointments}
                 workSchedule={selectedWorkSchedule}
                 selectedProfessional={selectedProfessional}
                 currentTime={currentTime}
@@ -550,7 +623,7 @@ const AppointmentsPage = () => {
                 selectedProfessional={selectedProfessional}
                 onAppointmentClick={handleSlotClick}
                 onDayOpen={handleMonthDayOpen}
-                onOpenWeek={handleMonthWeekOpen}
+                onOpenWeek={handleMonthDayView}
               />
             )}
           </div>

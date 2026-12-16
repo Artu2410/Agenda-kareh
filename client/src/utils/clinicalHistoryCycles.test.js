@@ -124,7 +124,7 @@ describe('historia clínica y turnos', () => {
       entry('a', '2026-09-01'), entry('b', '2026-09-05'), entry('c', '2026-11-12'),
     ]);
     expect([...messages.entries()]).toEqual([
-      ['a', 'PACIENTE ABANDONA TRATAMIENTO EN LA SESIÓN 3 SIN AVISAR'],
+      ['a', 'PACIENTE ABANDONA TRATAMIENTO EN LA SESIÓN 3'],
     ]);
   });
 
