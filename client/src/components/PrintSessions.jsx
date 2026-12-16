@@ -2,7 +2,7 @@ import React, { useRef } from 'react';
 import { format } from 'date-fns';
 import { es } from 'date-fns/locale';
 import { X, Printer, Download } from 'lucide-react';
-import html2canvas from 'html2canvas';
+
 import { getCoverageLabel, isParticularCoverage } from '../utils/coverage';
 
 const UNKNOWN_BIRTHDATE = '1900-01-01';
@@ -505,6 +505,8 @@ const PrintSessions = ({ isOpen, onClose, appointments, patientData, diagnosis, 
     if (!ticketRef.current) return;
 
     try {
+      // Carga diferida: html2canvas pesa ~200 kB y sólo se usa al descargar el ticket.
+      const { default: html2canvas } = await import('html2canvas');
       const canvas = await html2canvas(ticketRef.current, {
         scale: 3,
         useCORS: true,

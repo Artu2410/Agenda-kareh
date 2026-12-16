@@ -59,6 +59,10 @@ const AppointmentsPage = () => {
   const [agendaConfig, setAgendaConfig] = useState(DEFAULT_AGENDA_CONFIG);
   const [mobileAgendaViewport, setMobileAgendaViewport] = useState(isMobileAgendaViewport);
   const mobileDayRefs = useRef(new Map());
+  const scrollContainerRef = useRef(null);
+  const hasLoadedOnceRef = useRef(false);
+  const fetchRequestIdRef = useRef(0);
+  const [refreshing, setRefreshing] = useState(false);
 
   const selectedProfessional = professionals.find((professional) => professional.id === selectedProfessionalId) || null;
   const selectedWorkSchedule = selectedProfessional?.workSchedule || [];
@@ -148,7 +152,12 @@ const AppointmentsPage = () => {
 
   const fetchAppointments = useCallback(async (date, mode = viewMode) => {
     if (!date || !isValid(date)) return;
-    setLoading(true);
+    // Sólo la primera carga muestra el spinner a pantalla completa. Los refrescos posteriores
+    // mantienen la grilla montada para no perder la posición de scroll del usuario.
+    const requestId = fetchRequestIdRef.current + 1;
+    fetchRequestIdRef.current = requestId;
+    if (hasLoadedOnceRef.current) setRefreshing(true);
+    else setLoading(true);
     try {
       const { startDate, endDate } = getRangeForView(date, mode);
       
@@ -160,6 +169,7 @@ const AppointmentsPage = () => {
         }
       });
       
+      if (requestId !== fetchRequestIdRef.current) return;
       setAppointments(response.data || []);
       try {
         const calendarResponse = await api.get('/agenda/calendar-entries', {
@@ -169,13 +179,19 @@ const AppointmentsPage = () => {
             ...(selectedProfessionalId ? { professionalId: selectedProfessionalId } : {}),
           },
         });
-        setCalendarEntries(calendarResponse.data || []);
+        if (requestId === fetchRequestIdRef.current) setCalendarEntries(calendarResponse.data || []);
       } catch {
-        setCalendarEntries([]);
+        if (requestId === fetchRequestIdRef.current) setCalendarEntries([]);
       }
     } catch {
       toast.error("Error al cargar agenda");
-    } finally { setLoading(false); }
+    } finally {
+      if (requestId === fetchRequestIdRef.current) {
+        hasLoadedOnceRef.current = true;
+        setLoading(false);
+        setRefreshing(false);
+      }
+    }
   }, [selectedProfessionalId, viewMode]);
 
   useEffect(() => {
@@ -275,11 +291,16 @@ const AppointmentsPage = () => {
   };
 
   return (
-    <div className="flex min-h-dvh min-w-0 flex-col overflow-hidden bg-slate-100">
-      <header className="z-10 border-b bg-white px-3 pb-3 pt-4 shadow-sm sm:p-4 sm:pt-16">
+    <div className="flex h-dvh min-w-0 flex-col overflow-hidden bg-slate-100">
+      <header className="z-10 shrink-0 border-b bg-white px-3 pb-3 pt-4 shadow-sm sm:p-4 sm:pt-16">
         <div className="flex flex-col gap-3 xl:flex-row xl:items-center xl:justify-between">
           <div className="flex flex-col gap-3 lg:flex-row lg:flex-wrap lg:items-center">
-            <h1 className="text-lg font-black italic uppercase text-slate-800 sm:text-xl">{viewTitle}</h1>
+            <h1 className="flex items-center gap-2 text-lg font-black italic uppercase text-slate-800 sm:text-xl">
+              {viewTitle}
+              {refreshing && (
+                <Loader2 size={16} className="animate-spin text-teal-500" aria-label="Actualizando agenda" />
+              )}
+            </h1>
             <div className="rounded-lg bg-slate-100 px-3 py-1">
               <div className="flex items-center gap-2">
                 <Clock size={16} className="text-teal-600" />
@@ -338,7 +359,9 @@ const AppointmentsPage = () => {
         </div>
       </header>
 
-      <main className="flex-1 overflow-auto p-3 pt-2 sm:p-4">
+      {/* Único contenedor de scroll de la agenda (vertical y horizontal). La grilla semanal
+          no tiene scroll propio: sus cabeceras sticky se pegan a este contenedor. */}
+      <main ref={scrollContainerRef} className="calendar-page-scroll min-h-0 flex-1 overflow-auto overscroll-contain p-3 pt-2 sm:p-4">
         {/* Los feriados y cierres no se listan arriba de la agenda: se ven en los días mismos
             y se administran desde Configuración. */}
         {viewMode === VIEW_MODE.week && !mobileAgendaViewport && (
@@ -358,7 +381,7 @@ const AppointmentsPage = () => {
         )}
 
         {loading ? <div className="flex justify-center h-full items-center"><Loader2 className="animate-spin text-teal-500" size={40}/></div> : (
-          <div className="relative min-w-0 overflow-hidden rounded-2xl border bg-white shadow-sm">
+          <div className={`relative rounded-2xl border bg-white shadow-sm ${viewMode === VIEW_MODE.week && !mobileAgendaViewport ? 'min-w-fit' : 'min-w-0 overflow-hidden'}`}>
         {viewMode === VIEW_MODE.week && mobileAgendaViewport ? (
           <div className="space-y-3 p-4">
               <div className="sticky top-0 z-10 -mx-4 border-b border-slate-200 bg-white/95 px-4 pb-3 pt-3 backdrop-blur">
@@ -505,6 +528,7 @@ const AppointmentsPage = () => {
             ) : viewMode === VIEW_MODE.week ? (
               <WeeklyCalendarGrid
                 currentDate={currentWeek}
+                scrollContainerRef={scrollContainerRef}
                 onSlotClick={handleSlotClick}
                 appointments={appointments}
                 workSchedule={selectedWorkSchedule}

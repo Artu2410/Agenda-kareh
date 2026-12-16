@@ -581,7 +581,7 @@ export const createAppointment = async (req, res, prisma) => {
           },
         })
         : [];
-      const holidays = getHolidaysForDateRange(
+      const holidays = await getHolidaysForDateRange(
         toLocalDateKey(currentDate),
         toLocalDateKey(addDays(currentDate, 149)),
         { nationalHolidaysClose: agendaConfig?.nationalHolidaysClose !== false },
@@ -1032,7 +1032,7 @@ export const updateAppointment = async (req, res, prisma) => {
             isActive: true,
           },
         });
-        const holidays = getHolidaysForDateRange(
+        const holidays = await getHolidaysForDateRange(
           toLocalDateKey(nextDate),
           toLocalDateKey(nextDate),
           { nationalHolidaysClose: agendaConfig?.nationalHolidaysClose !== false },

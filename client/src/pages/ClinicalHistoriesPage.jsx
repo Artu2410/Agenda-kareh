@@ -14,6 +14,7 @@ import toast from 'react-hot-toast';
 import api from '../services/api';
 import { buildClinicalHistoryPath, persistClinicalHistoryContext } from '../utils/appRoutes';
 import { getCoverageLabel, isParticularCoverage } from '../utils/coverage';
+import IomaAffiliateBadge from '../components/patients/IomaAffiliateBadge';
 
 const formatClinicalRecordNumber = (value) => {
   const numericValue = Number(value);
@@ -326,6 +327,7 @@ export default function ClinicalHistoriesPage() {
                     <p className={isParticularCoverage(patient.healthInsurance, patient.treatAsParticular) ? 'text-blue-700' : ''}>
                       OS: {getCoverageLabel(patient.healthInsurance, patient.treatAsParticular)}
                     </p>
+                    <IomaAffiliateBadge patient={patient} />
                   </div>
 
                   {pendingIntakes.length > 0 && (

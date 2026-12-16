@@ -38,6 +38,7 @@ import {
   todayDateKey,
 } from '../utils/clinicalHistoryCycles';
 import { buildClinicalHistoryPrintHtml, escapePrintHtml } from '../utils/clinicalHistoryPrint';
+import IomaAffiliateBadge from '../components/patients/IomaAffiliateBadge';
 
 const NEW_ENTRY_TEMPLATE = '<p><strong>Anamnesis:</strong></p><p><br></p><p><strong>Estado Funcional:</strong></p><p><br></p><p><strong>Tto:</strong></p>';
 
@@ -759,6 +760,7 @@ const ClinicalHistoryPage = () => {
                         className="w-full bg-transparent font-bold text-slate-700 outline-none focus:text-teal-600"
                         placeholder="Sin número"
                       />
+                      <IomaAffiliateBadge variant="hint" patient={patient} />
                     </div>
                   </div>
                 </section>
@@ -1076,6 +1078,7 @@ const ClinicalHistoryPage = () => {
                     <div>
                       <div className="mb-1 text-[9px] font-black uppercase tracking-widest text-slate-400">N° Afiliado</div>
                       <div className="font-black text-slate-500">{patient?.affiliateNumber || 'Sin número'}</div>
+                      <IomaAffiliateBadge patient={patient} className="mt-1 block" />
                     </div>
                   </div>
                 </section>

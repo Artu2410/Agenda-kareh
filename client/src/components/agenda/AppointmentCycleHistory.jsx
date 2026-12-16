@@ -38,7 +38,7 @@ const describeCycle = (cycle) => {
 };
 
 /** Token de obra social de una sesión: se ve y se carga/edita en el lugar. */
-function SessionTokenField({ session, onSaveToken }) {
+export function SessionTokenField({ session, onSaveToken }) {
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState('');
   const [saving, setSaving] = useState(false);

@@ -13,6 +13,7 @@ import {
   Zap,
 } from 'lucide-react';
 import { MedicalAlertTooltip } from '../components/Tooltip';
+import IomaAffiliateBadge from '../components/patients/IomaAffiliateBadge';
 import { useConfirmModal } from '../hooks/useConfirmModal';
 import DocumentUploadField from '../components/DocumentUploadField';
 import ActaBookToggle from '../components/patients/ActaBookToggle';
@@ -433,6 +434,7 @@ export default function PatientsPage() {
                     <td className="px-6 py-4 text-slate-600">{patient.dni}</td>
                     <td className={`px-6 py-4 font-bold uppercase ${isParticularCoverage(patient.healthInsurance, patient.treatAsParticular) ? 'text-blue-700' : 'text-slate-600'}`}>
                       {getCoverageLabel(patient.healthInsurance, patient.treatAsParticular)}
+                      <IomaAffiliateBadge patient={patient} className="mt-1 block" />
                     </td>
                     <td className="px-6 py-4">
                       <div className="flex flex-wrap gap-2">
@@ -471,6 +473,7 @@ export default function PatientsPage() {
                     <p className={`text-sm font-bold uppercase ${isParticularCoverage(patient.healthInsurance, patient.treatAsParticular) ? 'text-blue-700' : 'text-slate-500'}`}>
                       {getCoverageLabel(patient.healthInsurance, patient.treatAsParticular)}
                     </p>
+                    <IomaAffiliateBadge patient={patient} className="mt-1 block" />
                   </div>
                   {renderPatientBadges(patient)}
                 </div>
@@ -635,6 +638,10 @@ export default function PatientsPage() {
                         value={formData.affiliateNumber || ''}
                         onChange={handleInputChange}
                         className="w-full rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 font-semibold outline-none transition focus:ring-2 ring-teal-500"
+                      />
+                      <IomaAffiliateBadge
+                        variant="hint"
+                        patient={{ ...formData, obraSocial: obrasSociales.find((item) => item.id === formData.obraSocialId) || null }}
                       />
                     </div>
 

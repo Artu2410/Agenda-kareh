@@ -263,6 +263,9 @@ export const useAppointmentForm = ({
         )),
       })),
     }));
+    setFutureAppointments((current) => current.map((session) => (
+      session.id === appointmentId ? { ...session, sessionToken: nextToken } : session
+    )));
     // Si es el turno abierto, se actualiza el formulario para que "Guardar" no lo pise.
     if (appointmentId === appointment?.id) setSessionToken(nextToken || '');
   }, [appointment?.id]);

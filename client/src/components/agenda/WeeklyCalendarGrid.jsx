@@ -48,8 +48,9 @@ const findClosestTimeSlotIndex = (timeSlots, currentMinutes) => {
 const sortSchedules = (workSchedule = []) =>
   [...workSchedule].sort((a, b) => DAY_ORDER.indexOf(a.dayOfWeek) - DAY_ORDER.indexOf(b.dayOfWeek));
 
-const WeeklyCalendarGrid = ({ currentDate, onSlotClick, appointments, workSchedule = [], selectedProfessional = null, currentTime, capacityPerSlot = 5, closedDays = [] }) => {
-  const scrollContainerRef = useRef(null);
+const WeeklyCalendarGrid = ({ currentDate, scrollContainerRef = null, onSlotClick, appointments, workSchedule = [], selectedProfessional = null, currentTime, capacityPerSlot = 5, closedDays = [] }) => {
+  const gridRef = useRef(null);
+  const autoScrolledWeekRef = useRef(null);
   const closedDayByDate = new Map(closedDays.map((entry) => [entry.date, entry]));
   const getStatusMeta = (appointment = {}) => {
     const { status } = appointment;
@@ -223,16 +224,28 @@ const WeeklyCalendarGrid = ({ currentDate, onSlotClick, appointments, workSchedu
       .map((minutes) => formatMinutesToTime(minutes));
   }, [appointments, workSchedule]);
 
+  const weekKey = format(currentDate, 'yyyy-MM-dd');
+
+  // Lleva la vista a la hora actual sólo al abrir una semana distinta. Antes se ejecutaba con
+  // cada tick del reloj (cada minuto) y con cada refresco de turnos, y le movía la vista al usuario.
   useEffect(() => {
-    if (scrollContainerRef.current && timeSlots.length > 0) {
-      const now = currentTime || new Date();
-      const currentMinutes = now.getHours() * 60 + now.getMinutes();
-      const targetIndex = findClosestTimeSlotIndex(timeSlots, currentMinutes);
-      const slotHeight = 180; // Antes 160, aumentado para mejor visibilidad
-      const scrollTop = targetIndex * slotHeight;
-      scrollContainerRef.current.scrollTop = scrollTop;
-    }
-  }, [timeSlots, currentTime]);
+    if (!timeSlots.length || autoScrolledWeekRef.current === weekKey) return;
+    const container = scrollContainerRef?.current;
+    const grid = gridRef.current;
+    if (!container || !grid) return;
+
+    autoScrolledWeekRef.current = weekKey;
+    const now = new Date();
+    const targetIndex = findClosestTimeSlotIndex(timeSlots, now.getHours() * 60 + now.getMinutes());
+    const targetRow = grid.querySelector(`[data-slot-index="${targetIndex}"]`);
+    const header = grid.querySelector('.sticky-day-header');
+    if (!targetRow) return;
+
+    const containerTop = container.getBoundingClientRect().top;
+    const rowTop = targetRow.getBoundingClientRect().top;
+    const headerHeight = header?.getBoundingClientRect().height || 0;
+    container.scrollBy?.({ top: rowTop - containerTop - headerHeight });
+  }, [scrollContainerRef, timeSlots, weekKey]);
 
   const currentTimeSlotIndex = useMemo(() => {
     if (!timeSlots.length || !currentTime) return -1;
@@ -281,8 +294,9 @@ const WeeklyCalendarGrid = ({ currentDate, onSlotClick, appointments, workSchedu
         <span className="rounded-full bg-rose-100 px-3 py-1 text-xs font-black uppercase tracking-wide text-rose-700">{weeklyTotals.noShow} inasistencias</span>
         <span className="rounded-full bg-blue-100 px-3 py-1 text-xs font-black uppercase tracking-wide text-blue-700">{weeklyTotals.patientIds.size} pacientes</span>
       </div>
-      <div ref={scrollContainerRef} className="calendar-scroll-container relative isolate max-h-[72vh] overflow-x-auto overflow-y-auto rounded-2xl border bg-white shadow-2xl sm:max-h-[85vh]">
+      <div className="relative isolate rounded-2xl border bg-white shadow-2xl">
         <div
+          ref={gridRef}
           className="calendar-grid grid w-full min-w-[var(--calendar-min-width)]"
           style={{
             gridTemplateColumns,
@@ -317,6 +331,7 @@ const WeeklyCalendarGrid = ({ currentDate, onSlotClick, appointments, workSchedu
           return (
             <React.Fragment key={slotTime}>
               <div
+                data-slot-index={slotIndex}
                 className={`sticky-time-column flex min-h-[180px] items-center justify-center border-b border-r p-2 text-center transition-colors sm:p-4 ${isCurrentTimeSlot
                     ? 'bg-emerald-100 border-emerald-200 shadow-inner'
                     : 'bg-slate-50'

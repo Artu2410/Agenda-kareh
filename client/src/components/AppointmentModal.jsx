@@ -9,7 +9,8 @@ import AppointmentPatientRecord, {
   formInputClass,
   formLabelClass,
 } from './agenda/AppointmentPatientRecord';
-import AppointmentCycleHistory from './agenda/AppointmentCycleHistory';
+import IomaAffiliateBadge from './patients/IomaAffiliateBadge';
+import AppointmentCycleHistory, { SessionTokenField } from './agenda/AppointmentCycleHistory';
 import { useAppointmentForm } from '../hooks/useAppointmentForm';
 import { getCoverageLabel, isParticularCoverage } from '../utils/coverage';
 import { getAuthenticatedFileUrl } from '../services/fileUrl';
@@ -354,6 +355,10 @@ const AppointmentModal = ({ isOpen, onClose, onSave, onDelete, onRefresh, select
                   <label className="space-y-1">
                     <span className={formLabelClass}>N° Afiliado</span>
                     <input aria-label="Número de Afiliado" className={formInputClass} value={patientData.affiliateNumber || ''} onChange={e => setPatientData({ ...patientData, affiliateNumber: e.target.value })} />
+                    <IomaAffiliateBadge
+                      variant="hint"
+                      patient={{ ...patientData, obraSocial: obrasSociales.find((item) => item.id === patientData.obraSocialId) || null }}
+                    />
                   </label>
                   <div className="rounded-2xl border border-slate-200 bg-slate-50 px-4 py-2.5">
                     <div className="flex items-center justify-between gap-3">
@@ -812,6 +817,14 @@ const AppointmentModal = ({ isOpen, onClose, onSave, onDelete, onRefresh, select
                           Sesión {apt.isFirstSession ? 1 : displaySessionNumber} {apt.isFirstSession && <span className="text-teal-600 ml-1 font-black">(Ingreso)</span>}
                         </p>
                         <span className="text-[11px] font-bold text-slate-700">{format(new Date(apt.date), "dd 'de' MMMM", { locale: es })}</span>
+                        {isEditMode && apt.id && (
+                          <div className="mt-1.5">
+                            <SessionTokenField
+                              session={{ ...apt, sessionNumber: apt.isFirstSession ? 1 : displaySessionNumber }}
+                              onSaveToken={saveCycleSessionToken}
+                            />
+                          </div>
+                        )}
                         {apt.paidInAdvance && (
                           <p className="mt-1 text-[9px] font-black uppercase tracking-wider text-emerald-700">
                             Pago adelantado

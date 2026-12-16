@@ -1,5 +1,13 @@
 {
   "buildCommand": "npm run build --workspace client",
   "outputDirectory": "client/dist",
-  "installCommand": "npm ci --workspace client --include-workspace-root --ignore-scripts"
+  "installCommand": "npm ci --workspace client --include-workspace-root --ignore-scripts",
+  "headers": [
+    {
+      "source": "/assets/(.*)",
+      "headers": [
+        { "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }
+      ]
+    }
+  ]
 }
