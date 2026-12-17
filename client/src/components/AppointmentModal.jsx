@@ -170,7 +170,7 @@ const AppointmentModal = ({ isOpen, onClose, onSave, onDelete, onRefresh, select
 
   return (
     <div className="fixed inset-0 z-[999] flex items-stretch justify-center bg-slate-900/70 backdrop-blur-sm p-0 sm:items-center sm:p-4">
-      <div className="flex h-[100dvh] w-full max-w-5xl flex-col overflow-hidden rounded-none border border-white/20 bg-white shadow-2xl sm:h-[90vh] sm:rounded-4xl md:flex-row">
+      <div className="flex h-[100dvh] w-full max-w-5xl flex-col overflow-hidden rounded-none border border-white/20 bg-white shadow-2xl sm:h-[min(90dvh,calc(100dvh-2rem))] sm:rounded-4xl md:flex-row">
 
         {/* COLUMNA IZQUIERDA: FORMULARIO EN BLOQUES */}
         <div className="flex flex-1 flex-col overflow-hidden border-b border-slate-100 bg-slate-50/60 md:border-b-0 md:border-r">

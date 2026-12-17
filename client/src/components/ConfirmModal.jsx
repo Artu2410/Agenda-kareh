@@ -27,7 +27,7 @@ export const ConfirmModal = ({
       />
 
       <div
-        className={`ui-pop-in relative w-full max-w-sm mx-auto rounded-2xl shadow-2xl overflow-hidden backdrop-blur-xl border border-white/20 ${
+        className={`ui-pop-in relative mx-auto max-h-[calc(100dvh-2rem)] w-full max-w-sm overflow-y-auto rounded-2xl shadow-2xl backdrop-blur-xl border border-white/20 ${
           danger
             ? 'bg-red-50/95'
             : 'bg-white/95'
