@@ -1,126 +1,160 @@
-import { CalendarClock, CalendarRange, CalendarSearch, CalendarDays, TrendingUp, Users } from 'lucide-react';
+import { Check, CalendarClock, CalendarDays, CalendarRange, CalendarSearch, TrendingUp, Users, X } from 'lucide-react';
 import { formatCount, formatRate } from './dashboardFormatters';
 import { formatShortDate, getFutureCoverageStats } from './dashboardPeriods';
+import { EmptyState, RankBar, SectionHeading, StatTile } from './dashboardUi';
+import { cardClassName, clampPercent } from './dashboardStyles';
 
-const SectionBadge = ({ children, toneClassName = 'border-teal-100 bg-teal-50 text-teal-700' }) => (
-  <span className={`inline-flex items-center rounded-full border px-3 py-1 text-[10px] font-black uppercase tracking-[0.24em] ${toneClassName}`}>
-    {children}
-  </span>
-);
+const HORIZON_DAYS = 90;
+const HORIZONS = [30, 60, 90];
 
-const StatCard = ({ title, value, description, icon, toneClassName }) => (
-  <div className={`rounded-3xl border px-4 py-4 sm:px-5 sm:py-5 ${toneClassName}`}>
-    <div className="flex items-start justify-between gap-3">
-      <div>
-        <p className="text-[10px] font-black uppercase tracking-[0.24em] text-slate-500">{title}</p>
-        <p className="mt-2 text-2xl font-black text-slate-900">{value}</p>
-        {description && <p className="mt-1 text-sm font-semibold text-slate-500">{description}</p>}
+// Línea de tiempo: hasta dónde llega la agenda cargada, con marcas a 30/60/90 días.
+const HorizonTrack = ({ coverageStats }) => {
+  const days = coverageStats?.daysCovered || 0;
+  const reach = { 30: coverageStats?.reaches30, 60: coverageStats?.reaches60, 90: coverageStats?.reaches90 };
+
+  return (
+    <div>
+      <div className="relative h-3 w-full rounded-full bg-slate-100">
+        <div className="h-full rounded-full bg-linear-to-r from-teal-400 to-teal-600" style={{ width: `${clampPercent((days / HORIZON_DAYS) * 100)}%` }} />
+        {HORIZONS.slice(0, -1).map((mark) => (
+          <span
+            key={mark}
+            className="absolute top-1/2 h-5 w-0.5 -translate-y-1/2 rounded bg-slate-300"
+            style={{ left: `${(mark / HORIZON_DAYS) * 100}%` }}
+            aria-hidden="true"
+          />
+        ))}
       </div>
-      <div className="rounded-full bg-white/80 p-3 text-slate-600 shadow-sm">
-        {icon}
-      </div>
+      <ul className="mt-3 grid gap-2 sm:grid-cols-3">
+        {HORIZONS.map((mark) => {
+          const covered = Boolean(reach[mark]);
+          return (
+            <li
+              key={mark}
+              className={`flex items-center gap-2 rounded-xl px-3 py-2 text-sm ${covered ? 'bg-emerald-50 text-emerald-800' : 'bg-slate-50 text-slate-500'}`}
+            >
+              <span className={`rounded-full p-0.5 ${covered ? 'bg-emerald-500 text-white' : 'bg-slate-200 text-slate-500'}`}>
+                {covered ? <Check size={12} strokeWidth={3} aria-hidden="true" /> : <X size={12} strokeWidth={3} aria-hidden="true" />}
+              </span>
+              <span className="font-bold">Turnos a +{mark} días</span>
+              <span className="ml-auto font-black">{covered ? 'Sí' : 'No'}</span>
+            </li>
+          );
+        })}
+      </ul>
+      <p className="mt-2 text-xs font-medium text-slate-400">
+        Indica si hay al menos un turno cargado más allá de ese horizonte. No significa que la agenda esté llena.
+      </p>
     </div>
-  </div>
-);
-
-const HorizonPill = ({ label, covered, farthestDate }) => (
-  <div className={`rounded-3xl border px-4 py-4 ${covered ? 'border-emerald-200 bg-emerald-50 text-emerald-700' : 'border-slate-200 bg-slate-50 text-slate-500'}`}>
-    <p className="text-[10px] font-black uppercase tracking-[0.24em]">{label}</p>
-    <p className="mt-1 text-lg font-black">{covered ? 'Sí' : 'No'}</p>
-    <p className="mt-1 text-xs font-bold uppercase tracking-[0.18em]">Hasta {formatShortDate(farthestDate)}</p>
-  </div>
-);
+  );
+};
 
 const FutureAgendaSection = ({ futureAgenda }) => {
   const activePatients = futureAgenda?.activePatients || {};
   const coverageStats = getFutureCoverageStats(futureAgenda?.farthestDate);
   const lastDateLabel = formatShortDate(futureAgenda?.farthestDate);
-  const lastDateDescription = futureAgenda?.farthestLabel || 'Sin turnos futuros';
+  const windowRate = futureAgenda?.window?.occupancyRate;
+  const totalFuture = Number(futureAgenda?.appointmentCount) || 0;
+  const coverage = Array.isArray(futureAgenda?.coverageByMonth) ? futureAgenda.coverageByMonth : [];
+  const maxMonth = Math.max(0, ...coverage.map((row) => Number(row.appointmentCount) || 0));
+  const daysToLast = futureAgenda?.calendarDaysToLastAppointment ?? coverageStats?.daysCovered;
 
   return (
-    <section className="rounded-4xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
-      <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-        <div>
-          <SectionBadge>Desde hoy</SectionBadge>
-          <h2 className="mt-3 text-2xl font-black tracking-tight text-slate-900">Cobertura futura</h2>
-          <p className="mt-2 text-sm font-medium text-slate-500">
-            Última fecha agendada, volumen futuro y alcance de la agenda cargada.
-          </p>
-        </div>
-        <div className="rounded-2xl border border-teal-100 bg-teal-50 px-4 py-3 text-sm font-bold text-teal-700">
-          {futureAgenda?.farthestLabel ? `Última fecha agendada: ${lastDateLabel}` : 'Sin turnos futuros'}
-        </div>
-      </div>
+    <section className={`${cardClassName} p-5 sm:p-6`}>
+      <SectionHeading
+        eyebrow="Desde hoy"
+        title="Agenda futura"
+        description="Hasta dónde llega la agenda cargada y cuántos turnos hay por delante."
+      />
 
-      <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
-        <StatCard
-          title="Última fecha agendada"
-          value={lastDateLabel}
-          description={lastDateDescription}
-          icon={<CalendarClock size={18} />}
-          toneClassName="border-teal-100 bg-teal-50/40"
-        />
-        <StatCard
-          title="Turnos futuros"
-          value={formatCount(futureAgenda?.appointmentCount)}
-          description="Total de turnos cargados"
-          icon={<TrendingUp size={18} />}
-          toneClassName="border-slate-200 bg-slate-50"
-        />
-        <StatCard
-          title="Pacientes con agenda futura"
-          value={formatCount(futureAgenda?.patientCount)}
-          description={`${formatCount(activePatients.new)} nuevos · ${formatCount(activePatients.recurrent)} recurrentes`}
-          icon={<Users size={18} />}
-          toneClassName="border-slate-200 bg-slate-50"
-        />
-        <StatCard
-          title="Días con turnos"
-          value={formatCount(futureAgenda?.daysWithAppointments)}
-          description={coverageStats
-            ? `De ${formatCount(futureAgenda?.calendarDaysToLastAppointment ?? coverageStats.daysCovered)} días calendario hasta el último turno`
-            : 'Sin turnos futuros'}
-          icon={<CalendarDays size={18} />}
-          toneClassName="border-slate-200 bg-slate-50"
-        />
-        <StatCard
-          title="Semanas con turnos"
-          value={formatCount(futureAgenda?.weeksWithAppointments)}
-          description="Semanas desde hoy con al menos un turno"
-          icon={<CalendarSearch size={18} />}
-          toneClassName="border-slate-200 bg-slate-50"
-        />
-        <StatCard
-          title="Agenda próximos 60 días"
-          value={futureAgenda?.window?.occupancyRate === null || futureAgenda?.window?.occupancyRate === undefined
-            ? 'No disponible'
-            : formatRate(futureAgenda.window.occupancyRate)}
-          description={`${formatCount(futureAgenda?.window?.reserved)} turnos sobre ${formatCount(futureAgenda?.window?.capacity)} lugares disponibles`}
-          icon={<CalendarRange size={18} />}
-          toneClassName="border-slate-200 bg-slate-50"
-        />
-      </div>
+      {!futureAgenda?.farthestLabel ? (
+        <div className="mt-5"><EmptyState>No hay turnos futuros cargados.</EmptyState></div>
+      ) : (
+        <>
+          <div className="mt-5 grid gap-6 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]">
+            <div>
+              <div className="flex items-start gap-3">
+                <span className="rounded-2xl bg-teal-50 p-2.5 text-teal-600"><CalendarClock size={20} aria-hidden="true" /></span>
+                <div>
+                  <p className="text-sm font-bold text-slate-500">Último turno agendado</p>
+                  <p className="text-2xl font-black tracking-tight text-slate-900 tabular-nums">{lastDateLabel}</p>
+                  <p className="text-sm font-medium text-slate-500">
+                    {futureAgenda.farthestLabel}
+                    {daysToLast ? ` · en ${formatCount(daysToLast)} días` : ''}
+                  </p>
+                </div>
+              </div>
+              <div className="mt-5">
+                <HorizonTrack coverageStats={coverageStats} />
+              </div>
+            </div>
 
-      <p className="mt-5 text-xs font-semibold text-slate-500">
-        Indica si hay al menos un turno cargado más allá de ese horizonte. No significa que la agenda esté llena.
-      </p>
-      <div className="mt-2 grid gap-3 md:grid-cols-3">
-        <HorizonPill
-          label="Turnos a +30 días"
-          covered={Boolean(coverageStats?.reaches30)}
-          farthestDate={futureAgenda?.farthestDate}
-        />
-        <HorizonPill
-          label="Turnos a +60 días"
-          covered={Boolean(coverageStats?.reaches60)}
-          farthestDate={futureAgenda?.farthestDate}
-        />
-        <HorizonPill
-          label="Turnos a +90 días"
-          covered={Boolean(coverageStats?.reaches90)}
-          farthestDate={futureAgenda?.farthestDate}
-        />
-      </div>
+            <div className="grid grid-cols-2 gap-3">
+              <StatTile label="Turnos futuros" value={formatCount(totalFuture)} hint="Total de turnos cargados" icon={TrendingUp} />
+              <StatTile
+                label="Pacientes con agenda futura"
+                value={formatCount(futureAgenda?.patientCount)}
+                hint={`${formatCount(activePatients.new)} nuevos · ${formatCount(activePatients.recurrent)} recurrentes`}
+                icon={Users}
+                accent="bg-violet-50 text-violet-600"
+              />
+              <StatTile
+                label="Días con turnos"
+                value={formatCount(futureAgenda?.daysWithAppointments)}
+                hint={daysToLast ? `De ${formatCount(daysToLast)} días hasta el último turno` : undefined}
+                icon={CalendarDays}
+                accent="bg-sky-50 text-sky-600"
+              />
+              <StatTile
+                label="Semanas con turnos"
+                value={formatCount(futureAgenda?.weeksWithAppointments)}
+                hint="Con al menos un turno"
+                icon={CalendarSearch}
+                accent="bg-sky-50 text-sky-600"
+              />
+            </div>
+          </div>
+
+          <div className="mt-6 grid gap-4 lg:grid-cols-2">
+            <div className="rounded-2xl border border-slate-200 p-4 sm:p-5">
+              <div className="flex items-center justify-between gap-3">
+                <h3 className="text-base font-black text-slate-900">Agenda próximos 60 días</h3>
+                <CalendarRange size={18} className="text-slate-300" aria-hidden="true" />
+              </div>
+              <p className="mt-2 text-3xl font-black tracking-tight text-indigo-700 tabular-nums">
+                {windowRate === null || windowRate === undefined ? 'No disponible' : formatRate(windowRate)}
+              </p>
+              <div className="mt-2 h-2 w-full overflow-hidden rounded-full bg-slate-100">
+                <div className="h-full rounded-full bg-indigo-500" style={{ width: `${clampPercent(windowRate)}%` }} />
+              </div>
+              <p className="mt-2 text-xs font-medium text-slate-500">
+                {formatCount(futureAgenda?.window?.reserved)} turnos sobre {formatCount(futureAgenda?.window?.capacity)} lugares disponibles.
+              </p>
+            </div>
+
+            <div className="rounded-2xl border border-slate-200 p-4 sm:p-5">
+              <h3 className="text-base font-black text-slate-900">Turnos futuros por mes</h3>
+              <p className="mt-0.5 text-xs font-medium text-slate-500">Turnos, pacientes únicos y % del total futuro.</p>
+              {coverage.length > 0 ? (
+                <ul className="mt-4 space-y-3">
+                  {coverage.map((row) => (
+                    <RankBar
+                      key={row.monthKey}
+                      label={row.label}
+                      sublabel={`${formatCount(row.patientCount)} pacientes · ${formatRate(totalFuture > 0 ? (row.appointmentCount / totalFuture) * 100 : 0)}`}
+                      value={row.appointmentCount}
+                      valueLabel={`${formatCount(row.appointmentCount)} turnos`}
+                      max={maxMonth}
+                    />
+                  ))}
+                </ul>
+              ) : (
+                <p className="mt-4 text-sm font-semibold text-slate-400">No hay cobertura futura para mostrar.</p>
+              )}
+            </div>
+          </div>
+        </>
+      )}
     </section>
   );
 };

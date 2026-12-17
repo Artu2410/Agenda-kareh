@@ -1,11 +1,10 @@
 import React, { useEffect, useMemo, useState } from 'react';
+import { Loader2 } from 'lucide-react';
 import toast from 'react-hot-toast';
 import AnnualSection from '../components/dashboard/AnnualSection';
-import CurrentMonthSection from '../components/dashboard/CurrentMonthSection';
+import CurrentMonthSection, { WeekSection } from '../components/dashboard/CurrentMonthSection';
 import DashboardHeader from '../components/dashboard/DashboardHeader';
 import FutureAgendaSection from '../components/dashboard/FutureAgendaSection';
-import FutureCoverageSection from '../components/dashboard/FutureCoverageSection';
-import MonthlyRecordsSection from '../components/dashboard/MonthlyRecordsSection';
 import MonthlyTrendSection from '../components/dashboard/MonthlyTrendSection';
 import api from '../services/api';
 
@@ -64,10 +63,10 @@ const DashboardPage = () => {
   if (loading) {
     return (
       <div className="flex min-h-full items-center justify-center bg-slate-50 p-8">
-        <div className="rounded-[2rem] border border-slate-200 bg-white px-8 py-10 text-center shadow-sm">
-          <p className="text-[11px] font-black uppercase tracking-[0.28em] text-teal-600">Panel</p>
-          <h1 className="mt-3 text-2xl font-black text-slate-900">Cargando métricas</h1>
-          <p className="mt-2 text-sm font-medium text-slate-500">
+        <div className="flex flex-col items-center text-center">
+          <Loader2 className="animate-spin text-teal-600" size={32} aria-hidden="true" />
+          <h1 className="mt-4 text-lg font-black text-slate-900">Cargando métricas</h1>
+          <p className="text-sm font-medium text-slate-500">
             Preparando el resumen semanal, mensual y anual del consultorio.
           </p>
         </div>
@@ -80,25 +79,24 @@ const DashboardPage = () => {
   }
 
   return (
-    <div className="min-h-full w-full overflow-auto bg-slate-50 p-4 sm:p-8">
-      <div className="mx-auto flex w-full max-w-7xl flex-col gap-6 sm:gap-8">
+    <div className="min-h-full w-full overflow-auto bg-slate-50 p-4 sm:p-6 lg:p-8">
+      <div className="mx-auto flex w-full max-w-7xl flex-col gap-6">
         <DashboardHeader />
-        <FutureAgendaSection futureAgenda={futureAgenda} />
-        <FutureCoverageSection futureAgenda={futureAgenda} />
+        <WeekSection weekly={metrics.weekly} />
         <CurrentMonthSection
           monthly={metrics.monthly}
-          weekly={metrics.weekly}
           commercial={metrics.commercial}
           billingByCoverage={metrics.billingByCoverage}
           insights={metrics.insights}
         />
+        <FutureAgendaSection futureAgenda={futureAgenda} />
         <MonthlyTrendSection
           chartData={chartData}
           chartType={chartType}
           currentMonthRow={monthlyRows[0] || null}
+          monthlyRows={monthlyRows}
           onChartTypeChange={setChartType}
         />
-        <MonthlyRecordsSection monthlyRows={monthlyRows} />
         <AnnualSection annual={metrics.annual} />
       </div>
     </div>

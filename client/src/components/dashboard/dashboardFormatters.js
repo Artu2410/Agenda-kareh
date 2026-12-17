@@ -15,10 +15,19 @@ export const formatRate = (value) => {
   const numericValue = Number(value);
   if (!Number.isFinite(numericValue)) return '-';
 
-  return `${numericValue.toFixed(1)}%`;
+  return `${new Intl.NumberFormat('es-AR', { minimumFractionDigits: 1, maximumFractionDigits: 1 }).format(numericValue)}%`;
 };
 
 export const formatVolumeChange = (value) => {
   if (value === null || value === undefined) return 'Sin base';
-  return `${value >= 0 ? '+' : ''}${value.toFixed(1)}%`;
+  return `${value >= 0 ? '+' : ''}${formatRate(value)}`;
+};
+
+export const formatCurrency = (value) => {
+  if (isMissingValue(value)) return '-';
+
+  const numericValue = Number(value);
+  if (!Number.isFinite(numericValue)) return '-';
+
+  return new Intl.NumberFormat('es-AR', { style: 'currency', currency: 'ARS', maximumFractionDigits: 0 }).format(numericValue);
 };

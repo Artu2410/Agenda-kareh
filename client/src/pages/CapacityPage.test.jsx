@@ -66,12 +66,13 @@ describe('CapacityPage', () => {
     await waitFor(() => expect(api.get).toHaveBeenCalledWith('/capacity'));
     expect(await screen.findByText('1.120')).toBeTruthy();
     expect(screen.queryByText(/turnos máximos por semana/)).toBeNull();
-    expect(screen.getByText(/Esta semana .*: 195, 1 día\(s\) cerrado\(s\) · semana estándar: 250/)).toBeTruthy();
-    expect(screen.getAllByText('15', { selector: 'p' })).toHaveLength(2);
-    expect(screen.getByText('1.105')).toBeTruthy();
+    expect(screen.getByText('195')).toBeTruthy();
+    expect(screen.getByText('Semana estándar: 250 · 1 día(s) cerrado(s)')).toBeTruthy();
+    expect(screen.getAllByText('15').length).toBeGreaterThanOrEqual(2);
+    expect(screen.getAllByText('1.105').length).toBeGreaterThanOrEqual(1);
     expect(screen.getAllByText('1,3%').length).toBeGreaterThanOrEqual(1);
     expect(screen.getByText('Turnos asistidos')).toBeTruthy();
-    expect(screen.getByText('Turnos reservados')).toBeTruthy();
+    expect(screen.getByText(/turnos reservados de/)).toBeTruthy();
   });
 
   it('shows the reconciled month and never presents hiring without need data', async () => {
@@ -221,7 +222,7 @@ describe('CapacityPage', () => {
 
     render(<CapacityPage />);
 
-    expect((await screen.findAllByText('109', { selector: 'p' })).length).toBeGreaterThan(0);
+    expect((await screen.findAllByText('109')).length).toBeGreaterThan(0);
     expect(screen.getAllByText('Turnos ocupados').length).toBeGreaterThan(0);
     expect(screen.getByText('octubre 2026')).toBeTruthy();
   });

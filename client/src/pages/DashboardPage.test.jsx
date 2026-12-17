@@ -128,61 +128,46 @@ describe('DashboardPage', () => {
 
     render(<DashboardPage />);
 
-    const futureSummaryHeading = await screen.findByRole('heading', { name: 'Cobertura futura', level: 2 });
-    const futureCoverageHeading = screen.getByRole('heading', { name: 'Turnos futuros por mes', level: 2 });
+    const weekHeading = await screen.findByRole('heading', { name: 'De domingo a sábado', level: 2 });
     const currentMonthHeading = screen.getByRole('heading', { name: 'Mes completo del consultorio', level: 2 });
-    const historicalChartHeading = screen.getByRole('heading', { name: 'Evolución del consultorio', level: 2 });
-    const historicalTableHeading = screen.getByRole('heading', { name: 'Registro mensual del consultorio', level: 2 });
+    const futureHeading = screen.getByRole('heading', { name: 'Agenda futura', level: 2 });
+    const historicalHeading = screen.getByRole('heading', { name: 'Evolución del consultorio', level: 2 });
     const annualHeading = screen.getByRole('heading', { name: 'Resumen anual del consultorio', level: 2 });
-    const futureSummarySection = futureSummaryHeading.closest('section');
-    const futureCoverageSection = futureCoverageHeading.closest('section');
+    const weekSection = weekHeading.closest('section');
     const currentMonthSection = currentMonthHeading.closest('section');
-    const historicalChartSection = historicalChartHeading.closest('section');
-    const historicalTableSection = historicalTableHeading.closest('section');
+    const futureSection = futureHeading.closest('section');
+    const historicalSection = historicalHeading.closest('section');
     const annualSectionNode = annualHeading.closest('section');
 
-    expect(futureSummaryHeading).toBeInTheDocument();
-    expect(screen.getByText('Desde hoy')).toBeInTheDocument();
-    expect(screen.getByText('Desde hoy hacia adelante')).toBeInTheDocument();
     expect(screen.getByText('1 de mayo 2026 - 31 de mayo 2026')).toBeInTheDocument();
     expect(screen.getByText('Desde 1 de enero 2026')).toBeInTheDocument();
     expect(screen.getByText('Año corrido (incluye agenda futura)')).toBeInTheDocument();
-    expect(screen.getByText('Pacientes con agenda futura')).toBeInTheDocument();
-    expect(screen.getByText('% del total futuro')).toBeInTheDocument();
-    expect(screen.getByText('Cobertura de agenda')).toBeInTheDocument();
 
-    expect(futureSummarySection).toBeTruthy();
-    expect(futureCoverageSection).toBeTruthy();
-    expect(currentMonthSection).toBeTruthy();
-    expect(historicalChartSection).toBeTruthy();
-    expect(historicalTableSection).toBeTruthy();
-    expect(annualSectionNode).toBeTruthy();
-
-    expect(within(currentMonthSection).getByText('Mes actual')).toBeInTheDocument();
-    expect(within(currentMonthSection).getByText('Ocupación y capacidad')).toBeInTheDocument();
-    expect(within(currentMonthSection).getByText('Embudo comercial')).toBeInTheDocument();
+    expect(within(currentMonthSection).getByText('Pacientes del mes')).toBeInTheDocument();
+    expect(within(currentMonthSection).getByText('Turnos por obra social')).toBeInTheDocument();
     expect(within(currentMonthSection).getByText('Facturación por cobertura')).toBeInTheDocument();
-    expect(within(currentMonthSection).getByText('Insights automáticos')).toBeInTheDocument();
-    expect(within(historicalChartSection).getByText('Histórico de actividad')).toBeInTheDocument();
-    expect(within(historicalTableSection).getByText('Histórico de actividad')).toBeInTheDocument();
-    expect(within(historicalChartSection).getByText('Últimos 12 meses con actividad')).toBeInTheDocument();
-    expect(within(historicalTableSection).getByText('Últimos 12 meses con actividad')).toBeInTheDocument();
-    expect(within(futureCoverageSection).getByText('Pacientes únicos del mes')).toBeInTheDocument();
-    expect(within(futureSummarySection).getByText('Días con turnos')).toBeInTheDocument();
-    expect(within(futureSummarySection).getByText('Semanas con turnos')).toBeInTheDocument();
-    expect(within(futureSummarySection).getByText('Agenda próximos 60 días')).toBeInTheDocument();
-    expect(within(futureSummarySection).getByText('Turnos a +30 días')).toBeInTheDocument();
-    expect(within(futureSummarySection).getByText('Turnos a +60 días')).toBeInTheDocument();
-    expect(within(futureSummarySection).getByText('Turnos a +90 días')).toBeInTheDocument();
+    expect(within(currentMonthSection).getByText('Lo que dicen los números')).toBeInTheDocument();
+    expect(within(currentMonthSection).getByText('+33,3% vs mes anterior')).toBeInTheDocument();
+    expect(within(currentMonthSection).getByText('osde')).toBeInTheDocument();
 
-    const orderedSections = [
-      futureSummarySection,
-      futureCoverageSection,
-      currentMonthSection,
-      historicalChartSection,
-      historicalTableSection,
-      annualSectionNode,
-    ];
+    expect(within(futureSection).getByText('Desde hoy')).toBeInTheDocument();
+    expect(within(futureSection).getByText('Pacientes con agenda futura')).toBeInTheDocument();
+    expect(within(futureSection).getByText('Días con turnos')).toBeInTheDocument();
+    expect(within(futureSection).getByText('Semanas con turnos')).toBeInTheDocument();
+    expect(within(futureSection).getByText('Agenda próximos 60 días')).toBeInTheDocument();
+    expect(within(futureSection).getByText('Turnos a +30 días')).toBeInTheDocument();
+    expect(within(futureSection).getByText('Turnos a +60 días')).toBeInTheDocument();
+    expect(within(futureSection).getByText('Turnos a +90 días')).toBeInTheDocument();
+    expect(within(futureSection).getByText('Turnos futuros por mes')).toBeInTheDocument();
+    expect(within(futureSection).getByText('Junio 2026')).toBeInTheDocument();
+    expect(within(futureSection).getByText('Agosto 2026')).toBeInTheDocument();
+    expect(within(futureSection).getAllByText(/16,7%/).length).toBeGreaterThan(0);
+
+    expect(within(historicalSection).getByText('Histórico de actividad')).toBeInTheDocument();
+    expect(within(historicalSection).getByText('Registro mensual del consultorio', { selector: 'span' })).toBeInTheDocument();
+    expect(within(historicalSection).getByRole('button', { name: 'Barras' })).toHaveAttribute('aria-pressed', 'true');
+
+    const orderedSections = [weekSection, currentMonthSection, futureSection, historicalSection, annualSectionNode];
 
     for (let index = 0; index < orderedSections.length - 1; index += 1) {
       expect(
@@ -190,9 +175,5 @@ describe('DashboardPage', () => {
           Node.DOCUMENT_POSITION_FOLLOWING,
       ).toBeTruthy();
     }
-
-    expect(within(futureCoverageSection).getByText('Junio 2026')).toBeInTheDocument();
-    expect(within(futureCoverageSection).getByText('Agosto 2026')).toBeInTheDocument();
-    expect(within(futureCoverageSection).getAllByText('16.7%').length).toBeGreaterThan(0);
   });
 });
