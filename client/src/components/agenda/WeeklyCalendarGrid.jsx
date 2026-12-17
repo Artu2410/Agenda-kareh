@@ -1,5 +1,5 @@
 import React, { useMemo, useEffect, useRef } from 'react';
-import { format, addDays } from 'date-fns';
+import { format, addDays, isToday } from 'date-fns';
 import { es } from 'date-fns/locale';
 import { Activity, Zap, Plus, CheckCircle2, Flag, AlertTriangle, CalendarClock, Banknote, Clock3 } from 'lucide-react';
 import { getCoverageLabel } from '@/utils/coverage';
@@ -307,14 +307,21 @@ const WeeklyCalendarGrid = ({ currentDate, visibleDate = null, scrollContainerRe
 
     return (
     <div className="space-y-3">
-      <div className="flex flex-wrap gap-2 rounded-2xl border border-slate-200 bg-white px-4 py-3 shadow-sm">
-        <span className="rounded-full bg-slate-900 px-3 py-1 text-xs font-black uppercase tracking-wide text-white">{weeklyTotals.total} turnos</span>
-        <span className="rounded-full bg-teal-100 px-3 py-1 text-xs font-black uppercase tracking-wide text-teal-700">{weeklyTotals.scheduled} programados</span>
-        <span className="rounded-full bg-emerald-100 px-3 py-1 text-xs font-black uppercase tracking-wide text-emerald-700">{weeklyTotals.completed} asistencias</span>
-        <span className="rounded-full bg-rose-100 px-3 py-1 text-xs font-black uppercase tracking-wide text-rose-700">{weeklyTotals.noShow} inasistencias</span>
-        <span className="rounded-full bg-blue-100 px-3 py-1 text-xs font-black uppercase tracking-wide text-blue-700">{weeklyTotals.patientIds.size} pacientes</span>
+      <div className="flex flex-wrap gap-2 px-1">
+        {[
+          { key: 'total', label: 'turnos', value: weeklyTotals.total, dot: 'bg-slate-700' },
+          { key: 'scheduled', label: 'programados', value: weeklyTotals.scheduled, dot: 'bg-teal-500' },
+          { key: 'completed', label: 'asistencias', value: weeklyTotals.completed, dot: 'bg-emerald-500' },
+          { key: 'noShow', label: 'inasistencias', value: weeklyTotals.noShow, dot: 'bg-rose-500' },
+          { key: 'patients', label: 'pacientes', value: weeklyTotals.patientIds.size, dot: 'bg-blue-500' },
+        ].map((item) => (
+          <span key={item.key} className="inline-flex items-center gap-2 rounded-full bg-white px-3 py-1.5 text-xs font-semibold text-slate-600 shadow-sm ring-1 ring-slate-200/80">
+            <span className={`h-2 w-2 rounded-full ${item.dot}`} aria-hidden="true" />
+            <span className="font-black tabular-nums text-slate-900">{item.value}</span> {item.label}
+          </span>
+        ))}
       </div>
-      <div className="relative isolate rounded-2xl border bg-white shadow-2xl">
+      <div className="relative isolate rounded-2xl bg-white ring-1 ring-slate-200/80">
         <div
           ref={gridRef}
           className="calendar-grid grid w-full min-w-[var(--calendar-min-width)]"
@@ -323,21 +330,21 @@ const WeeklyCalendarGrid = ({ currentDate, visibleDate = null, scrollContainerRe
             '--calendar-min-width': `calc(var(--calendar-time-column) + (${dayColumns.length} * var(--calendar-day-min-width)))`,
           }}
         >
-        <div className="sticky-corner border-b border-r p-2 bg-slate-100 z-50" />
+        <div className="sticky-corner z-50 border-b border-r border-slate-200/80 bg-white p-2" />
 
         {dayColumns.map((day) => (
-          <div key={day.date.toString()} className={`sticky-day-header p-2 sm:p-4 text-center border-b border-r z-40 ${closedDayByDate.has(format(day.date, 'yyyy-MM-dd')) ? 'bg-amber-50' : 'bg-slate-50'}`}>
-            <p className="text-[10px] sm:text-xs font-bold text-slate-400 uppercase tracking-widest">
+          <div key={day.date.toString()} className={`sticky-day-header z-40 border-b border-r border-slate-200/80 p-2 text-center backdrop-blur sm:p-3 ${closedDayByDate.has(format(day.date, 'yyyy-MM-dd')) ? 'bg-amber-50/95' : 'bg-white/95'}`}>
+            <p className={`text-[11px] font-bold capitalize sm:text-xs ${isToday(day.date) ? 'text-teal-700' : 'text-slate-500'}`}>
               {format(day.date, 'EEEE', { locale: es })}
             </p>
-            <p className="text-lg sm:text-xl font-black text-slate-800">{format(day.date, 'd')}</p>
+            <p className={`mx-auto mt-1 flex h-9 w-9 items-center justify-center rounded-full text-lg font-black tabular-nums ${isToday(day.date) ? 'bg-teal-600 text-white shadow-sm shadow-teal-600/30' : 'text-slate-900'}`}>{format(day.date, 'd')}</p>
             {closedDayByDate.has(format(day.date, 'yyyy-MM-dd')) && (
-              <p className="mt-1 text-[10px] font-black uppercase text-amber-800">
+              <p className="mt-1 text-[10px] font-bold text-amber-800">
                 Cerrado · {closedDayByDate.get(format(day.date, 'yyyy-MM-dd')).name}
               </p>
             )}
             {day.hasConfiguredSchedule && (
-              <p className="mt-1 text-[10px] font-black uppercase tracking-wider text-teal-600">
+              <p className="mt-1 text-[11px] font-semibold tabular-nums text-slate-400">
                 {day.startTime} - {day.endTime}
               </p>
             )}
@@ -352,13 +359,13 @@ const WeeklyCalendarGrid = ({ currentDate, visibleDate = null, scrollContainerRe
             <React.Fragment key={slotTime}>
               <div
                 data-slot-index={slotIndex}
-                className={`sticky-time-column flex min-h-[180px] items-center justify-center border-b border-r p-2 text-center transition-colors sm:p-4 ${isCurrentTimeSlot
-                    ? 'bg-emerald-100 border-emerald-200 shadow-inner'
-                    : 'bg-slate-50'
+                className={`sticky-time-column flex min-h-[180px] items-start justify-center border-b border-r border-slate-200/80 p-2 pt-3 text-center transition-colors sm:p-3 ${isCurrentTimeSlot
+                    ? 'bg-teal-50'
+                    : 'bg-white'
                   }`}
               >
                 <span
-                  className={`text-[10px] sm:text-sm font-black italic ${isCurrentTimeSlot ? 'text-emerald-700' : 'text-slate-600'
+                  className={`inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 text-[11px] font-bold tabular-nums sm:text-sm ${isCurrentTimeSlot ? 'bg-teal-600 text-white' : 'text-slate-500'
                     }`}
                 >
                   {slotTime}
@@ -377,11 +384,11 @@ const WeeklyCalendarGrid = ({ currentDate, visibleDate = null, scrollContainerRe
                 return (
                   <div
                     key={formattedDate + slotTime}
-                    className={`border-b border-r p-3 flex flex-col gap-2 relative ${isCellDisabled
-                        ? 'bg-slate-50'
+                    className={`relative flex flex-col gap-2 border-b border-r border-slate-100 p-2.5 ${isCellDisabled
+                        ? 'bg-[repeating-linear-gradient(135deg,#f8fafc_0px,#f8fafc_8px,#f1f5f9_8px,#f1f5f9_16px)]'
                         : isCurrentTimeSlot
-                          ? 'bg-emerald-50/70 group'
-                          : 'bg-white group'
+                          ? 'group bg-teal-50/40'
+                          : 'group bg-white'
                       }`}
                   >
                     {appsInSlot.map((app) => {
@@ -393,17 +400,17 @@ const WeeklyCalendarGrid = ({ currentDate, visibleDate = null, scrollContainerRe
                         <div
                           key={app.id}
                           onClick={() => onSlotClick(app)}
-                          className={`group relative flex flex-col p-2 rounded-lg border-l-4 shadow-sm transition-all hover:shadow-md hover:scale-[1.01] cursor-pointer ${statusMeta.cardClass
+                          className={`group relative flex cursor-pointer flex-col rounded-xl border-l-4 p-2.5 shadow-sm ring-1 ring-slate-900/5 transition-all hover:-translate-y-0.5 hover:shadow-md ${statusMeta.cardClass
                             }`}
                         >
                           {app.isFirstSession && (
-                            <div className="absolute -top-2 -right-1 bg-rose-500 text-white text-[9px] font-black px-2 py-0.5 rounded-full shadow-lg flex items-center gap-1 animate-pulse z-10">
+                            <div className="absolute -right-1 -top-2 z-10 flex items-center gap-1 rounded-full bg-rose-500 px-2 py-0.5 text-[9px] font-black text-white shadow-md">
                               <Flag size={8} fill="currentColor" /> INGRESO
                             </div>
                           )}
 
                           <div className="flex justify-between items-start mb-0.5">
-                            <span className="text-[10px] sm:text-[11px] font-black text-slate-900 uppercase leading-tight truncate pr-1">
+                            <span className="truncate pr-1 text-[11px] font-bold leading-tight text-slate-900 sm:text-xs">
                               {app.patient?.fullName}
                             </span>
                             {statusMeta.icon}
@@ -418,14 +425,14 @@ const WeeklyCalendarGrid = ({ currentDate, visibleDate = null, scrollContainerRe
                             )}
                             <IomaAffiliateBadge variant="compact" patient={app.patient} />
                             </div>
-                            <span className="text-[8px] sm:text-[9px] font-bold text-slate-400 whitespace-nowrap">
+                            <span className="whitespace-nowrap text-[9px] font-semibold text-slate-400 sm:text-[10px]">
                               SESIÓN {app.isFirstSession ? 1 : app.sessionNumber}
                             </span>
                           </div>
 
                           {app.sessionToken && (
                             <div className="mt-1 flex items-center gap-1">
-                              <span className="text-[8px] font-black text-orange-600 bg-orange-50 px-1.5 py-0.5 rounded border border-orange-100 uppercase tracking-tighter">
+                              <span className="rounded-md bg-orange-50 px-1.5 py-0.5 text-[9px] font-bold text-orange-700 ring-1 ring-orange-100">
                                 Token: {app.sessionToken}
                               </span>
                             </div>
@@ -445,13 +452,13 @@ const WeeklyCalendarGrid = ({ currentDate, visibleDate = null, scrollContainerRe
                             </div>
                           </div>
 
-                          <div className="mt-1 p-1 bg-white/80 rounded border border-slate-200/50 shadow-inner">
-                            <p className="text-[9px] sm:text-[10px] font-bold text-slate-700 leading-tight line-clamp-2 uppercase">
+                          <div className="mt-1 rounded-lg bg-white/70 px-1.5 py-1">
+                            <p className="line-clamp-2 text-[10px] font-medium leading-tight text-slate-600 sm:text-[11px]">
                               {app.diagnosis || 'SIN ESPECIFICAR'}
                             </p>
                           </div>
 
-                          <div className="flex gap-2 mt-3 items-center">
+                          <div className="mt-2 flex items-center gap-2 empty:hidden">
                             {app.patient?.hasCancer && <AlertTriangle size={12} className="text-rose-500" title="Oncológico" />}
                             {app.patient?.hasMarcapasos && <Activity size={12} className="text-blue-600 stroke-[3px]" />}
                             {app.patient?.usesEA && <Zap size={12} className="text-amber-500 fill-amber-500" />}
@@ -468,9 +475,9 @@ const WeeklyCalendarGrid = ({ currentDate, visibleDate = null, scrollContainerRe
                         type="button"
                         aria-label={`Agregar turno ${formattedDate} ${slotTime}`}
                         onClick={() => onSlotClick({ date: formattedDate, time: slotTime })}
-                        className="mt-auto w-full py-3 rounded-xl opacity-0 group-hover:opacity-100 bg-slate-50 text-slate-300 hover:text-teal-600 border-2 border-dashed border-slate-200 hover:border-teal-500 transition-all flex items-center justify-center"
+                        className="mt-auto flex w-full items-center justify-center gap-1 rounded-xl border border-dashed border-slate-200 py-2.5 text-xs font-bold text-slate-400 opacity-0 transition-all hover:border-teal-400 hover:bg-teal-50 hover:text-teal-700 focus-visible:opacity-100 group-hover:opacity-100"
                       >
-                        <Plus size={28} />
+                        <Plus size={16} aria-hidden="true" /> Turno
                       </button>
                     )}
                   </div>

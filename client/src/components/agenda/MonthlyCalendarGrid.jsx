@@ -176,31 +176,25 @@ const MonthlyCalendarGrid = ({
   }
 
   return (
-    <div className="space-y-4 bg-slate-50 p-3 sm:p-4">
-      <div className="flex flex-col gap-3 rounded-2xl border border-slate-200 bg-white px-4 py-3 shadow-sm xl:flex-row xl:items-center xl:justify-between">
-        <div>
-          <p className="text-xs font-black uppercase tracking-[0.25em] text-teal-600">Vista mensual</p>
-          <p className="mt-1 text-sm font-semibold text-slate-500">
-            Toca un turno para editarlo, usa Ver más para ver la lista completa del día o Ver día para abrir la agenda de ese día.
-          </p>
-        </div>
+    <div className="space-y-4 p-3 sm:p-4">
+      <div className="flex flex-col gap-3 xl:flex-row xl:items-center xl:justify-between">
+        <p className="text-sm font-medium text-slate-500">
+          Toca un turno para editarlo, usa Ver más para ver la lista completa del día o Ver día para abrir la agenda de ese día.
+        </p>
 
         <div className="flex flex-wrap gap-2">
-          <div className="rounded-full bg-slate-900 px-3 py-1 text-xs font-black uppercase tracking-wide text-white">
-            {monthlyTotals.total} turnos
-          </div>
-          <div className="rounded-full bg-teal-100 px-3 py-1 text-xs font-black uppercase tracking-wide text-teal-700">
-            {monthlyTotals.scheduled} programados
-          </div>
-          <div className="rounded-full bg-emerald-100 px-3 py-1 text-xs font-black uppercase tracking-wide text-emerald-700">
-            {monthlyTotals.completed} asistencias
-          </div>
-          <div className="rounded-full bg-rose-100 px-3 py-1 text-xs font-black uppercase tracking-wide text-rose-700">
-            {monthlyTotals.noShow} inasistencias
-          </div>
-          <div className="rounded-full bg-blue-100 px-3 py-1 text-xs font-black uppercase tracking-wide text-blue-700">
-            {monthlyTotals.patientIds.size} pacientes
-          </div>
+          {[
+            { key: 'total', label: 'turnos', value: monthlyTotals.total, dot: 'bg-slate-700' },
+            { key: 'scheduled', label: 'programados', value: monthlyTotals.scheduled, dot: 'bg-teal-500' },
+            { key: 'completed', label: 'asistencias', value: monthlyTotals.completed, dot: 'bg-emerald-500' },
+            { key: 'noShow', label: 'inasistencias', value: monthlyTotals.noShow, dot: 'bg-rose-500' },
+            { key: 'patients', label: 'pacientes', value: monthlyTotals.patientIds.size, dot: 'bg-blue-500' },
+          ].map((item) => (
+            <span key={item.key} className="inline-flex items-center gap-2 rounded-full bg-slate-50 px-3 py-1.5 text-xs font-semibold text-slate-600 ring-1 ring-slate-200/80">
+              <span className={`h-2 w-2 rounded-full ${item.dot}`} aria-hidden="true" />
+              <span className="font-black tabular-nums text-slate-900">{item.value}</span> {item.label}
+            </span>
+          ))}
         </div>
       </div>
 
@@ -322,12 +316,12 @@ const MonthlyCalendarGrid = ({
         })}
       </div>
 
-      <div className="hidden overflow-auto rounded-2xl border border-slate-200 bg-white shadow-sm lg:block">
+      <div className="hidden overflow-auto rounded-2xl bg-white ring-1 ring-slate-200/80 lg:block">
         <div className="grid min-w-[860px] grid-cols-6">
           {WEEKDAY_HEADERS.map((header) => (
             <div
               key={header}
-              className="border-b border-r border-slate-200 bg-slate-100 px-3 py-3 text-center text-[11px] font-black uppercase tracking-[0.24em] text-slate-500 last:border-r-0"
+              className="border-b border-r border-slate-200/80 bg-white px-3 py-3 text-center text-xs font-bold capitalize text-slate-500 last:border-r-0"
             >
               {header}
             </div>
@@ -354,20 +348,20 @@ const MonthlyCalendarGrid = ({
                     onOpenWeek(day);
                   }
                 }}
-                className={`flex min-h-[15rem] flex-col border-b border-r border-slate-200 p-3 text-left transition last:border-r-0 ${
+                className={`flex min-h-[15rem] flex-col border-b border-r border-slate-100 p-3 text-left transition last:border-r-0 ${
                   isCurrentMonth
-                    ? 'cursor-pointer bg-white hover:bg-slate-50'
+                    ? 'cursor-pointer bg-white hover:bg-teal-50/40'
                     : 'cursor-pointer bg-slate-50/70 text-slate-400 hover:bg-slate-100/80'
                 }`}
               >
                 <div className="flex items-start justify-between gap-3">
                   <div className="flex items-center gap-3">
-                    <div className={`flex h-10 w-10 items-center justify-center rounded-2xl text-sm font-black ${
+                    <div className={`flex h-9 w-9 items-center justify-center rounded-full text-sm font-black tabular-nums ${
                       isCurrentDay
-                        ? 'bg-teal-600 text-white shadow-lg shadow-teal-500/20'
+                        ? 'bg-teal-600 text-white shadow-sm shadow-teal-600/30'
                         : isCurrentMonth
-                          ? 'bg-slate-100 text-slate-800'
-                          : 'bg-white text-slate-400'
+                          ? 'text-slate-900'
+                          : 'text-slate-400'
                     }`}>
                       {format(day, 'd')}
                     </div>

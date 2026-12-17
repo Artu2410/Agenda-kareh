@@ -396,8 +396,8 @@ const SlotTimersPanel = ({ currentTime, appointments = [], agendaConfig = null }
 
 
   return (
-    <section className="mb-4 flex flex-col gap-2 px-3 py-2 sm:px-4">
-      <div className="inline-flex min-w-max rounded-[1.4rem] border border-slate-200 bg-white/90 px-3 py-3 shadow-sm">
+    <section className="mb-4 flex flex-col gap-2">
+      <div className="inline-flex min-w-max rounded-2xl bg-white px-3 py-3 shadow-sm ring-1 ring-slate-200/80">
         <div className="flex min-w-max gap-3 pb-1">
           {timers.map((timer) => {
             const hasAppointment = appointmentBySlot.has(timer.slotNumber);
@@ -414,7 +414,7 @@ const SlotTimersPanel = ({ currentTime, appointments = [], agendaConfig = null }
                   onClick={() => handleToggleTimer(timer.slotNumber)}
                   onDoubleClick={() => handleResetTimer(timer.slotNumber)}
                   disabled={isPending}
-                  className={`relative flex h-[92px] w-[84px] shrink-0 flex-col items-center justify-center rounded-[1.1rem] border-4 px-1 font-black transition-all ${getTimerBoxClasses(timer.status)} ${isPending ? 'cursor-wait opacity-70' : ''}`}
+                  className={`relative flex h-[92px] w-[84px] shrink-0 flex-col items-center justify-center rounded-2xl border-[3px] px-1 font-black shadow-sm transition-all hover:-translate-y-0.5 ${getTimerBoxClasses(timer.status)} ${isPending ? 'cursor-wait opacity-70' : ''}`}
                   title={timer.status === 'active' ? 'Pausar (Doble clic para reiniciar)' : (timer.status === 'paused' ? 'Reanudar (Doble clic para reiniciar)' : 'Iniciar')}
                 >
                   {hasAppointment && (

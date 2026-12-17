@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
-import { X, ArrowUp, ArrowDown, ArrowLeftRight } from 'lucide-react';
+import { format } from 'date-fns';
+import { X, ArrowDownLeft, ArrowUpRight, ArrowLeftRight, CalendarDays } from 'lucide-react';
 import {
   BONOS_QR_CATEGORY,
   CASHFLOW_ACCOUNTS,
@@ -44,6 +45,13 @@ const syncIncomeCategory = (draft) => {
     : draft;
 };
 
+const todayKey = () => format(new Date(), 'yyyy-MM-dd');
+
+const toDateKey = (value) => {
+  const date = value ? new Date(value) : null;
+  return date && !Number.isNaN(date.getTime()) ? format(date, 'yyyy-MM-dd') : todayKey();
+};
+
 const createInitialFormState = (transaction) => {
   const type = transaction?.type || 'INCOME';
   const account = resolveAccount(transaction || { account: 'CASH', paymentMethod: 'Efectivo' });
@@ -53,6 +61,7 @@ const createInitialFormState = (transaction) => {
     amount: transaction?.amount?.toString() || '',
     category: resolveCategory(transaction || { type, account }),
     concept: transaction?.concept || '',
+    date: toDateKey(transaction?.date),
     account,
     destinationAccount: type === 'TRANSFER'
       ? resolveDestinationAccount(transaction || { type, account })
@@ -79,7 +88,9 @@ const CashflowModal = ({
     account,
     destinationAccount,
     paymentMethod,
+    date,
   } = formState;
+  const originalDateKey = transaction ? toDateKey(transaction.date) : todayKey();
 
   const isBonosQrIncome = type === 'INCOME' && category === BONOS_QR_CATEGORY;
   const availableDestinationAccounts = CASHFLOW_ACCOUNTS.filter((accountOption) => accountOption.value !== account);
@@ -183,6 +194,9 @@ const CashflowModal = ({
       destinationAccount: type === 'TRANSFER' ? destinationAccount : undefined,
       paymentMethod: type === 'TRANSFER' ? TRANSFER_PAYMENT_METHOD : paymentMethod,
       id: transaction ? transaction.id : undefined,
+      // Solo se manda si cambió: así un movimiento nuevo de hoy guarda la hora real
+      // y uno editado conserva su fecha original.
+      date: date && date !== originalDateKey ? date : undefined,
     });
   };
 
@@ -221,7 +235,7 @@ const CashflowModal = ({
                 }`}
               >
                 <span className="flex items-center justify-center gap-2">
-                  <ArrowUp size={18} />
+                  <ArrowUpRight size={18} />
                   Ingreso
                 </span>
               </button>
@@ -235,7 +249,7 @@ const CashflowModal = ({
                 }`}
               >
                 <span className="flex items-center justify-center gap-2">
-                  <ArrowDown size={18} />
+                  <ArrowDownLeft size={18} />
                   Egreso
                 </span>
               </button>
@@ -295,6 +309,27 @@ const CashflowModal = ({
                 disabled={isSaving}
               />
             </div>
+          </div>
+
+          <div>
+            <label htmlFor="cashflow-date" className="ml-1 text-[10px] font-bold uppercase tracking-widest text-slate-400">
+              Fecha del movimiento
+            </label>
+            <div className="relative mt-1">
+              <CalendarDays size={18} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-teal-600" aria-hidden="true" />
+              <input
+                id="cashflow-date"
+                type="date"
+                value={date}
+                max={todayKey()}
+                onChange={(event) => setFormState((previous) => ({ ...previous, date: event.target.value || originalDateKey }))}
+                className="w-full rounded-xl border border-slate-200 bg-slate-50 py-3 pl-10 pr-4 font-semibold text-slate-700 outline-none transition-all focus:border-teal-500 focus:bg-white"
+                disabled={isSaving}
+              />
+            </div>
+            {transaction && date !== originalDateKey && (
+              <p className="mt-2 text-xs font-semibold text-amber-700">El movimiento se moverá a esta fecha.</p>
+            )}
           </div>
 
           <div>

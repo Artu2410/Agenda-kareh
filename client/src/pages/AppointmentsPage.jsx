@@ -358,29 +358,62 @@ const AppointmentsPage = () => {
   };
 
   return (
-    <div className="flex h-dvh min-w-0 flex-col overflow-hidden bg-slate-100">
-      <header className="z-10 shrink-0 border-b bg-white px-3 pb-3 pt-4 shadow-sm sm:p-4 sm:pt-16">
-        <div className="flex flex-col gap-3 xl:flex-row xl:items-center xl:justify-between">
-          <div className="flex flex-col gap-3 lg:flex-row lg:flex-wrap lg:items-center">
-            <h1 className="flex items-center gap-2 text-lg font-black italic uppercase text-slate-800 sm:text-xl">
-              {viewTitle}
-              {refreshing && (
-                <Loader2 size={16} className="animate-spin text-teal-500" aria-label="Actualizando agenda" />
-              )}
-            </h1>
-            <div className="rounded-lg bg-slate-100 px-3 py-1">
-              <div className="flex items-center gap-2">
-                <Clock size={16} className="text-teal-600" />
-                <span className="text-sm font-bold text-slate-700">{format(currentTime, 'hh:mm a', { locale: es })}</span>
+    <div className="flex h-dvh min-w-0 flex-col overflow-hidden bg-slate-50">
+      <header className="z-10 shrink-0 border-b border-slate-200/80 bg-white/90 px-3 pb-3 pt-4 backdrop-blur sm:px-5 sm:pt-16">
+        <div className="flex flex-col gap-3">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="flex min-w-0 items-center gap-3">
+              <span className="hidden h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-teal-600 text-white shadow-sm shadow-teal-600/30 sm:flex" aria-hidden="true">
+                <CalendarDays size={20} />
+              </span>
+              <div className="min-w-0">
+                <h1 className="flex items-center gap-2 text-xl font-black tracking-tight text-slate-900 sm:text-2xl">
+                  {viewTitle}
+                  {refreshing && (
+                    <Loader2 size={16} className="animate-spin text-teal-500" aria-label="Actualizando agenda" />
+                  )}
+                </h1>
+                <h2 className="truncate text-sm font-semibold capitalize text-slate-500">{currentRangeLabel}</h2>
               </div>
             </div>
-            <div className="flex items-center justify-between rounded-lg bg-slate-100 p-1">
-              <button type="button" onClick={() => navigatePeriod(-1)} className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-md p-2 hover:bg-white" aria-label="Período anterior"><ChevronLeft size={18} /></button>
-              <h2 className="px-4 text-center text-sm font-bold capitalize sm:text-[15px]">{currentRangeLabel}</h2>
-              <button type="button" onClick={() => navigatePeriod(1)} className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-md p-2 hover:bg-white" aria-label="Período siguiente"><ChevronRight size={18} /></button>
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-slate-100 px-3 text-sm font-bold tabular-nums text-slate-700">
+                <Clock size={16} className="text-teal-600" aria-hidden="true" />
+                {format(currentTime, 'hh:mm a', { locale: es })}
+              </span>
+              <label className="flex min-h-11 min-w-0 flex-1 items-center gap-2 rounded-xl bg-white px-3 ring-1 ring-slate-200 focus-within:ring-2 focus-within:ring-teal-500 sm:flex-none">
+                <UserRound size={16} className="shrink-0 text-teal-600" aria-hidden="true" />
+                <select
+                  aria-label="Profesional"
+                  value={selectedProfessionalId}
+                  onChange={(e) => setSelectedProfessionalId(e.target.value)}
+                  className="min-w-0 flex-1 bg-transparent text-sm font-bold text-slate-700 outline-none"
+                >
+                  {!professionals.length && <option value="">Sin profesionales</option>}
+                  {professionals.map((professional) => (
+                    <option key={professional.id} value={professional.id}>
+                      {professional.fullName}
+                    </option>
+                  ))}
+                </select>
+              </label>
             </div>
-            <label className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-1 shadow-sm focus-within:ring-2 focus-within:ring-teal-500">
-              <CalendarDays size={16} className="shrink-0 text-teal-600" />
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2">
+            <div className="flex items-center gap-1 rounded-xl bg-slate-100 p-1">
+              <button type="button" onClick={() => navigatePeriod(-1)} className="inline-flex min-h-10 min-w-10 items-center justify-center rounded-lg text-slate-600 transition hover:bg-white hover:shadow-sm" aria-label="Período anterior"><ChevronLeft size={18} /></button>
+              <button
+                type="button"
+                onClick={handleGoToToday}
+                className="inline-flex min-h-10 items-center justify-center rounded-lg px-4 text-sm font-bold text-slate-700 transition hover:bg-white hover:shadow-sm"
+              >
+                Hoy
+              </button>
+              <button type="button" onClick={() => navigatePeriod(1)} className="inline-flex min-h-10 min-w-10 items-center justify-center rounded-lg text-slate-600 transition hover:bg-white hover:shadow-sm" aria-label="Período siguiente"><ChevronRight size={18} /></button>
+            </div>
+            <label className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-white px-3 ring-1 ring-slate-200 focus-within:ring-2 focus-within:ring-teal-500">
+              <CalendarDays size={16} className="shrink-0 text-teal-600" aria-hidden="true" />
               <span className="sr-only">Ir a fecha</span>
               <input
                 type="date"
@@ -390,44 +423,21 @@ const AppointmentsPage = () => {
                 className="bg-transparent text-sm font-bold text-slate-700 outline-none"
               />
             </label>
-            <button
-              type="button"
-              onClick={handleGoToToday}
-              className="inline-flex min-h-11 items-center justify-center rounded-xl border border-teal-200 bg-teal-50 px-4 py-2 text-xs font-black uppercase tracking-wide text-teal-700 transition hover:bg-teal-100 sm:w-fit"
-            >
-              Hoy
-            </button>
-            <div className="flex flex-wrap items-center rounded-xl border border-slate-200 bg-white p-1 shadow-sm">
+            <div className="flex items-center gap-1 rounded-xl bg-slate-100 p-1 sm:ml-auto">
               {VIEW_OPTIONS.map((option) => (
                 <button
                   key={option.mode}
                   type="button"
                   aria-pressed={viewMode === option.mode}
                   onClick={() => setViewMode(option.mode)}
-                  className={`min-h-11 rounded-lg px-4 py-2 text-xs font-black uppercase tracking-wide transition ${
-                    viewMode === option.mode ? 'bg-teal-600 text-white shadow-sm' : 'text-slate-500 hover:bg-slate-100'
+                  className={`min-h-10 rounded-lg px-4 text-sm font-bold transition ${
+                    viewMode === option.mode ? 'bg-white text-teal-700 shadow-sm' : 'text-slate-500 hover:text-slate-800'
                   }`}
                 >
                   {option.label}
                 </button>
               ))}
             </div>
-          </div>
-          <div className="flex w-full min-h-11 items-center gap-2 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 xl:w-auto">
-            <UserRound size={16} className="text-teal-600" />
-            <select
-              aria-label="Profesional"
-              value={selectedProfessionalId}
-              onChange={(e) => setSelectedProfessionalId(e.target.value)}
-              className="min-w-0 flex-1 bg-transparent text-sm font-bold text-slate-700 outline-none"
-            >
-              {!professionals.length && <option value="">Sin profesionales</option>}
-              {professionals.map((professional) => (
-                <option key={professional.id} value={professional.id}>
-                  {professional.fullName}
-                </option>
-              ))}
-            </select>
           </div>
         </div>
       </header>
@@ -437,7 +447,7 @@ const AppointmentsPage = () => {
       <main ref={scrollContainerRef} className="calendar-page-scroll min-h-0 flex-1 overflow-auto overscroll-contain">
         {/* El padding va adentro: si estuviera en el contenedor de scroll, las cabeceras sticky
             se pegarían debajo de ese margen y se verían los turnos pasando por arriba. */}
-        <div className="p-3 pt-2 sm:p-4">
+        <div className="p-3 sm:p-5">
         {/* Los feriados y cierres no se listan arriba de la agenda: se ven en los días mismos
             y se administran desde Configuración. */}
         {viewMode !== VIEW_MODE.month && !mobileAgendaViewport && (
@@ -450,14 +460,14 @@ const AppointmentsPage = () => {
         )}
 
         {selectedProfessional && selectedWorkSchedule.length === 0 && (
-          <div className="mb-4 flex items-center gap-3 rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm font-semibold text-amber-800">
+          <div className="mb-4 flex items-center gap-3 rounded-2xl bg-amber-50 px-4 py-3 text-sm font-semibold text-amber-800 ring-1 ring-amber-200">
             <CalendarClock size={18} />
             {selectedProfessional.fullName} todavía no tiene horarios configurados. Define días y franjas desde Configuración para que la agenda respete su disponibilidad.
           </div>
         )}
 
         {loading ? <div className="flex justify-center h-full items-center"><Loader2 className="animate-spin text-teal-500" size={40}/></div> : (
-          <div className={`relative rounded-2xl border bg-white shadow-sm ${viewMode !== VIEW_MODE.month && !mobileAgendaViewport ? 'min-w-fit' : 'min-w-0 overflow-hidden'}`}>
+          <div className={`relative rounded-3xl border border-slate-200/70 bg-white shadow-[0_1px_2px_rgba(15,23,42,0.04),0_12px_32px_-16px_rgba(15,23,42,0.18)] ${viewMode !== VIEW_MODE.month && !mobileAgendaViewport ? 'min-w-fit' : 'min-w-0 overflow-hidden'}`}>
         {showMobileDayList ? (
           <div className="space-y-3 p-4">
               <div className="sticky top-0 z-10 -mx-4 border-b border-slate-200 bg-white/95 px-4 pb-3 pt-3 backdrop-blur">
@@ -466,13 +476,13 @@ const AppointmentsPage = () => {
                     <button
                       type="button"
                       onClick={() => navigatePeriod(-1)}
-                      className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-2xl border border-slate-200 bg-white text-slate-700 shadow-sm transition hover:bg-slate-50"
+                      className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-xl bg-slate-100 text-slate-700 transition hover:bg-slate-200"
                       aria-label="Día anterior"
                     >
                       <ChevronLeft size={18} />
                     </button>
                     <div className="min-w-0 flex-1 text-center">
-                      <p className="text-[10px] font-black uppercase tracking-[0.28em] text-slate-400">Vista diaria móvil</p>
+                      <p className="text-[11px] font-bold text-slate-400">Agenda del día</p>
                       <p className="mt-1 truncate text-sm font-black capitalize text-slate-800">
                         {format(currentDate, "EEEE d 'de' MMMM", { locale: es })}
                       </p>
@@ -480,7 +490,7 @@ const AppointmentsPage = () => {
                     <button
                       type="button"
                       onClick={() => navigatePeriod(1)}
-                      className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-2xl border border-slate-200 bg-white text-slate-700 shadow-sm transition hover:bg-slate-50"
+                      className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-xl bg-slate-100 text-slate-700 transition hover:bg-slate-200"
                       aria-label="Día siguiente"
                     >
                       <ChevronRight size={18} />
@@ -536,14 +546,11 @@ const AppointmentsPage = () => {
                   </div>
                 </div>
               </div>
-              <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4">
-                <p className="text-[11px] font-black uppercase tracking-[0.24em] text-slate-500">
-                  Vista diaria móvil
-                </p>
-                <p className="mt-1 text-lg font-black text-slate-800">
+              <div className="flex items-baseline justify-between gap-3 px-1">
+                <p className="text-lg font-black capitalize text-slate-900">
                   {format(currentDate, "EEEE d 'de' MMMM", { locale: es })}
                 </p>
-                <p className="mt-1 text-sm font-bold text-slate-500">
+                <p className="shrink-0 text-sm font-bold text-slate-500">
                   {mobileDayAppointments.length} turno{mobileDayAppointments.length === 1 ? '' : 's'} programado{mobileDayAppointments.length === 1 ? '' : 's'}
                 </p>
               </div>
@@ -559,13 +566,13 @@ const AppointmentsPage = () => {
                     key={appointment.id}
                     type="button"
                     onClick={() => handleSlotClick(appointment)}
-                    className={`w-full rounded-[1.75rem] border-l-4 p-4 text-left shadow-sm transition hover:-translate-y-0.5 hover:shadow-md ${statusMeta.cardClass}`}
+                    className={`w-full rounded-2xl border-l-4 p-4 text-left shadow-sm ring-1 ring-slate-900/5 transition hover:-translate-y-0.5 hover:shadow-md ${statusMeta.cardClass}`}
                   >
                     <div className="flex items-start justify-between gap-3">
                       <div className="min-w-0">
                         <p className="truncate text-lg font-black text-slate-800">{appointment.patient?.fullName}</p>
                       </div>
-                      <span className="inline-flex min-h-11 items-center rounded-2xl bg-white/80 px-3 py-2 text-sm font-black text-slate-700 shadow-sm">
+                      <span className="inline-flex min-h-10 items-center rounded-xl bg-white px-3 py-1.5 text-sm font-black tabular-nums text-slate-800 shadow-sm ring-1 ring-slate-900/5">
                         {appointment.time}
                       </span>
                     </div>

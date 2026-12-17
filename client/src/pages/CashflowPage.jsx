@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import instance from '../services/api';
 import { format } from 'date-fns';
 import { es } from 'date-fns/locale';
-import { Plus, ArrowUp, ArrowDown, ArrowLeftRight, ChevronDown, ChevronRight, DollarSign, Printer, Trash2, Wallet, Smartphone, Building2 } from 'lucide-react';
+import { Plus, ArrowUpRight, ArrowDownLeft, ArrowLeftRight, ChevronDown, ChevronRight, Scale, Printer, Trash2, Banknote, Smartphone, Landmark, TrendingUp, TrendingDown, Eye, EyeOff, Pencil } from 'lucide-react';
 import CashflowModal from '../components/cashflow/CashflowModal';
 import { useConfirmModal } from '../hooks/useConfirmModal';
 import {
@@ -199,7 +199,7 @@ const CashflowPage = () => {
       label: 'Saldo en Efectivo',
       value: formatCurrency(cashBalance),
       valueClassName: cashBalance >= 0 ? 'text-amber-800' : 'text-red-700',
-      icon: Wallet,
+      icon: Banknote,
       iconWrapperClassName: 'bg-amber-100',
       iconClassName: 'text-amber-700',
     },
@@ -217,7 +217,7 @@ const CashflowPage = () => {
       label: 'Saldo Banco Provincia',
       value: formatCurrency(bancoProvinciaBalance),
       valueClassName: bancoProvinciaBalance >= 0 ? 'text-indigo-800' : 'text-red-700',
-      icon: Building2,
+      icon: Landmark,
       iconWrapperClassName: 'bg-indigo-100',
       iconClassName: 'text-indigo-700',
     },
@@ -226,7 +226,7 @@ const CashflowPage = () => {
       label: 'Balance General',
       value: formatCurrency(balance),
       valueClassName: balance >= 0 ? 'text-teal-700' : 'text-red-700',
-      icon: DollarSign,
+      icon: Scale,
       iconWrapperClassName: 'bg-teal-100',
       iconClassName: 'text-teal-600',
     },
@@ -235,18 +235,18 @@ const CashflowPage = () => {
       label: 'Ingresos Totales',
       value: formatCurrency(totalIncome),
       valueClassName: 'text-slate-800',
-      icon: ArrowUp,
-      iconWrapperClassName: 'bg-green-100',
-      iconClassName: 'text-green-600',
+      icon: TrendingUp,
+      iconWrapperClassName: 'bg-emerald-100',
+      iconClassName: 'text-emerald-700',
     },
     {
       key: 'expense',
       label: 'Egresos Totales',
       value: formatCurrency(totalExpense),
       valueClassName: 'text-slate-800',
-      icon: ArrowDown,
-      iconWrapperClassName: 'bg-red-100',
-      iconClassName: 'text-red-600',
+      icon: TrendingDown,
+      iconWrapperClassName: 'bg-rose-100',
+      iconClassName: 'text-rose-700',
     },
   ];
 
@@ -345,7 +345,7 @@ const CashflowPage = () => {
         <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex items-center gap-4">
             <div>
-              <h1 className="text-3xl font-bold text-slate-800">Caja Chica</h1>
+              <h1 className="text-3xl font-black tracking-tight text-slate-900">Caja Chica</h1>
               <p className="mt-1 text-sm font-medium text-slate-500">
                 Cada movimiento impacta en una cuenta concreta para no mezclar efectivo, Mercado Pago y Banco Provincia.
               </p>
@@ -353,14 +353,11 @@ const CashflowPage = () => {
             <button
               type="button"
               onClick={() => setShowBalances(!showBalances)}
-              className="p-2 rounded-full hover:bg-slate-200 transition-colors text-slate-400"
+              className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-white text-slate-500 shadow-sm ring-1 ring-slate-200 transition hover:text-teal-700"
+              aria-label={showBalances ? 'Ocultar saldos' : 'Mostrar saldos'}
               title={showBalances ? 'Ocultar saldos' : 'Mostrar saldos'}
             >
-              {showBalances ? (
-                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
-              ) : (
-                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M9.88 9.88 4.62 4.62"/><path d="M1 1s3 7 10 7 10-7 10-7"/><path d="m23 23-4.62-4.62"/><path d="M8.47 16.14A10.3 10.3 0 0 1 2 12s3-7 10-7c.92 0 1.76.12 2.53.33"/><path d="M15.53 15.53c-.93.3-1.91.47-3.03.47-7 0-10-7-10-7"/><path d="M15 9.21a3 3 0 0 0-4.21 4.21"/><path d="M21.16 16.11A10.33 10.33 0 0 0 22 12s-3-7-10-7"/></svg>
-              )}
+              {showBalances ? <Eye size={20} aria-hidden="true" /> : <EyeOff size={20} aria-hidden="true" />}
             </button>
           </div>
         </div>
@@ -370,13 +367,13 @@ const CashflowPage = () => {
             const Icon = card.icon;
 
             return (
-              <div key={card.key} className="flex min-w-0 items-start gap-4 rounded-2xl bg-white p-6 shadow-md">
-                <div className={`shrink-0 rounded-full p-3 ${card.iconWrapperClassName}`}>
-                  <Icon className={card.iconClassName} size={24} />
+              <div key={card.key} className="flex min-w-0 items-center gap-4 rounded-3xl border border-slate-200/70 bg-white p-5 shadow-[0_1px_2px_rgba(15,23,42,0.04),0_12px_32px_-16px_rgba(15,23,42,0.18)]">
+                <div className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl ${card.iconWrapperClassName}`}>
+                  <Icon className={card.iconClassName} size={22} strokeWidth={2.25} aria-hidden="true" />
                 </div>
                 <div className="min-w-0 flex-1">
-                  <p className="text-sm leading-snug text-slate-500">{card.label}</p>
-                  <p className={`mt-2 wrap-break-word text-xl font-bold leading-tight sm:text-2xl ${card.valueClassName}`}>
+                  <p className="text-sm font-semibold leading-snug text-slate-500">{card.label}</p>
+                  <p className={`mt-1 wrap-break-word text-xl font-black leading-tight tabular-nums sm:text-2xl ${card.valueClassName}`}>
                     {card.value}
                   </p>
                 </div>
@@ -391,18 +388,18 @@ const CashflowPage = () => {
             <h2 className="mb-4 text-xs font-black uppercase tracking-[0.3em] text-slate-400">Resumen Semanal (Últimas 4 semanas)</h2>
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
               {weeklyStats.map((week) => (
-                <div key={week.label} className="rounded-2xl border border-slate-200 bg-white/60 p-4 backdrop-blur-sm">
+                <div key={week.label} className="rounded-2xl bg-white p-4 shadow-sm ring-1 ring-slate-200/80">
                   <p className="text-[10px] font-black uppercase tracking-wider text-teal-600 mb-3">{week.label}</p>
                   <div className="flex flex-col gap-2">
                     <div className="flex items-center justify-between">
                       <span className="flex items-center gap-1 text-[11px] font-bold text-slate-500">
-                        <ArrowUp size={12} className="text-green-500" /> Entra
+                        <ArrowUpRight size={14} className="text-emerald-600" aria-hidden="true" /> Entra
                       </span>
                       <span className="text-sm font-black text-slate-800">{formatCurrency(week.income)}</span>
                     </div>
                     <div className="flex items-center justify-between">
                       <span className="flex items-center gap-1 text-[11px] font-bold text-slate-500">
-                        <ArrowDown size={12} className="text-red-500" /> Sale
+                        <ArrowDownLeft size={14} className="text-rose-600" aria-hidden="true" /> Sale
                       </span>
                       <span className="text-sm font-black text-slate-800">{formatCurrency(week.expense)}</span>
                     </div>
@@ -416,7 +413,7 @@ const CashflowPage = () => {
                       
                       {week.diffNet !== 0 && (
                         <div className={`flex items-center gap-0.5 rounded-md px-1.5 py-0.5 text-[9px] font-black ${week.diffNet > 0 ? 'bg-green-50 text-green-600' : 'bg-red-50 text-red-600'}`}>
-                          {week.diffNet > 0 ? <ArrowUp size={10} /> : <ArrowDown size={10} />}
+                          {week.diffNet > 0 ? <TrendingUp size={11} aria-hidden="true" /> : <TrendingDown size={11} aria-hidden="true" />}
                           {formatCurrency(Math.abs(week.diffNet))}
                         </div>
                       )}
@@ -429,7 +426,7 @@ const CashflowPage = () => {
         )}
 
         {/* Transactions by Month */}
-        <div className="bg-white p-4 sm:p-6 rounded-2xl shadow-md">
+        <div className="rounded-3xl border border-slate-200/70 bg-white p-4 shadow-[0_1px_2px_rgba(15,23,42,0.04),0_12px_32px_-16px_rgba(15,23,42,0.18)] sm:p-6">
           <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div>
               <h2 className="text-xl font-bold text-slate-700">Caja organizada por mes</h2>
@@ -437,7 +434,7 @@ const CashflowPage = () => {
                 El mes más reciente queda visible y los anteriores se pueden ocultar o mostrar cuando los necesites.
               </p>
             </div>
-            <button type="button" onClick={() => openModal()} className="flex w-full items-center justify-center gap-2 rounded-lg bg-teal-600 px-4 py-2 font-bold text-white transition-all hover:bg-teal-700 sm:w-auto">
+            <button type="button" onClick={() => openModal()} className="flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-teal-600 px-4 py-2 font-bold text-white shadow-sm shadow-teal-600/30 transition-all hover:bg-teal-700 sm:w-auto">
               <Plus size={18} /> Nuevo Movimiento
             </button>
           </div>
@@ -528,21 +525,34 @@ const CashflowPage = () => {
                                   {transaction.type === 'TRANSFER' && <ArrowLeftRight className="mr-1 inline" size={15} />}
                                   {formatAmount(transaction)}
                                 </td>
-                                <td className="p-3 text-center">
+                                <td className="p-3 text-center whitespace-nowrap">
                                   {transaction.type === 'INCOME' && (
                                     <button
                                       onClick={(event) => handlePrintReceipt(event, transaction)}
-                                      className="mr-1 rounded-full p-2 text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-700"
+                                      className="inline-flex h-9 w-9 items-center justify-center rounded-xl text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-800"
+                                      aria-label="Imprimir comprobante"
                                       title="Imprimir comprobante"
                                     >
-                                      <Printer size={18} />
+                                      <Printer size={16} />
                                     </button>
                                   )}
                                   <button
-                                    onClick={(event) => handleDeleteTransaction(event, transaction.id)}
-                                    className="rounded-full p-2 text-red-400 transition-colors hover:bg-red-50 hover:text-red-600"
+                                    type="button"
+                                    onClick={(event) => { event.stopPropagation(); openModal(transaction); }}
+                                    className="inline-flex h-9 w-9 items-center justify-center rounded-xl text-slate-500 transition-colors hover:bg-teal-50 hover:text-teal-700"
+                                    title="Editar movimiento"
+                                    aria-label="Editar movimiento"
                                   >
-                                    <Trash2 size={18} />
+                                    <Pencil size={16} />
+                                  </button>
+                                  <button
+                                    type="button"
+                                    onClick={(event) => handleDeleteTransaction(event, transaction.id)}
+                                    className="inline-flex h-9 w-9 items-center justify-center rounded-xl text-rose-400 transition-colors hover:bg-rose-50 hover:text-rose-600"
+                                    title="Eliminar movimiento"
+                                    aria-label="Eliminar movimiento"
+                                  >
+                                    <Trash2 size={16} />
                                   </button>
                                 </td>
                               </tr>
@@ -582,17 +592,27 @@ const CashflowPage = () => {
                                   <button
                                     type="button"
                                     onClick={(event) => handlePrintReceipt(event, transaction)}
-                                    className="rounded-full p-2 text-slate-400 hover:bg-slate-100 hover:text-slate-700"
+                                    className="inline-flex h-9 w-9 items-center justify-center rounded-xl text-slate-500 hover:bg-slate-100 hover:text-slate-800"
+                                    aria-label="Imprimir comprobante"
                                   >
-                                    <Printer size={18} />
+                                    <Printer size={16} />
                                   </button>
                                 )}
                                 <button
                                   type="button"
-                                  onClick={(event) => handleDeleteTransaction(event, transaction.id)}
-                                  className="rounded-full p-2 text-red-400 hover:bg-red-50 hover:text-red-600"
+                                  onClick={() => openModal(transaction)}
+                                  className="inline-flex h-9 w-9 items-center justify-center rounded-xl text-slate-500 hover:bg-teal-50 hover:text-teal-700"
+                                  aria-label="Editar movimiento"
                                 >
-                                  <Trash2 size={18} />
+                                  <Pencil size={16} />
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={(event) => handleDeleteTransaction(event, transaction.id)}
+                                  className="inline-flex h-9 w-9 items-center justify-center rounded-xl text-rose-400 hover:bg-rose-50 hover:text-rose-600"
+                                  aria-label="Eliminar movimiento"
+                                >
+                                  <Trash2 size={16} />
                                 </button>
                               </div>
                             </div>

@@ -45,6 +45,14 @@ const resolveDestinationAccount = (destinationAccount) => {
   return CASHFLOW_ACCOUNTS.has(normalizedAccount) ? normalizedAccount : null;
 };
 
+// Una fecha "YYYY-MM-DD" elegida a mano se guarda al mediodía de Argentina (15:00 UTC),
+// así no se corre al día anterior al mostrarla. Sin fecha, el movimiento toma el momento actual.
+export const resolveMovementDate = (date) => {
+  if (!date) return new Date();
+  if (/^\d{4}-\d{2}-\d{2}$/.test(String(date))) return new Date(`${date}T15:00:00.000Z`);
+  return new Date(date);
+};
+
 const buildTransactionData = ({ amount, category, concept, paymentMethod, date, type, account, destinationAccount }) => {
   const normalizedType = resolveType(type);
 
@@ -86,7 +94,7 @@ const buildTransactionData = ({ amount, category, concept, paymentMethod, date, 
         paymentMethod: TRANSFER_PAYMENT_METHOD,
         account: resolvedAccount,
         destinationAccount: resolvedDestinationAccount,
-        date: date ? new Date(date) : new Date(),
+        date: resolveMovementDate(date),
       },
     };
   }
@@ -106,7 +114,7 @@ const buildTransactionData = ({ amount, category, concept, paymentMethod, date, 
       paymentMethod,
       account: resolvedAccount,
       destinationAccount: null,
-      date: date ? new Date(date) : new Date(),
+      date: resolveMovementDate(date),
     },
   };
 };
@@ -192,8 +200,10 @@ export const updateTransaction = async (req, res, prisma) => {
       return res.status(404).json({ message: 'Movimiento no encontrado' });
     }
 
-    // La fecha pertenece al movimiento original; solo se asigna automáticamente al crear.
-    data.date = existing.date;
+    // Si no se eligió otra fecha, el movimiento conserva la original.
+    if (!req.body.date) {
+      data.date = existing.date;
+    }
     const updated = await prisma.cashFlow.update({
       where: { id },
       data,
