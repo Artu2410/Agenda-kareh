@@ -10,13 +10,25 @@ const AnnualSection = ({ annual }) => {
   const noShow = Number(annual?.noShowCount) || 0;
   const closed = completed + noShow;
   const attendanceRate = closed > 0 ? (completed / closed) * 100 : null;
+  const pendingPast = Number(annual?.pendingPastCount) || 0;
+  const upcoming = Number(annual?.upcomingCount) || 0;
+  const other = Number(annual?.otherStatusCount) || 0;
+  const hasBreakdown = annual?.pendingPastCount !== undefined || annual?.upcomingCount !== undefined;
+  const year = annual?.year || new Date().getFullYear();
+  const breakdown = [
+    `${formatCount(completed)} asistencias`,
+    `${formatCount(noShow)} inasistencias`,
+    `${formatCount(pendingPast)} pasados sin cerrar`,
+    `${formatCount(upcoming)} próximos`,
+    other > 0 ? `${formatCount(other)} otros estados` : null,
+  ].filter(Boolean).join(' + ');
 
   return (
     <section className={`${cardClassName} p-5 sm:p-6`}>
       <SectionHeading
-        eyebrow="Año corrido (incluye agenda futura)"
+        eyebrow={`Año ${year} (incluye agenda futura)`}
         title="Resumen anual del consultorio"
-        description="Desde el 1 de enero hasta hoy, más la agenda ya cargada dentro del mismo año."
+        description={`Del 1 de enero al 31 de diciembre de ${year}: lo ya atendido más la agenda cargada hasta fin de año. Los turnos del año siguiente no se suman.`}
         aside={(
           <span className="self-start rounded-full bg-slate-100 px-3 py-1.5 text-xs font-bold text-slate-600">{yearRange}</span>
         )}
@@ -26,12 +38,17 @@ const AnnualSection = ({ annual }) => {
           label="Pacientes atendidos"
           value={formatCount(annual?.attendedPatientCount ?? annual?.patientCount)}
           hint={annual?.registeredPatientCount
-            ? `Con al menos una asistencia · ${formatCount(annual.registeredPatientCount)} registrados en total`
+            ? `Con al menos una asistencia en el año · ${formatCount(annual.patientCount)} con algún turno · ${formatCount(annual.registeredPatientCount)} fichas en el sistema`
             : 'Con al menos una asistencia este año'}
           icon={Users}
           accent="bg-violet-50 text-violet-600"
         />
-        <StatTile label="Turnos del año" value={formatCount(annual?.appointmentCount)} icon={CalendarCheck2} />
+        <StatTile
+          label="Turnos del año"
+          value={formatCount(annual?.appointmentCount)}
+          hint={hasBreakdown ? breakdown : undefined}
+          icon={CalendarCheck2}
+        />
         <StatTile
           label="Asistencias"
           value={formatCount(annual?.completedCount)}

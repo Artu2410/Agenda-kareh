@@ -1,12 +1,14 @@
 import {
   addDays,
   addMonths,
+  addYears,
   endOfWeek,
   format,
   startOfMonth,
   startOfDay,
   startOfWeek,
   startOfYear,
+  subDays,
   subMonths,
 } from 'date-fns';
 import { es } from 'date-fns/locale';
@@ -211,6 +213,25 @@ const buildFutureAgendaSnapshot = async (prisma, now, getDayCapacity = () => 0) 
     .sort((a, b) => a.monthKey.localeCompare(b.monthKey));
 
   const agenda = buildFutureAgenda({ futureAppointments, now, getDayCapacity });
+  const recentCompleted = await prisma.appointment.findMany({
+    where: {
+      date: { gte: subDays(todayStart, 30), lt: todayStart },
+      status: 'COMPLETED',
+    },
+    select: {
+      patientId: true,
+      date: true,
+      status: true,
+      sessionNumber: true,
+      treatmentAbandoned: true,
+      treatmentCycle: { select: { totalSessions: true } },
+      patient: { select: { fullName: true, phone: true, healthInsurance: true, treatAsParticular: true } },
+    },
+  });
+  const withoutNext = buildPatientsWithoutNextAppointment({
+    recentCompleted: Array.isArray(recentCompleted) ? recentCompleted : [],
+    futurePatientIds,
+  });
 
   return {
     calendarDaysToLastAppointment: agenda.calendarDaysToLastAppointment,
@@ -227,6 +248,7 @@ const buildFutureAgendaSnapshot = async (prisma, now, getDayCapacity = () => 0) 
       recurrent: Math.max(futurePatientIds.size - newPatients, 0),
     },
     coverageByMonth,
+    patientsWithoutNext: withoutNext,
   };
 };
 
@@ -267,6 +289,7 @@ const buildCommercialMetrics = (appointments = [], firstAppointmentByPatient = n
     attendedPatients,
     continuityCount,
     singleVisitCount: attendedPatients - continuityCount,
+    notYetAttendedCount: Math.max(patientIds.size - attendedPatients, 0),
     abandonmentCount,
     continuityRate: rate(continuityCount, attendedPatients),
     renewalRate: rate(renewalPatientIds.size, patientIds.size - newPatientIds.size),
@@ -275,6 +298,45 @@ const buildCommercialMetrics = (appointments = [], firstAppointmentByPatient = n
 };
 
 export const buildCommercialMetricsForTest = buildCommercialMetrics;
+
+/**
+ * Pacientes que vinieron en los últimos días y no tienen ningún turno futuro.
+ * Se excluyen los que terminaron su ciclo (sesión >= total indicado) y los que
+ * se marcaron como abandono: son los que conviene llamar para reprogramar.
+ */
+export const buildPatientsWithoutNextAppointment = ({ recentCompleted = [], futurePatientIds = new Set(), limit = 30 }) => {
+  const latestByPatient = new Map();
+  const abandoned = new Set();
+
+  recentCompleted.forEach((appointment) => {
+    if (!appointment?.patientId || appointment.status !== 'COMPLETED') return;
+    if (appointment.treatmentAbandoned) abandoned.add(appointment.patientId);
+    const current = latestByPatient.get(appointment.patientId);
+    if (!current || new Date(appointment.date) > new Date(current.date)) {
+      latestByPatient.set(appointment.patientId, appointment);
+    }
+  });
+
+  const rows = [...latestByPatient.values()]
+    .filter((appointment) => !futurePatientIds.has(appointment.patientId) && !abandoned.has(appointment.patientId))
+    .filter((appointment) => {
+      const total = Number(appointment.treatmentCycle?.totalSessions);
+      const session = Number(appointment.sessionNumber);
+      return !(total > 0 && session > 0 && session >= total);
+    })
+    .map((appointment) => ({
+      patientId: appointment.patientId,
+      fullName: appointment.patient?.fullName || 'Paciente',
+      phone: appointment.patient?.phone || null,
+      coverage: appointment.patient ? getCoverageLabel(appointment.patient) : null,
+      lastDate: appointment.date,
+      sessionNumber: appointment.sessionNumber ?? null,
+      totalSessions: appointment.treatmentCycle?.totalSessions ?? null,
+    }))
+    .sort((left, right) => new Date(left.lastDate) - new Date(right.lastDate));
+
+  return { count: rows.length, patients: rows.slice(0, limit) };
+};
 
 const buildBillingByCoverage = async (prisma, { start, nextStart }) => {
   const cashFlowModel = prisma?.cashFlow?.findMany;
@@ -380,7 +442,7 @@ const buildBillingByCoverage = async (prisma, { start, nextStart }) => {
     .sort((left, right) => right.amount - left.amount);
 };
 
-const buildInsights = ({ monthly, commercial, billingByCoverage }) => {
+const buildInsights = ({ monthly, commercial, billingByCoverage, insuranceBreakdown = [] }) => {
   const insights = [];
 
   if (monthly?.capacityMonthly > 0) {
@@ -389,10 +451,15 @@ const buildInsights = ({ monthly, commercial, billingByCoverage }) => {
   }
 
   if (billingByCoverage?.length > 0) {
-    const topCoverage = billingByCoverage[0];
-    insights.push(`La mayor facturación proviene de pacientes ${topCoverage.name.toLowerCase()}.`);
-    const coverageWithMostPatients = [...billingByCoverage].sort((left, right) => right.patients - left.patients)[0];
-    insights.push(`La cobertura con mayor cantidad de pacientes es ${coverageWithMostPatients.name}.`);
+    const topConcept = billingByCoverage[0];
+    insights.push(`El concepto de caja con más ingresos del mes es ${topConcept.name}.`);
+  }
+
+  const totalTurns = insuranceBreakdown.reduce((sum, item) => sum + (Number(item.count) || 0), 0);
+  if (insuranceBreakdown.length > 0 && totalTurns > 0) {
+    const topByTurns = insuranceBreakdown[0];
+    const share = ((topByTurns.count / totalTurns) * 100).toFixed(1).replace('.', ',');
+    insights.push(`La cobertura con más turnos es ${topByTurns.name}: ${topByTurns.count} de ${totalTurns} (${share}%).`);
   }
 
   if (commercial?.hasRealData) {
@@ -400,7 +467,10 @@ const buildInsights = ({ monthly, commercial, billingByCoverage }) => {
   }
 
   if (commercial?.continuityRate !== null && commercial?.continuityRate !== undefined) {
-    insights.push(`El ${commercial.continuityRate.toFixed(1)}% de los pacientes atendidos vino 2 o más veces en el mes.`);
+    const pending = commercial.notYetAttendedCount > 0
+      ? ` Los otros ${commercial.notYetAttendedCount} de los ${commercial.activePatients} pacientes del mes todavía no tienen asistencias.`
+      : '';
+    insights.push(`${commercial.continuityCount} de ${commercial.attendedPatients} pacientes atendidos (${commercial.continuityRate.toFixed(1).replace('.', ',')}%) vinieron 2 o más veces en el mes.${pending}`);
   }
 
   return insights;
@@ -563,6 +633,7 @@ export const getMetrics = async (req, res, prisma) => {
       },
       commercial,
       billingByCoverage,
+      insuranceBreakdown: currentMonthSnapshot.insuranceBreakdown,
     });
 
     // Mes en curso: se compara el mismo tramo (día 1 a hoy) contra el mes anterior,
@@ -578,19 +649,24 @@ export const getMetrics = async (req, res, prisma) => {
       : null;
 
     const yearStart = startOfYear(now);
+    // Sin tope superior, el año sumaba los turnos ya cargados del año siguiente.
+    const yearEnd = addYears(yearStart, 1);
+    const yearRange = { gte: yearStart, lt: yearEnd };
+    const todayStart = startOfDay(new Date());
+    const splitPoint = new Date(Math.min(Math.max(todayStart.getTime(), yearStart.getTime()), yearEnd.getTime()));
     const registeredPatientCount = prisma.patient?.count ? await prisma.patient.count() : null;
     const [uniquePatients, attendedPatients] = await Promise.all([
       prisma.appointment.groupBy({
         by: ['patientId'],
         where: {
-          date: { gte: yearStart },
+          date: yearRange,
           status: { not: 'CANCELLED' },
         },
       }),
       prisma.appointment.groupBy({
         by: ['patientId'],
         where: {
-          date: { gte: yearStart },
+          date: yearRange,
           status: 'COMPLETED',
         },
       }),
@@ -599,21 +675,29 @@ export const getMetrics = async (req, res, prisma) => {
     const [annualAppointmentCount, annualCompletedCount, annualNoShowCount] = await Promise.all([
       prisma.appointment.count({
         where: {
-          date: { gte: yearStart },
+          date: yearRange,
           status: { not: 'CANCELLED' },
         },
       }),
       prisma.appointment.count({
         where: {
-          date: { gte: yearStart },
+          date: yearRange,
           status: 'COMPLETED',
         },
       }),
       prisma.appointment.count({
         where: {
-          date: { gte: yearStart },
+          date: yearRange,
           status: 'NO_SHOW',
         },
+      }),
+    ]);
+    const [annualPendingPastCount, annualUpcomingCount] = await Promise.all([
+      prisma.appointment.count({
+        where: { date: { gte: yearStart, lt: splitPoint }, status: { in: PENDING_STATUSES } },
+      }),
+      prisma.appointment.count({
+        where: { date: { gte: splitPoint, lt: yearEnd }, status: { in: PENDING_STATUSES } },
       }),
     ]);
 
@@ -692,6 +776,8 @@ export const getMetrics = async (req, res, prisma) => {
         respiratory: currentMonthSnapshot.respiratoryCount,
         iu: currentMonthSnapshot.iuCount,
         capacityMonthly: monthlyCapacity,
+        capacityPerSlot: Number(agendaConfig?.capacityPerSlot) || null,
+        professionalCount: professionals.length,
         theoreticalCapacityMonthly: monthlyCapacitySummary.theoreticalCapacity,
         effectiveCapacityMonthly: monthlyCapacitySummary.effectiveCapacity,
         capacityDays: monthlyCapacitySummary.days,
@@ -708,6 +794,10 @@ export const getMetrics = async (req, res, prisma) => {
         appointmentCount: annualAppointmentCount,
         completedCount: annualCompletedCount,
         noShowCount: annualNoShowCount,
+        pendingPastCount: annualPendingPastCount,
+        upcomingCount: annualUpcomingCount,
+        otherStatusCount: Math.max(annualAppointmentCount - annualCompletedCount - annualNoShowCount - annualPendingPastCount - annualUpcomingCount, 0),
+        year: yearStart.getFullYear(),
       },
       monthlyTrend: activeMonthlyTrend,
       futureAgenda: futureAgendaSnapshot,

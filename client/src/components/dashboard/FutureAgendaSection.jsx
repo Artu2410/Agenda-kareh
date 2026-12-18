@@ -1,4 +1,4 @@
-import { Check, CalendarClock, CalendarDays, CalendarRange, CalendarSearch, TrendingUp, Users, X } from 'lucide-react';
+import { Check, CalendarClock, CalendarDays, CalendarRange, CalendarSearch, PhoneCall, TrendingUp, Users, X } from 'lucide-react';
 import { formatCount, formatRate } from './dashboardFormatters';
 import { formatShortDate, getFutureCoverageStats } from './dashboardPeriods';
 import { EmptyState, RankBar, SectionHeading, StatTile } from './dashboardUi';
@@ -45,6 +45,48 @@ const HorizonTrack = ({ coverageStats }) => {
       <p className="mt-2 text-xs font-medium text-slate-400">
         Indica si hay al menos un turno cargado más allá de ese horizonte. No significa que la agenda esté llena.
       </p>
+    </div>
+  );
+};
+
+// Pacientes que vinieron en los últimos 30 días y no tienen ningún turno por delante.
+const PatientsWithoutNext = ({ data }) => {
+  const patients = Array.isArray(data?.patients) ? data.patients : [];
+  const count = Number(data?.count) || 0;
+
+  return (
+    <div className="mt-6 rounded-2xl border border-amber-200 bg-amber-50/40 p-4 sm:p-5">
+      <div className="flex items-start gap-3">
+        <span className="rounded-2xl bg-amber-100 p-2.5 text-amber-700"><PhoneCall size={18} aria-hidden="true" /></span>
+        <div className="min-w-0">
+          <h3 className="text-base font-black text-slate-900">
+            Pacientes sin próximo turno <span className="tabular-nums text-amber-700">({formatCount(count)})</span>
+          </h3>
+          <p className="mt-0.5 text-xs font-medium text-slate-500">
+            Vinieron en los últimos 30 días y no tienen turno cargado. No incluye a quienes terminaron su ciclo ni a los marcados como abandono.
+          </p>
+        </div>
+      </div>
+      {patients.length === 0 ? (
+        <p className="mt-4 text-sm font-semibold text-emerald-700">Todos los pacientes recientes tienen su próximo turno.</p>
+      ) : (
+        <ul className="mt-4 divide-y divide-amber-100 overflow-hidden rounded-xl bg-white ring-1 ring-amber-100" aria-label="Pacientes sin próximo turno">
+          {patients.map((patient) => (
+            <li key={patient.patientId} className="flex flex-wrap items-center gap-x-4 gap-y-1 px-4 py-2.5 text-sm">
+              <span className="min-w-0 flex-1 font-bold text-slate-900">{patient.fullName}</span>
+              {patient.coverage && <span className="text-xs font-semibold text-slate-500">{patient.coverage}</span>}
+              {patient.sessionNumber && patient.totalSessions ? (
+                <span className="text-xs font-semibold text-slate-500">Sesión {patient.sessionNumber}/{patient.totalSessions}</span>
+              ) : null}
+              <span className="text-xs font-semibold text-slate-500">Última: {formatShortDate(patient.lastDate)}</span>
+              {patient.phone && <span className="text-xs font-bold tabular-nums text-teal-700">{patient.phone}</span>}
+            </li>
+          ))}
+        </ul>
+      )}
+      {count > patients.length && (
+        <p className="mt-2 text-xs font-medium text-slate-500">Se muestran los {formatCount(patients.length)} que hace más tiempo vinieron.</p>
+      )}
     </div>
   );
 };
@@ -155,6 +197,7 @@ const FutureAgendaSection = ({ futureAgenda }) => {
           </div>
         </>
       )}
+      {futureAgenda?.patientsWithoutNext && <PatientsWithoutNext data={futureAgenda.patientsWithoutNext} />}
     </section>
   );
 };

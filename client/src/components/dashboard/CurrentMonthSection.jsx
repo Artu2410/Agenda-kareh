@@ -133,6 +133,13 @@ const CurrentMonthSection = ({ monthly, commercial, billingByCoverage, insights 
                 de {formatCount(monthly?.capacityMonthly)} lugares · {formatCount(monthly?.freeCapacity)} libres
               </p>
             )}
+            {Number(monthly?.capacityPerSlot) > 0 && (
+              <p className="mt-1 text-[11px] font-medium leading-snug text-slate-400">
+                Calculada con {formatCount(monthly.capacityPerSlot)} pacientes a la vez por franja
+                {Number(monthly?.professionalCount) > 0 ? ` y ${formatCount(monthly.professionalCount)} profesional(es) activo(s)` : ''}.
+                Se ajusta en Configuración.
+              </p>
+            )}
           </div>
           <div className="col-span-2">
             <SpecialtyChips respiratory={monthly?.respiratory} iu={monthly?.iu} />
@@ -148,13 +155,20 @@ const CurrentMonthSection = ({ monthly, commercial, billingByCoverage, insights 
               <div className="grid grid-cols-2 gap-3">
                 <StatTile label="Pacientes nuevos" value={formatCount(commercial.newPatients)} hint="Primer turno de su historia" icon={UserPlus} accent="bg-sky-100 text-sky-700" />
                 <StatTile label="Renovaron ciclo" value={formatCount(commercial.renewals)} hint="Ya venían y empezaron un ciclo nuevo" icon={Repeat2} accent="bg-violet-100 text-violet-700" />
-                <StatTile label="Continuidad" value={formatCount(commercial.continuityCount)} hint={`Vinieron 2 o más veces · ${formatRate(commercial.continuityRate)}`} icon={CalendarCheck2} accent="bg-emerald-100 text-emerald-700" />
+                <StatTile label="Continuidad" value={formatCount(commercial.continuityCount)} hint={`Vinieron 2 o más veces · ${formatCount(commercial.continuityCount)} de ${formatCount(commercial.attendedPatients)} atendidos (${formatRate(commercial.continuityRate)})`} icon={CalendarCheck2} accent="bg-emerald-100 text-emerald-700" />
                 <StatTile label="Abandonos" value={formatCount(commercial.abandonmentCount)} hint="Marcados como abandono de tratamiento" icon={UserMinus} accent="bg-rose-100 text-rose-700" />
               </div>
               <div className="mt-3 flex flex-wrap gap-2 text-xs font-semibold text-slate-600">
-                <span className="rounded-full bg-slate-100 px-3 py-1">Pacientes en el mes: {formatCount(commercial.activePatients)}</span>
+                <span className="rounded-full bg-slate-100 px-3 py-1">Con turno en el mes: {formatCount(commercial.activePatients)}</span>
+                <span className="rounded-full bg-slate-100 px-3 py-1">Ya asistieron: {formatCount(commercial.attendedPatients)}</span>
+                {Number(commercial.notYetAttendedCount) > 0 && (
+                  <span className="rounded-full bg-amber-50 px-3 py-1 text-amber-800">Todavía sin asistir: {formatCount(commercial.notYetAttendedCount)}</span>
+                )}
                 <span className="rounded-full bg-slate-100 px-3 py-1">Vinieron una sola vez: {formatCount(commercial.singleVisitCount)}</span>
               </div>
+              <p className="mt-2 text-xs font-medium leading-snug text-slate-400">
+                La continuidad se mide sobre los pacientes que ya asistieron al menos una vez este mes, no sobre todos los que tienen turno.
+              </p>
             </>
           ) : (
             <p className="rounded-2xl border border-dashed border-slate-200 px-4 py-6 text-center text-sm font-semibold text-slate-400">
@@ -185,8 +199,10 @@ const CurrentMonthSection = ({ monthly, commercial, billingByCoverage, insights 
 
         {/* Facturación */}
         <SubCard
-          title="Facturación por cobertura"
-          description={totalBilling > 0 ? `Total facturado en el mes: ${formatCurrency(totalBilling)}` : 'Monto facturado por cobertura.'}
+          title="Ingresos del mes por concepto"
+          description={totalBilling > 0
+            ? `Total del mes: ${formatCurrency(totalBilling)}. Suma ingresos de Caja y facturas emitidas; no descuenta egresos, así que no es ganancia.`
+            : 'Ingresos de Caja y facturas emitidas en el mes.'}
         >
           {billing.length > 0 ? (
             <ul className="space-y-3">
@@ -243,6 +259,9 @@ const CurrentMonthSection = ({ monthly, commercial, billingByCoverage, insights 
           Los pendientes incluyen turnos pasados sin cerrar y los próximos del mes.
         </p>
       )}
+      <p className="mt-2 text-xs font-medium text-slate-400">
+        Los turnos cancelados no se cuentan en ningún número de este panel.
+      </p>
     </section>
   );
 };

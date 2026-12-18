@@ -108,6 +108,20 @@ const metricsResponse = {
         patientCount: 1,
       },
     ],
+    patientsWithoutNext: {
+      count: 1,
+      patients: [
+        {
+          patientId: 'p9',
+          fullName: 'Ana Prueba',
+          phone: '1100000000',
+          coverage: 'IOMA',
+          lastDate: '2026-05-10T12:00:00.000Z',
+          sessionNumber: 4,
+          totalSessions: 10,
+        },
+      ],
+    },
   },
 };
 
@@ -141,11 +155,11 @@ describe('DashboardPage', () => {
 
     expect(screen.getByText('1 de mayo 2026 - 31 de mayo 2026')).toBeInTheDocument();
     expect(screen.getByText('Desde 1 de enero 2026')).toBeInTheDocument();
-    expect(screen.getByText('Año corrido (incluye agenda futura)')).toBeInTheDocument();
+    expect(screen.getByText('Año 2026 (incluye agenda futura)')).toBeInTheDocument();
 
     expect(within(currentMonthSection).getByText('Pacientes del mes')).toBeInTheDocument();
     expect(within(currentMonthSection).getByText('Turnos por obra social')).toBeInTheDocument();
-    expect(within(currentMonthSection).getByText('Facturación por cobertura')).toBeInTheDocument();
+    expect(within(currentMonthSection).getByText('Ingresos del mes por concepto')).toBeInTheDocument();
     expect(within(currentMonthSection).getByText('Lo que dicen los números')).toBeInTheDocument();
     expect(within(currentMonthSection).getByText('+33,3% vs mes anterior')).toBeInTheDocument();
     expect(within(currentMonthSection).getByText('osde')).toBeInTheDocument();
@@ -162,6 +176,9 @@ describe('DashboardPage', () => {
     expect(within(futureSection).getByText('Junio 2026')).toBeInTheDocument();
     expect(within(futureSection).getByText('Agosto 2026')).toBeInTheDocument();
     expect(within(futureSection).getAllByText(/16,7%/).length).toBeGreaterThan(0);
+    const withoutNextList = within(futureSection).getByRole('list', { name: 'Pacientes sin próximo turno' });
+    expect(within(withoutNextList).getByText('Ana Prueba')).toBeInTheDocument();
+    expect(within(withoutNextList).getByText('Sesión 4/10')).toBeInTheDocument();
 
     expect(within(historicalSection).getByText('Histórico de actividad')).toBeInTheDocument();
     expect(within(historicalSection).getByText('Registro mensual del consultorio', { selector: 'span' })).toBeInTheDocument();
