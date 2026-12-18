@@ -20,7 +20,8 @@
     "smoke:deploy": "node scripts/smoke-check.js",
     "backfill:honorarios": "node scripts/backfill-appointment-honorarios.js --apply",
     "cokiba-sync": "node scripts/cokiba-sync.js",
-    "compliance-check": "node scripts/compliance-check.js"
+    "compliance-check": "node scripts/compliance-check.js",
+    "reconcile:cokiba-2026": "node scripts/reconcile-cokiba-2026.js"
   },
   "engines": {
     "node": "22.x"
