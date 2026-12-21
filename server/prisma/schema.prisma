@@ -358,12 +358,52 @@ model CashFlow {
   appointment        Appointment?    @relation(fields: [appointmentId], references: [id])
   billingPayment     BillingPayment?
   cokibaReceipt      CokibaReceipt?
+  // Parte del monto que realmente sale de la cuenta (egreso con pagadores personales).
+  // Vacío = el monto completo, como en todos los movimientos anteriores.
+  cashAmount         Decimal?        @db.Decimal(10, 2)
+  // false = movimiento histórico guardado solo con fecha, sin hora real.
+  hasTime            Boolean         @default(true)
+  // Reintegro: a qué parte personal de un gasto devuelve la plata.
+  reimbursedFundingId String?
+  reimbursedFunding  ExpenseFunding? @relation("FundingReimbursements", fields: [reimbursedFundingId], references: [id], onDelete: Restrict)
+  fundings           ExpenseFunding[] @relation("ExpenseFundings")
+
+  @@index([reimbursedFundingId])
 }
 
 enum FlowType {
   INCOME
   EXPENSE
   TRANSFER
+  REIMBURSEMENT
+}
+
+enum ExpensePayer {
+  KAREH
+  KATIA
+  ADMIN
+}
+
+enum FundingTreatment {
+  REIMBURSABLE
+  CONTRIBUTION
+}
+
+// Quién pagó cada parte de un egreso. La parte de Kareh es la que sale de la cuenta;
+// las de Katia y el administrador son plata personal (a reintegrar o aporte definitivo).
+model ExpenseFunding {
+  id             String            @id @default(cuid())
+  cashFlowId     String
+  payer          ExpensePayer
+  amount         Decimal           @db.Decimal(10, 2)
+  paidAt         DateTime
+  treatment      FundingTreatment?
+  createdAt      DateTime          @default(now())
+  cashFlow       CashFlow          @relation("ExpenseFundings", fields: [cashFlowId], references: [id], onDelete: Cascade)
+  reimbursements CashFlow[]        @relation("FundingReimbursements")
+
+  @@index([cashFlowId])
+  @@index([payer])
 }
 
 enum BillingPayerType {

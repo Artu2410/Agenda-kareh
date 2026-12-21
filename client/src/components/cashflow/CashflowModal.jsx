@@ -1,13 +1,18 @@
 import React, { useState } from 'react';
 import { format } from 'date-fns';
-import { X, ArrowDownLeft, ArrowUpRight, ArrowLeftRight, CalendarDays } from 'lucide-react';
+import { X, ArrowDownLeft, ArrowUpRight, ArrowLeftRight, CalendarDays, Clock, Users } from 'lucide-react';
 import {
   BONOS_QR_CATEGORY,
   CASHFLOW_ACCOUNTS,
   DEFAULT_CATEGORY,
+  EXPENSE_PAYERS,
+  getArgentinaNowKeys,
+  movementHasTime,
   resolveAccount,
   resolveDestinationAccount,
   resolveCategory,
+  toArgentinaKeys,
+  toCents,
   TRANSFER_PAYMENT_METHOD,
 } from '../../utils/cashflow';
 import { toDisplayDate } from '../../utils/displayDate';
@@ -46,7 +51,32 @@ const syncIncomeCategory = (draft) => {
     : draft;
 };
 
-const todayKey = () => format(new Date(), 'yyyy-MM-dd');
+const todayKey = () => getArgentinaNowKeys().date;
+
+const formatMoney = (value) => new Intl.NumberFormat('es-AR', { style: 'currency', currency: 'ARS' }).format(value);
+
+const toTimeKey = (transaction) => {
+  if (!transaction) return getArgentinaNowKeys().time;
+  return movementHasTime(transaction) ? toArgentinaKeys(transaction.date).time : '';
+};
+
+const emptyFundings = () => ({
+  amounts: { KAREH: '', KATIA: '', ADMIN: '' },
+  treatments: { KATIA: 'REIMBURSABLE', ADMIN: 'REIMBURSABLE' },
+  times: { KAREH: '', KATIA: '', ADMIN: '' },
+});
+
+const createFundingState = (transaction) => {
+  const state = emptyFundings();
+  const fundings = transaction?.fundings || [];
+  fundings.forEach((funding) => {
+    state.amounts[funding.payer] = String(Number(funding.amount));
+    if (funding.treatment) state.treatments[funding.payer] = funding.treatment;
+    const paidTime = toArgentinaKeys(funding.paidAt).time;
+    if (transaction && paidTime !== toTimeKey(transaction)) state.times[funding.payer] = paidTime;
+  });
+  return { ...state, split: fundings.length > 0 };
+};
 
 const toDateKey = (value) => {
   const date = value ? toDisplayDate(value) : null;
@@ -62,7 +92,9 @@ const createInitialFormState = (transaction) => {
     amount: transaction?.amount?.toString() || '',
     category: resolveCategory(transaction || { type, account }),
     concept: transaction?.concept || '',
-    date: toDateKey(transaction?.date),
+    date: transaction ? toDateKey(transaction.date) : todayKey(),
+    time: toTimeKey(transaction),
+    funding: createFundingState(transaction),
     account,
     destinationAccount: type === 'TRANSFER'
       ? resolveDestinationAccount(transaction || { type, account })
@@ -90,8 +122,31 @@ const CashflowModal = ({
     destinationAccount,
     paymentMethod,
     date,
+    time,
+    funding,
   } = formState;
   const originalDateKey = transaction ? toDateKey(transaction.date) : todayKey();
+  const originalTimeKey = transaction ? toTimeKey(transaction) : null;
+  const hasReimbursements = (transaction?.fundings || []).some((item) => (item.reimbursements || []).length > 0);
+
+  const isExpense = type === 'EXPENSE';
+  const amountCents = toCents(amount);
+  const assignedCents = EXPENSE_PAYERS.reduce((sum, payer) => sum + toCents(funding.amounts[payer.value]), 0);
+  const missingCents = amountCents - assignedCents;
+  const kareCashCents = funding.split ? toCents(funding.amounts.KAREH) : amountCents;
+  const personalCents = funding.split ? assignedCents - toCents(funding.amounts.KAREH) : 0;
+  const splitIsValid = !isExpense || !funding.split || (amountCents > 0 && missingCents === 0);
+
+  const updateFunding = (updater) => setFormState((previous) => ({ ...previous, funding: updater(previous.funding) }));
+  const setFundingField = (field, payer, value) => updateFunding((current) => ({
+    ...current,
+    [field]: { ...current[field], [payer]: value },
+  }));
+  const toggleSplit = () => updateFunding((current) => (
+    current.split
+      ? { ...emptyFundings(), split: false }
+      : { ...current, split: true, amounts: { ...current.amounts, KAREH: current.amounts.KAREH || amount } }
+  ));
 
   const isBonosQrIncome = type === 'INCOME' && category === BONOS_QR_CATEGORY;
   const availableDestinationAccounts = CASHFLOW_ACCOUNTS.filter((accountOption) => accountOption.value !== account);
@@ -183,8 +238,24 @@ const CashflowModal = ({
     }));
   };
 
+  const buildFundingsPayload = () => {
+    if (!isExpense) return undefined;
+    if (!funding.split) return [];
+    return EXPENSE_PAYERS
+      .filter((payer) => toCents(funding.amounts[payer.value]) > 0)
+      .map((payer) => ({
+        payer: payer.value,
+        amount: Number(funding.amounts[payer.value]),
+        treatment: payer.value === 'KAREH' ? undefined : funding.treatments[payer.value],
+        time: funding.times[payer.value] || undefined,
+      }));
+  };
+
   const handleSubmit = async (event) => {
     event.preventDefault();
+    if (!splitIsValid) return;
+    const dateChanged = date !== originalDateKey;
+    const timeChanged = transaction ? time !== originalTimeKey : true;
 
     await onSave({
       type,
@@ -197,7 +268,10 @@ const CashflowModal = ({
       id: transaction ? transaction.id : undefined,
       // Solo se manda si cambió: así un movimiento nuevo de hoy guarda la hora real
       // y uno editado conserva su fecha original.
-      date: date && date !== originalDateKey ? date : undefined,
+      // Un movimiento nuevo manda siempre fecha y hora de Argentina; uno editado, solo si cambiaron.
+      date: !transaction || dateChanged || timeChanged ? date : undefined,
+      time: (!transaction || dateChanged || timeChanged) && time ? time : undefined,
+      fundings: buildFundingsPayload(),
     });
   };
 
@@ -313,6 +387,7 @@ const CashflowModal = ({
             </div>
           </div>
 
+          <div className="grid grid-cols-[minmax(0,1fr)_8.5rem] gap-3">
           <div>
             <label htmlFor="cashflow-date" className="ml-1 text-[10px] font-bold uppercase tracking-widest text-slate-400">
               Fecha del movimiento
@@ -332,6 +407,26 @@ const CashflowModal = ({
             {transaction && date !== originalDateKey && (
               <p className="mt-2 text-xs font-semibold text-amber-700">El movimiento se moverá a esta fecha.</p>
             )}
+          </div>
+          <div>
+            <label htmlFor="cashflow-time" className="ml-1 text-[10px] font-bold uppercase tracking-widest text-slate-400">
+              Hora
+            </label>
+            <div className="relative mt-1">
+              <Clock size={18} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-teal-600" aria-hidden="true" />
+              <input
+                id="cashflow-time"
+                type="time"
+                value={time}
+                onChange={(event) => setFormState((previous) => ({ ...previous, time: event.target.value }))}
+                className="w-full rounded-xl border border-slate-200 bg-slate-50 py-3 pl-10 pr-2 font-semibold text-slate-700 outline-none transition-all focus:border-teal-500 focus:bg-white"
+                disabled={isSaving}
+              />
+            </div>
+          </div>
+          {transaction && !time && (
+            <p className="col-span-2 -mt-1 text-xs font-semibold text-slate-500">Movimiento anterior sin hora registrada.</p>
+          )}
           </div>
 
           <div>
@@ -446,10 +541,101 @@ const CashflowModal = ({
             </div>
           )}
 
+          {isExpense && (
+            <div className="rounded-2xl border border-slate-200 bg-slate-50/70 p-4">
+              <div className="flex items-center justify-between gap-3">
+                <p className="flex items-center gap-2 text-sm font-bold text-slate-700">
+                  <Users size={16} className="text-teal-600" aria-hidden="true" />
+                  ¿Quién pagó este gasto?
+                </p>
+                <button
+                  type="button"
+                  onClick={toggleSplit}
+                  disabled={isSaving || hasReimbursements}
+                  className="rounded-full border border-teal-200 bg-white px-3 py-1.5 text-xs font-bold text-teal-700 transition-colors hover:bg-teal-50 disabled:cursor-not-allowed disabled:opacity-50"
+                >
+                  {funding.split ? 'Todo Kareh' : 'Dividir'}
+                </button>
+              </div>
+
+              {!funding.split ? (
+                <p className="mt-2 text-xs font-semibold text-slate-500">Lo pagó todo Kareh: sale completo de la cuenta elegida.</p>
+              ) : (
+                <div className="mt-3 space-y-3">
+                  {EXPENSE_PAYERS.map((payer) => {
+                    const isPersonal = payer.value !== 'KAREH';
+                    const hasAmount = toCents(funding.amounts[payer.value]) > 0;
+                    return (
+                      <div key={payer.value} className="rounded-xl bg-white p-3 ring-1 ring-slate-200">
+                        <div className="flex items-center gap-3">
+                          <label htmlFor={`funding-${payer.value}`} className="w-28 shrink-0 text-sm font-bold text-slate-700">{payer.label}</label>
+                          <div className="relative min-w-0 flex-1">
+                            <span className="absolute left-3 top-1/2 -translate-y-1/2 font-bold text-slate-400">$</span>
+                            <input
+                              id={`funding-${payer.value}`}
+                              type="number"
+                              inputMode="decimal"
+                              min="0"
+                              step="0.01"
+                              value={funding.amounts[payer.value]}
+                              onChange={(event) => setFundingField('amounts', payer.value, event.target.value)}
+                              className="w-full rounded-lg border border-slate-200 bg-slate-50 py-2 pl-7 pr-2 text-right font-bold text-slate-700 outline-none focus:border-teal-500 focus:bg-white"
+                              placeholder="0"
+                              disabled={isSaving || hasReimbursements}
+                            />
+                          </div>
+                        </div>
+                        {hasAmount && (
+                          <div className="mt-2 flex flex-wrap items-center gap-2">
+                            {isPersonal && (
+                              <select
+                                aria-label={`Qué pasa con lo que puso ${payer.label}`}
+                                value={funding.treatments[payer.value]}
+                                onChange={(event) => setFundingField('treatments', payer.value, event.target.value)}
+                                className="min-w-0 flex-1 rounded-lg border border-slate-200 bg-slate-50 px-2 py-1.5 text-xs font-bold text-slate-600 outline-none focus:border-teal-500"
+                                disabled={isSaving || hasReimbursements}
+                              >
+                                <option value="REIMBURSABLE">Se le devuelve</option>
+                                <option value="CONTRIBUTION">Aporte (no se devuelve)</option>
+                              </select>
+                            )}
+                            <input
+                              type="time"
+                              aria-label={`Hora del pago de ${payer.label}`}
+                              title="Hora de este pago, si fue en otro momento"
+                              value={funding.times[payer.value] || time}
+                              onChange={(event) => setFundingField('times', payer.value, event.target.value === time ? '' : event.target.value)}
+                              className="w-28 rounded-lg border border-slate-200 bg-slate-50 px-2 py-1.5 text-xs font-bold text-slate-600 outline-none focus:border-teal-500"
+                              disabled={isSaving}
+                            />
+                          </div>
+                        )}
+                      </div>
+                    );
+                  })}
+
+                  <div className="space-y-1 rounded-xl bg-white p-3 text-xs font-semibold ring-1 ring-slate-200">
+                    <p className="flex justify-between text-slate-600"><span>Sale de Caja</span><span className="font-black text-slate-800">{formatMoney(kareCashCents / 100)}</span></p>
+                    <p className="flex justify-between text-slate-600"><span>Plata personal</span><span className="font-black text-slate-800">{formatMoney(personalCents / 100)}</span></p>
+                    {missingCents !== 0 && (
+                      <p role="alert" className={`flex justify-between font-bold ${missingCents > 0 ? 'text-amber-700' : 'text-red-700'}`}>
+                        <span>{missingCents > 0 ? 'Falta asignar' : 'Te pasaste por'}</span>
+                        <span>{formatMoney(Math.abs(missingCents) / 100)}</span>
+                      </p>
+                    )}
+                  </div>
+                  {hasReimbursements && (
+                    <p className="text-xs font-semibold text-amber-700">Este gasto ya tiene reintegros: para cambiar quién pagó, primero borralos.</p>
+                  )}
+                </div>
+              )}
+            </div>
+          )}
+
           <div className="pt-2">
             <button
               type="submit"
-              disabled={isSaving}
+              disabled={isSaving || !splitIsValid}
               className="w-full rounded-xl bg-teal-600 py-4 font-bold text-white shadow-lg shadow-teal-100 transition-all active:scale-[0.98] hover:bg-teal-700 disabled:cursor-wait disabled:opacity-75"
             >
               {isSaving
