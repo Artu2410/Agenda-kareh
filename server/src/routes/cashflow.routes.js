@@ -5,7 +5,8 @@ import {
   addExpense, 
   createTransaction,
   updateTransaction,
-  deleteTransaction
+  deleteTransaction,
+  createReimbursement,
 } from '../controllers/cashflow.controller.js';
 import { checkRole } from '../middlewares/authMiddleware.js';
 import { validate } from '../middlewares/validate.js';
@@ -13,6 +14,8 @@ import {
   cashflowIdParamsSchema,
   createCashflowBodySchema,
   createTypedCashflowBodySchema,
+  fundingIdParamsSchema,
+  reimbursementBodySchema,
 } from '../validations/cashflowSchemas.js';
 
 const createRouter = (prisma) => {
@@ -31,6 +34,9 @@ const createRouter = (prisma) => {
 
   // POST: /api/cashflow/expense (Forzar tipo egreso)
   router.post('/expense', checkRole('SUPER_USER', 'ADMIN', 'SECRETARIA'), validate({ body: createTypedCashflowBodySchema }), (req, res) => addExpense(req, res, prisma));
+
+  // POST: /api/cashflow/fundings/:fundingId/reimbursements (Devolver plata personal puesta en un gasto)
+  router.post('/fundings/:fundingId/reimbursements', checkRole('SUPER_USER', 'ADMIN', 'SECRETARIA'), validate({ params: fundingIdParamsSchema, body: reimbursementBodySchema }), (req, res) => createReimbursement(req, res, prisma));
 
   // --- ACTUALIZACIÓN ---
   // PUT: /api/cashflow/:id (Actualizar una transacción existente)

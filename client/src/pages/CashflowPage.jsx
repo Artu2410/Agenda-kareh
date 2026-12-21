@@ -2,15 +2,21 @@ import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import instance from '../services/api';
 import { format } from 'date-fns';
 import { es } from 'date-fns/locale';
-import { Plus, ArrowUpRight, ArrowDownLeft, ArrowLeftRight, ChevronDown, ChevronRight, Scale, Printer, Trash2, Banknote, Smartphone, Landmark, TrendingUp, TrendingDown, Eye, EyeOff, Pencil } from 'lucide-react';
+import { Plus, ArrowUpRight, ArrowDownLeft, ArrowLeftRight, ChevronDown, ChevronRight, Scale, Printer, Trash2, Banknote, Smartphone, Landmark, TrendingUp, TrendingDown, Eye, EyeOff, Pencil, Undo2, HandCoins } from 'lucide-react';
 import CashflowModal from '../components/cashflow/CashflowModal';
+import ReimbursementModal from '../components/cashflow/ReimbursementModal';
 import { useConfirmModal } from '../hooks/useConfirmModal';
 import {
   BONOS_QR_CATEGORY,
   CASHFLOW_ACCOUNTS,
   formatAccountFlow,
+  formatMovementDateTime,
+  getAccountDeltas,
+  getFundingPending,
+  getPayerLabel,
+  getPersonalFundings,
   resolveAccount,
-  resolveDestinationAccount,
+  resolveCashAmount,
   resolveCategory,
 } from '../utils/cashflow';
 import { toDisplayDate } from '../utils/displayDate';
@@ -27,6 +33,8 @@ const CashflowPage = () => {
   const [selectedTransaction, setSelectedTransaction] = useState(null);
   const [collapsedMonths, setCollapsedMonths] = useState({});
   const [showBalances, setShowBalances] = useState(true);
+  const [reimbursingFunding, setReimbursingFunding] = useState(null);
+  const [isSavingReimbursement, setIsSavingReimbursement] = useState(false);
 
   const fetchTransactions = useCallback(async ({ silent = false } = {}) => {
     try {
@@ -82,11 +90,26 @@ const CashflowPage = () => {
           await instance.delete(`/cashflow/${id}`);
           setTransactions((prev) => prev.filter((transaction) => transaction.id !== id));
           showSuccessToast('Movimiento eliminado.');
-        } catch {
-          showErrorToast('No se pudo eliminar el movimiento.');
+        } catch (error) {
+          showErrorToast(error?.response?.data?.error || 'No se pudo eliminar el movimiento.');
         }
       },
     });
+  };
+
+  const handleSaveReimbursement = async (fundingId, payload) => {
+    try {
+      setIsSavingReimbursement(true);
+      await instance.post(`/cashflow/fundings/${fundingId}/reimbursements`, payload);
+      await fetchTransactions({ silent: true });
+      setReimbursingFunding(null);
+      showSuccessToast('Reintegro registrado.');
+    } catch (error) {
+      const backendMessage = error?.response?.data?.error || error?.response?.data?.message;
+      showErrorToast(backendMessage || 'No se pudo registrar el reintegro.');
+    } finally {
+      setIsSavingReimbursement(false);
+    }
   };
 
   const handlePrintReceipt = (e, transaction) => {
@@ -101,40 +124,51 @@ const CashflowPage = () => {
   };
 
   // --- CÁLCULOS ---
-  const { totalIncome, totalExpense, balance, balancesByAccount } = useMemo(() => {
+  const { totalIncome, totalExpense, personalFunding, balance, balancesByAccount } = useMemo(() => {
     const initialBalances = Object.fromEntries(
       CASHFLOW_ACCOUNTS.map((account) => [account.value, 0])
     );
 
     return transactions.reduce((summary, transaction) => {
       const amount = parseFloat(transaction.amount);
-      const sourceAccount = resolveAccount(transaction);
 
-      if (transaction.type === 'INCOME') {
-        summary.totalIncome += amount;
-        summary.balance += amount;
-        summary.balancesByAccount[sourceAccount] += amount;
-      } else if (transaction.type === 'EXPENSE') {
+      // El saldo de cada cuenta usa solo lo que realmente entró o salió de ella:
+      // la plata personal de un gasto no baja Caja y un reintegro sí (sin ser un gasto nuevo).
+      getAccountDeltas(transaction).forEach(({ account, delta }) => {
+        summary.balancesByAccount[account] = (summary.balancesByAccount[account] || 0) + delta;
+        if (transaction.type !== 'TRANSFER') summary.balance += delta;
+      });
+
+      if (transaction.type === 'INCOME') summary.totalIncome += amount;
+      if (transaction.type === 'EXPENSE') {
         summary.totalExpense += amount;
-        summary.balance -= amount;
-        summary.balancesByAccount[sourceAccount] -= amount;
-      } else if (transaction.type === 'TRANSFER') {
-        const destinationAccount = resolveDestinationAccount(transaction);
-        summary.balancesByAccount[sourceAccount] -= amount;
-
-        if (destinationAccount && destinationAccount !== sourceAccount) {
-          summary.balancesByAccount[destinationAccount] += amount;
-        }
+        summary.personalFunding += amount - resolveCashAmount(transaction);
       }
 
       return summary;
     }, {
+      personalFunding: 0,
       totalIncome: 0,
       totalExpense: 0,
       balance: 0,
       balancesByAccount: initialBalances,
     });
   }, [transactions]);
+
+  const pendingReimbursements = useMemo(() => transactions
+    .filter((transaction) => transaction.type === 'EXPENSE')
+    .flatMap((transaction) => getPersonalFundings(transaction).map((funding) => ({
+      ...funding,
+      expense: transaction,
+      pending: getFundingPending(funding),
+    })))
+    .filter((funding) => funding.pending > 0)
+    .sort((left, right) => new Date(left.paidAt) - new Date(right.paidAt)), [transactions]);
+
+  const pendingByPayer = useMemo(() => pendingReimbursements.reduce((totals, funding) => ({
+    ...totals,
+    [funding.payer]: (totals[funding.payer] || 0) + funding.pending,
+  }), {}), [pendingReimbursements]);
 
   const cashBalance = balancesByAccount.CASH || 0;
   const mercadoPagoBalance = balancesByAccount.MERCADO_PAGO || 0;
@@ -242,8 +276,9 @@ const CashflowPage = () => {
     },
     {
       key: 'expense',
-      label: 'Egresos Totales',
+      label: 'Gastos Totales',
       value: formatCurrency(totalExpense),
+      hint: personalFunding > 0 ? `De Caja ${formatCurrency(totalExpense - personalFunding)} · personal ${formatCurrency(personalFunding)}` : null,
       valueClassName: 'text-slate-800',
       icon: TrendingDown,
       iconWrapperClassName: 'bg-rose-100',
@@ -298,6 +333,7 @@ const CashflowPage = () => {
 
   const formatCategory = (transaction) => {
     if (transaction.type === 'TRANSFER') return 'Traspaso';
+    if (transaction.type === 'REIMBURSEMENT') return 'Reintegro';
     if (resolveCategory(transaction) === BONOS_QR_CATEGORY) return 'Bonos QR';
     return 'General';
   };
@@ -317,6 +353,7 @@ const CashflowPage = () => {
     if (transaction.type === 'TRANSFER') {
       return 'bg-indigo-100 text-indigo-800';
     }
+    if (transaction.type === 'REIMBURSEMENT') return 'bg-amber-100 text-amber-800';
 
     return resolveCategory(transaction) === BONOS_QR_CATEGORY
       ? 'bg-cyan-100 text-cyan-800'
@@ -325,12 +362,28 @@ const CashflowPage = () => {
 
   const getAmountClass = (transaction) => {
     if (transaction.type === 'TRANSFER') return 'text-indigo-600';
+    if (transaction.type === 'REIMBURSEMENT') return 'text-amber-700';
     return transaction.type === 'INCOME' ? 'text-green-600' : 'text-red-600';
   };
 
   const formatAmount = (transaction) => {
     if (transaction.type === 'TRANSFER') return formatCurrency(transaction.amount);
     return `${transaction.type === 'INCOME' ? '+' : '-'} ${formatCurrency(transaction.amount)}`;
+  };
+
+  // Desglose de un gasto pagado con plata personal: "Caja $X · Katia $Y (se devuelve)".
+  const formatFundingSummary = (transaction) => {
+    const personal = getPersonalFundings(transaction);
+    if (transaction.type !== 'EXPENSE' || personal.length === 0) return null;
+    const parts = [`Caja ${formatCurrency(resolveCashAmount(transaction))}`];
+    personal.forEach((funding) => {
+      const pending = getFundingPending(funding);
+      const status = funding.treatment === 'CONTRIBUTION'
+        ? 'aporte'
+        : (pending > 0 ? `falta devolver ${formatCurrency(pending)}` : 'devuelto');
+      parts.push(`${getPayerLabel(funding.payer)} ${formatCurrency(funding.amount)} (${status})`);
+    });
+    return parts.join(' · ');
   };
 
   const toggleMonthVisibility = (monthKey) => {
@@ -377,11 +430,44 @@ const CashflowPage = () => {
                   <p className={`mt-1 wrap-break-word text-xl font-black leading-tight tabular-nums sm:text-2xl ${card.valueClassName}`}>
                     {card.value}
                   </p>
+                  {card.hint && <p className="mt-1 text-xs font-semibold text-slate-500">{card.hint}</p>}
                 </div>
               </div>
             );
           })}
         </div>
+
+        {pendingReimbursements.length > 0 && (
+          <section className="mb-8 rounded-3xl border border-amber-200 bg-amber-50/60 p-4 sm:p-5">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h2 className="flex items-center gap-2 text-sm font-black text-amber-900">
+                <HandCoins size={18} aria-hidden="true" /> Pendiente de reintegro
+              </h2>
+              <p className="text-sm font-bold text-amber-900">
+                {Object.entries(pendingByPayer).map(([payer, total]) => `${getPayerLabel(payer)} ${formatCurrency(total)}`).join(' · ')}
+              </p>
+            </div>
+            <ul className="mt-3 space-y-2">
+              {pendingReimbursements.map((funding) => (
+                <li key={funding.id} className="flex flex-wrap items-center justify-between gap-2 rounded-2xl bg-white p-3 ring-1 ring-amber-100">
+                  <div className="min-w-0">
+                    <p className="text-sm font-bold text-slate-800">{funding.expense.concept}</p>
+                    <p className="text-xs font-semibold text-slate-500">
+                      {getPayerLabel(funding.payer)} · {formatMovementDateTime({ date: funding.paidAt, hasTime: funding.expense.hasTime })} · falta {formatCurrency(funding.pending)} de {formatCurrency(funding.amount)}
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setReimbursingFunding(funding)}
+                    className="inline-flex min-h-10 items-center gap-1.5 rounded-xl bg-amber-600 px-3 py-2 text-sm font-bold text-white hover:bg-amber-700"
+                  >
+                    <Undo2 size={16} aria-hidden="true" /> Reintegrar
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
 
         {/* Weekly Stats Section */}
         {weeklyStats.length > 0 && (
@@ -507,10 +593,15 @@ const CashflowPage = () => {
                               <tr
                                 key={transaction.id}
                                 className="border-b border-slate-100 bg-white/70 hover:bg-white cursor-pointer"
-                                onClick={() => openModal(transaction)}
+                                onClick={() => transaction.type !== 'REIMBURSEMENT' && openModal(transaction)}
                               >
-                                <td className="p-3 text-slate-600">{format(toDisplayDate(transaction.date), 'dd/MM/yyyy')}</td>
-                                <td className="p-3 font-medium text-slate-800">{transaction.concept}</td>
+                                <td className="p-3 whitespace-nowrap text-slate-600">{formatMovementDateTime(transaction)}</td>
+                                <td className="p-3 font-medium text-slate-800">
+                                  {transaction.concept}
+                                  {formatFundingSummary(transaction) && (
+                                    <p className="mt-0.5 text-xs font-semibold text-slate-500">{formatFundingSummary(transaction)}</p>
+                                  )}
+                                </td>
                                 <td className="p-3">
                                   <span className={`inline-flex rounded-full px-2.5 py-1 text-xs font-bold ${getCategoryBadgeClass(transaction)}`}>
                                     {formatCategory(transaction)}
@@ -539,7 +630,7 @@ const CashflowPage = () => {
                                   )}
                                   <button
                                     type="button"
-                                    onClick={(event) => { event.stopPropagation(); openModal(transaction); }}
+                                    onClick={(event) => { event.stopPropagation(); if (transaction.type !== 'REIMBURSEMENT') openModal(transaction); }}
                                     className="inline-flex h-9 w-9 items-center justify-center rounded-xl text-slate-500 transition-colors hover:bg-teal-50 hover:text-teal-700"
                                     title="Editar movimiento"
                                     aria-label="Editar movimiento"
@@ -573,11 +664,14 @@ const CashflowPage = () => {
                             <div className="flex items-start justify-between gap-3">
                               <button
                                 type="button"
-                                onClick={() => openModal(transaction)}
+                                onClick={() => transaction.type !== 'REIMBURSEMENT' && openModal(transaction)}
                                 className="min-w-0 flex-1 text-left"
                               >
                                 <p className="text-sm font-black text-slate-800">{transaction.concept}</p>
-                                <p className="text-xs font-semibold text-slate-500">{format(toDisplayDate(transaction.date), 'dd/MM/yyyy')}</p>
+                                <p className="text-xs font-semibold text-slate-500">{formatMovementDateTime(transaction)}</p>
+                                {formatFundingSummary(transaction) && (
+                                  <p className="mt-1 text-xs font-semibold text-slate-500">{formatFundingSummary(transaction)}</p>
+                                )}
                                 <div className="mt-2 flex flex-wrap items-center gap-2">
                                   <span className={`inline-flex rounded-full px-2 py-1 text-[11px] font-bold ${getCategoryBadgeClass(transaction)}`}>
                                     {formatCategory(transaction)}
@@ -601,7 +695,7 @@ const CashflowPage = () => {
                                 )}
                                 <button
                                   type="button"
-                                  onClick={() => openModal(transaction)}
+                                  onClick={() => transaction.type !== 'REIMBURSEMENT' && openModal(transaction)}
                                   className="inline-flex h-9 w-9 items-center justify-center rounded-xl text-slate-500 hover:bg-teal-50 hover:text-teal-700"
                                   aria-label="Editar movimiento"
                                 >
@@ -647,6 +741,14 @@ const CashflowPage = () => {
         onSave={handleSaveTransaction}
         transaction={selectedTransaction}
       />
+      {reimbursingFunding && (
+        <ReimbursementModal
+          funding={reimbursingFunding}
+          isSaving={isSavingReimbursement}
+          onClose={() => setReimbursingFunding(null)}
+          onSave={handleSaveReimbursement}
+        />
+      )}
       {ConfirmModalComponent}
     </div>
   );

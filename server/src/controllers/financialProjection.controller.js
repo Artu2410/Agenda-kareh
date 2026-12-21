@@ -8,6 +8,7 @@ import {
 } from 'date-fns';
 import { es } from 'date-fns/locale';
 import { createInternalError } from '../errors/AppError.js';
+import { getAccountDeltas } from '../domain/cashflow/movements.js';
 
 const DEFAULT_FIXED_EXPENSES = 1_193_000;
 const DAYS_PER_MONTH = 30.44;
@@ -83,24 +84,11 @@ const getCashBalances = (transactions = []) => {
   };
 
   transactions.forEach((transaction) => {
-    const amount = toNumber(transaction.amount);
-    const account = ensureAccount(transaction.account);
-
-    if (transaction.type === 'INCOME') {
-      balances.set(account, balances.get(account) + amount);
-      return;
-    }
-
-    if (transaction.type === 'EXPENSE') {
-      balances.set(account, balances.get(account) - amount);
-      return;
-    }
-
-    if (transaction.type === 'TRANSFER') {
-      const destinationAccount = ensureAccount(transaction.destinationAccount);
-      balances.set(account, balances.get(account) - amount);
-      balances.set(destinationAccount, balances.get(destinationAccount) + amount);
-    }
+    // Egresos con plata personal solo restan la parte de Kareh; los reintegros también salen de la cuenta.
+    getAccountDeltas(transaction).forEach(({ account, delta }) => {
+      const resolvedAccount = ensureAccount(account);
+      balances.set(resolvedAccount, balances.get(resolvedAccount) + delta);
+    });
   });
 
   const accounts = Array.from(balances.entries()).map(([account, balance]) => ({
@@ -533,6 +521,7 @@ export const getFinancialProjectionSummary = async (req, res, prisma) => {
         select: {
           type: true,
           amount: true,
+          cashAmount: true,
           account: true,
           destinationAccount: true,
         },

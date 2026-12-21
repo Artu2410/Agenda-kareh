@@ -57,3 +57,19 @@ describe('cashflow schemas', () => {
     expect(() => cashflowIdParamsSchema.parse({ id: 'abc' })).toThrow('Movimiento inválido');
   });
 });
+
+describe('pagadores y hora del movimiento', () => {
+  it('acepta hora HH:mm y pagadores', () => {
+    const result = createCashflowBodySchema.safeParse({
+      type: 'EXPENSE', amount: 1000, concept: 'Alquiler', paymentMethod: 'Efectivo', date: '2026-12-21', time: '09:30',
+      fundings: [{ payer: 'KAREH', amount: 600 }, { payer: 'KATIA', amount: 400, treatment: 'REIMBURSABLE', time: '' }],
+    });
+    expect(result.success).toBe(true);
+    expect(result.data.fundings[1].time).toBeUndefined();
+  });
+
+  it('rechaza una hora inválida y un pagador desconocido', () => {
+    expect(createCashflowBodySchema.safeParse({ type: 'EXPENSE', amount: 1, concept: 'x', paymentMethod: 'Efectivo', time: '25:00' }).success).toBe(false);
+    expect(createCashflowBodySchema.safeParse({ type: 'EXPENSE', amount: 1, concept: 'x', paymentMethod: 'Efectivo', fundings: [{ payer: 'OTRO', amount: 1 }] }).success).toBe(false);
+  });
+});
