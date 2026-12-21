@@ -117,7 +117,7 @@ describe('billing controller', () => {
       patientId: null,
       totalAmount: 1200,
     });
-    expect(updateData.expectedPaymentDate.toISOString()).toBe('2026-07-01T00:00:00.000Z');
+    expect(updateData.expectedPaymentDate.toISOString()).toBe('2026-07-01T15:00:00.000Z');
     expect(res.status).toHaveBeenCalledWith(200);
   });
 

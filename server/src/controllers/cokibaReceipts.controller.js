@@ -1,4 +1,5 @@
 import { createInternalError, createPublicError } from '../errors/AppError.js';
+import { parseInputDate } from '../utils/inputDate.js';
 import { auditActions, safeWriteAuditLog } from '../utils/audit.js';
 import { updateInvoicePaymentStatus } from './billing.controller.js';
 import {
@@ -17,12 +18,6 @@ const toNumber = (value) => {
 };
 
 const normalizeText = (value) => String(value ?? '').trim();
-
-const parseDate = (value) => {
-  if (!value) return null;
-  const date = new Date(value);
-  return Number.isNaN(date.getTime()) ? null : date;
-};
 
 const formatMoney = (value) => new Intl.NumberFormat('es-AR', {
   style: 'currency',
@@ -174,7 +169,7 @@ export const getCokibaReceipts = async (req, res, prisma) => {
 export const createCokibaReceipt = async (req, res, prisma) => {
   try {
     const receiptNumber = normalizeText(req.body.receiptNumber);
-    const paymentDate = parseDate(req.body.paymentDate);
+    const paymentDate = parseInputDate(req.body.paymentDate);
     if (!receiptNumber) {
       return res.status(400).json({ error: 'El número de recibo es obligatorio' });
     }

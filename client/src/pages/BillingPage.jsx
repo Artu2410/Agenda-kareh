@@ -17,6 +17,7 @@ import {
 import api from '../services/api';
 import { showErrorToast, showSuccessToast } from '../components/toastHelpers';
 import ReceiptsSection from '../components/documents/ReceiptsSection';
+import { toDisplayDate } from '../utils/displayDate';
 import CokibaReceiptsSection from '../components/billing/CokibaReceiptsSection';
 
 const todayInputValue = () => new Date().toISOString().slice(0, 10);
@@ -93,7 +94,7 @@ const formatDate = (value) => {
   if (!value) return 'Sin fecha';
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return 'Sin fecha';
-  return date.toLocaleDateString('es-AR');
+  return toDisplayDate(date).toLocaleDateString('es-AR');
 };
 
 const statusLabels = {

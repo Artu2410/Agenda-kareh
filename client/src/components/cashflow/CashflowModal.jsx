@@ -10,6 +10,7 @@ import {
   resolveCategory,
   TRANSFER_PAYMENT_METHOD,
 } from '../../utils/cashflow';
+import { toDisplayDate } from '../../utils/displayDate';
 
 const getDefaultDestinationAccount = (account) => (
   CASHFLOW_ACCOUNTS.find((accountOption) => accountOption.value !== account)?.value || 'CASH'
@@ -48,7 +49,7 @@ const syncIncomeCategory = (draft) => {
 const todayKey = () => format(new Date(), 'yyyy-MM-dd');
 
 const toDateKey = (value) => {
-  const date = value ? new Date(value) : null;
+  const date = value ? toDisplayDate(value) : null;
   return date && !Number.isNaN(date.getTime()) ? format(date, 'yyyy-MM-dd') : todayKey();
 };
 

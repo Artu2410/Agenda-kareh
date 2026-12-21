@@ -1,3 +1,4 @@
+import { parseInputDate } from '../utils/inputDate.js';
 import { createInternalError, createPublicError } from '../errors/AppError.js';
 import { auditActions, safeWriteAuditLog } from '../utils/audit.js';
 
@@ -457,7 +458,7 @@ export const getBillingSummary = async (req, res, prisma) => {
 export const createBillingInvoice = async (req, res, prisma) => {
   try {
     const payerType = resolvePayerType(req.body.payerType);
-    const issueDate = parseDate(req.body.issueDate) || new Date();
+    const issueDate = parseInputDate(req.body.issueDate) || new Date();
     const fallbackTotal = parsePositiveAmount(req.body.totalAmount);
     const items = buildInvoiceItems(req.body.items, {
       description: req.body.description,
@@ -478,8 +479,8 @@ export const createBillingInvoice = async (req, res, prisma) => {
       issueDate,
     });
 
-    const expectedPaymentDate = parseDate(req.body.expectedPaymentDate)
-      || parseDate(req.body.dueDate)
+    const expectedPaymentDate = parseInputDate(req.body.expectedPaymentDate)
+      || parseInputDate(req.body.dueDate)
       || payer.expectedPaymentDate;
     const status = resolveStatus(req.body.status, 'ISSUED');
 
@@ -492,7 +493,7 @@ export const createBillingInvoice = async (req, res, prisma) => {
         patientId: payerType === 'PATIENT' ? (req.body.patientId || null) : null,
         issueDate,
         serviceMonth: normalizeText(req.body.serviceMonth) || null,
-        dueDate: parseDate(req.body.dueDate) || expectedPaymentDate,
+        dueDate: parseInputDate(req.body.dueDate) || expectedPaymentDate,
         expectedPaymentDate,
         totalAmount,
         paidAmount: 0,
@@ -546,16 +547,16 @@ export const updateBillingInvoice = async (req, res, prisma) => {
     );
 
     if (req.body.invoiceNumber !== undefined) data.invoiceNumber = normalizeText(req.body.invoiceNumber) || null;
-    if (req.body.issueDate !== undefined) data.issueDate = parseDate(req.body.issueDate) || current.issueDate;
+    if (req.body.issueDate !== undefined) data.issueDate = parseInputDate(req.body.issueDate) || current.issueDate;
     if (req.body.serviceMonth !== undefined) data.serviceMonth = normalizeText(req.body.serviceMonth) || null;
     const hasExplicitDueDate = req.body.dueDate !== undefined && Boolean(normalizeText(req.body.dueDate));
     const hasExplicitExpectedPaymentDate = (
       req.body.expectedPaymentDate !== undefined
       && Boolean(normalizeText(req.body.expectedPaymentDate))
     );
-    if (req.body.dueDate !== undefined) data.dueDate = hasExplicitDueDate ? parseDate(req.body.dueDate) : null;
+    if (req.body.dueDate !== undefined) data.dueDate = hasExplicitDueDate ? parseInputDate(req.body.dueDate) : null;
     if (req.body.expectedPaymentDate !== undefined) {
-      data.expectedPaymentDate = hasExplicitExpectedPaymentDate ? parseDate(req.body.expectedPaymentDate) : null;
+      data.expectedPaymentDate = hasExplicitExpectedPaymentDate ? parseInputDate(req.body.expectedPaymentDate) : null;
     }
     if (req.body.notes !== undefined) data.notes = normalizeText(req.body.notes) || null;
     if (req.body.status !== undefined) data.status = resolveStatus(req.body.status, current.status);
@@ -708,7 +709,7 @@ export const addBillingPayment = async (req, res, prisma) => {
 
     const paymentMethod = normalizeText(req.body.paymentMethod) || 'Transferencia';
     const account = resolveAccount({ account: req.body.account, paymentMethod });
-    const paymentDate = parseDate(req.body.paymentDate) || new Date();
+    const paymentDate = parseInputDate(req.body.paymentDate) || new Date();
     const notes = normalizeText(req.body.notes) || null;
 
     let createdPayment = null;

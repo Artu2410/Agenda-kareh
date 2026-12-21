@@ -13,6 +13,7 @@ import {
   resolveDestinationAccount,
   resolveCategory,
 } from '../utils/cashflow';
+import { toDisplayDate } from '../utils/displayDate';
 import { openCashflowReceiptPrintWindow } from '../utils/cashflowReceipt';
 import { showErrorToast, showSuccessToast } from '../components/toastHelpers';
 
@@ -148,7 +149,7 @@ const CashflowPage = () => {
     const weeks = new Map();
     
     transactions.forEach(t => {
-      const d = new Date(t.date);
+      const d = toDisplayDate(t.date);
       // Obtener el lunes de esa semana
       const day = d.getDay() || 7; 
       const monday = new Date(d);
@@ -256,7 +257,7 @@ const CashflowPage = () => {
     [...transactions]
       .sort((left, right) => new Date(right.date) - new Date(left.date))
       .forEach((transaction) => {
-        const transactionDate = new Date(transaction.date);
+        const transactionDate = toDisplayDate(transaction.date);
         const monthKey = format(transactionDate, 'yyyy-MM');
 
         if (!groups.has(monthKey)) {
@@ -508,7 +509,7 @@ const CashflowPage = () => {
                                 className="border-b border-slate-100 bg-white/70 hover:bg-white cursor-pointer"
                                 onClick={() => openModal(transaction)}
                               >
-                                <td className="p-3 text-slate-600">{format(new Date(transaction.date), 'dd/MM/yyyy')}</td>
+                                <td className="p-3 text-slate-600">{format(toDisplayDate(transaction.date), 'dd/MM/yyyy')}</td>
                                 <td className="p-3 font-medium text-slate-800">{transaction.concept}</td>
                                 <td className="p-3">
                                   <span className={`inline-flex rounded-full px-2.5 py-1 text-xs font-bold ${getCategoryBadgeClass(transaction)}`}>
@@ -576,7 +577,7 @@ const CashflowPage = () => {
                                 className="min-w-0 flex-1 text-left"
                               >
                                 <p className="text-sm font-black text-slate-800">{transaction.concept}</p>
-                                <p className="text-xs font-semibold text-slate-500">{format(new Date(transaction.date), 'dd/MM/yyyy')}</p>
+                                <p className="text-xs font-semibold text-slate-500">{format(toDisplayDate(transaction.date), 'dd/MM/yyyy')}</p>
                                 <div className="mt-2 flex flex-wrap items-center gap-2">
                                   <span className={`inline-flex rounded-full px-2 py-1 text-[11px] font-bold ${getCategoryBadgeClass(transaction)}`}>
                                     {formatCategory(transaction)}
