@@ -20,7 +20,7 @@
     "node": ">=22.0.0"
   },
   "dependencies": {
-    "axios": "^1.21.1",
+    "axios": "^1.22.0",
     "date-fns": "^4.1.0",
     "framer-motion": "^12.26.1",
     "html2canvas": "^1.4.1",
@@ -57,7 +57,7 @@
   },
   "dependenciesMeta": {},
   "overrides": {
-    "axios": "^1.21.1",
+    "axios": "^1.22.0",
     "@vitest/mocker": "4.1.12",
     "vite": "^8.3.5",
     "ajv": "^6.14.0",
