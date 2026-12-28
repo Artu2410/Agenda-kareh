@@ -4,6 +4,7 @@ import cors from 'cors';
 import dotenv from 'dotenv';
 import helmet from 'helmet';
 import cookieParser from 'cookie-parser';
+import compression from 'compression';
 import { PrismaClient } from '@prisma/client';
 import dns from 'node:dns';
 import crypto from 'node:crypto';
@@ -200,6 +201,8 @@ app.use(cors({
     allowedHeaders: ['Content-Type', 'Authorization', 'X-CSRF-Token']
 }));
 
+// Comprime las respuestas JSON (Panel, Capacidad y Agenda pesan bastante).
+app.use(compression());
 app.use(cookieParser());
 app.use(helmet({
     crossOriginResourcePolicy: { policy: "cross-origin" },

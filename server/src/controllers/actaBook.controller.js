@@ -3,7 +3,10 @@ import { auditActions, safeWriteAuditLog } from '../utils/audit.js';
 import { buildProfessionalPatientWhere } from '../utils/accessScope.js';
 
 // Cada folio del libro de actas físico tiene lugar para 32 pacientes.
-export const PATIENTS_PER_ACTA_FOLIO = 32;
+// Configurable con ACTA_FOLIO_CAPACITY en el hosting (por defecto 32).
+export const PATIENTS_PER_ACTA_FOLIO = Number.parseInt(process.env.ACTA_FOLIO_CAPACITY || '', 10) > 0
+  ? Number.parseInt(process.env.ACTA_FOLIO_CAPACITY, 10)
+  : 32;
 
 const parseFolioNumber = (folio) => {
   const match = String(folio ?? '').trim().match(/^\d+$/);
