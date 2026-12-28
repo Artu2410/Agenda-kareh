@@ -402,10 +402,17 @@ export const verifyOTP = async (req, res) => {
       recordLoginFailure({ step: 'verify-otp', reason: shouldLock ? 'OTP_ATTEMPTS_LOCKED' : 'INVALID_OTP' });
 
       if (shouldLock) {
-        return res.status(423).json({ message: 'Cuenta bloqueada por demasiados intentos fallidos.' });
+        const lockMinutes = Math.round(getAccountLockDurationMs() / 60000);
+        return res.status(423).json({
+          message: `Cuenta bloqueada por ${getMaxOtpAttempts()} intentos fallidos. Probá de nuevo en ${lockMinutes} minutos.`,
+        });
       }
 
-      return res.status(401).json({ message: 'Código incorrecto' });
+      const remainingAttempts = Math.max(0, getMaxOtpAttempts() - nextAttempts);
+      return res.status(401).json({
+        message: `Código incorrecto. Te queda${remainingAttempts === 1 ? '' : 'n'} ${remainingAttempts} intento${remainingAttempts === 1 ? '' : 's'}.`,
+        remainingAttempts,
+      });
     }
 
     const now = new Date();

@@ -76,6 +76,7 @@ import { getBootstrapUsers } from './src/utils/auth.js';
 import { getStartupMetadata } from './src/config/runtimeInfo.js';
 import { NotFoundError } from './src/errors/AppError.js';
 import { errorHandler } from './src/middlewares/errorHandler.js';
+import { createResponseCache, invalidateOnWrite } from './src/middlewares/responseCache.js';
 import { purgeExpiredAuditLogs } from './src/controllers/audit.controller.js';
 import { createFileAccessMiddleware } from './src/middlewares/fileAccessMiddleware.js';
 import { createFileHandler } from './src/services/storage.js';
@@ -318,6 +319,9 @@ if (!isProduction || process.env.ENABLE_API_DOCS === 'true') {
 
 // Límite general por usuario autenticado (o por IP si no hay sesión).
 app.use('/api', userApiLimiter);
+// Cualquier escritura exitosa invalida la caché de lecturas pesadas.
+app.use('/api', invalidateOnWrite);
+const heavyReadCache = createResponseCache({ ttlMs: 60000 });
 
 // ==========================================
 // RUTAS PROTEGIDAS
@@ -330,14 +334,14 @@ app.use('/api/cashflow', authMiddleware, checkRole(ROLES.SUPER_USER, ROLES.ADMIN
 app.use('/api/billing', authMiddleware, checkRole(ROLES.SUPER_USER, ROLES.ADMIN, ROLES.SECRETARIA), createBillingRoutes(prisma));
 app.use('/api/receipts', authMiddleware, checkRole(ROLES.SUPER_USER, ROLES.ADMIN, ROLES.SECRETARIA, ROLES.PROFESSIONAL), createReceiptsRoutes(prisma));
 app.use('/api/reports', authMiddleware, checkRole(ROLES.SUPER_USER, ROLES.ADMIN, ROLES.SECRETARIA, ROLES.PROFESSIONAL), createReportsRoutes(prisma));
-app.use('/api/capacity', authMiddleware, checkRole(ROLES.SUPER_USER, ROLES.ADMIN, ROLES.PROFESSIONAL, ROLES.SECRETARIA), createCapacityRoutes(prisma));
+app.use('/api/capacity', authMiddleware, checkRole(ROLES.SUPER_USER, ROLES.ADMIN, ROLES.PROFESSIONAL, ROLES.SECRETARIA), heavyReadCache, createCapacityRoutes(prisma));
 app.use('/api/profitability', authMiddleware, checkRole(ROLES.SUPER_USER, ROLES.ADMIN, ROLES.SECRETARIA), createProfitabilityRoutes(prisma));
 app.use('/api/financial-projection', authMiddleware, checkRole(ROLES.SUPER_USER, ROLES.ADMIN, ROLES.SECRETARIA), createFinancialProjectionRoutes(prisma));
 app.use('/api/crm-intelligence', authMiddleware, checkRole(ROLES.SUPER_USER, ROLES.ADMIN, ROLES.SECRETARIA), createCrmIntelligenceRoutes(prisma));
 app.use('/api/hiring', authMiddleware, checkRole(ROLES.SUPER_USER, ROLES.ADMIN, ROLES.SECRETARIA), createHiringRoutes(prisma));
 app.use('/api/strategic-simulator', authMiddleware, checkRole(ROLES.SUPER_USER, ROLES.ADMIN, ROLES.SECRETARIA), createStrategicSimulatorRoutes(prisma));
 app.use('/api/clinical-history', authMiddleware, checkRole(ROLES.SUPER_USER, ROLES.ADMIN, ROLES.PROFESSIONAL), createClinicalHistoryRoutes(prisma));
-app.use('/api/metrics', authMiddleware, createMetricsRoutes(prisma));
+app.use('/api/metrics', authMiddleware, heavyReadCache, createMetricsRoutes(prisma));
 app.use('/api/notes', authMiddleware, createNotesRoutes(prisma));
 app.use('/api/professionals', authMiddleware, createProfessionalRoutes(prisma));
 app.use('/api/uploads', authMiddleware, uploadLimiter, createUploadRoutes());

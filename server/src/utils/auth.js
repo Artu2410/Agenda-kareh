@@ -11,7 +11,8 @@ const PLACEHOLDER_AUTHORIZED_EMAILS = new Set([
 const DEFAULT_ACCESS_TOKEN_TTL = '8h';
 const DEFAULT_REFRESH_TOKEN_TTL = '7d';
 const DEFAULT_OTP_TTL_MS = 15 * 60 * 1000;
-const DEFAULT_MAX_OTP_ATTEMPTS = 5;
+// Política de seguridad del consultorio: 3 códigos incorrectos bloquean la cuenta.
+const DEFAULT_MAX_OTP_ATTEMPTS = 3;
 const DEFAULT_ACCOUNT_LOCK_MINUTES = 30;
 
 const DURATION_UNITS_MS = {
