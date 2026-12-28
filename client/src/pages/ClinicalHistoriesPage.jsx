@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import {
   AlertTriangle,
   CalendarDays,
+  BookCheck,
   ChevronRight,
   Clock3,
   FileText,
@@ -15,6 +16,8 @@ import api from '../services/api';
 import { buildClinicalHistoryPath, persistClinicalHistoryContext } from '../utils/appRoutes';
 import { getCoverageLabel, isParticularCoverage } from '../utils/coverage';
 import IomaAffiliateBadge from '../components/patients/IomaAffiliateBadge';
+import { formatActaFolio } from '../utils/actaFolio';
+import { formatPatientAge } from '../utils/patientAge';
 
 const formatClinicalRecordNumber = (value) => {
   const numericValue = Number(value);
@@ -56,6 +59,40 @@ const buildAppointmentTimesLabel = (dayAppointments = []) => (
     .filter(Boolean)
     .join(' · ')
 );
+
+// Color de cada carpeta según la cobertura: se distingue de un vistazo.
+const CARD_THEMES = {
+  ioma: { tab: 'from-sky-500 to-blue-600', ring: 'hover:ring-sky-300', avatar: 'from-sky-400 to-blue-600', time: 'from-sky-500 to-blue-600', soft: 'bg-sky-50 text-sky-700' },
+  particular: { tab: 'from-violet-500 to-fuchsia-500', ring: 'hover:ring-violet-300', avatar: 'from-violet-400 to-fuchsia-500', time: 'from-violet-500 to-fuchsia-500', soft: 'bg-violet-50 text-violet-700' },
+  other: { tab: 'from-teal-500 to-emerald-500', ring: 'hover:ring-teal-300', avatar: 'from-teal-400 to-emerald-500', time: 'from-teal-500 to-emerald-500', soft: 'bg-teal-50 text-teal-700' },
+};
+
+const getCardTheme = (patient) => {
+  if (isParticularCoverage(patient.healthInsurance, patient.treatAsParticular)) return CARD_THEMES.particular;
+  if (/IOMA/i.test(getCoverageLabel(patient.healthInsurance, patient.treatAsParticular) || '')) return CARD_THEMES.ioma;
+  return CARD_THEMES.other;
+};
+
+const getInitials = (fullName = '') => fullName
+  .split(/\s+/)
+  .filter(Boolean)
+  .slice(0, 2)
+  .map((word) => word[0])
+  .join('')
+  .toUpperCase();
+
+// Edad y fecha de nacimiento; se omite si falta o es la fecha "desconocida" (1900).
+const getBirthInfo = (birthDate) => {
+  const key = String(birthDate || '').slice(0, 10);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(key) || key.startsWith('1900-')) return null;
+  const age = formatPatientAge(key);
+  if (!age) return null;
+  const [year, month, day] = key.split('-');
+  return { age, date: `${day}/${month}/${year}` };
+};
+
+// Por ahora hay un solo libro de actas físico.
+const ACTA_BOOK_LABEL = 'Libro 1';
 
 export default function ClinicalHistoriesPage() {
   const navigate = useNavigate();
@@ -163,17 +200,26 @@ export default function ClinicalHistoriesPage() {
   };
 
   return (
-    <div className="flex-1 overflow-auto bg-slate-50">
+    <div className="flex-1 overflow-auto bg-linear-to-br from-slate-50 via-white to-teal-50/40">
       <div className="p-4 sm:p-8">
-        <div className="mb-8">
-          <div className="mb-2 flex items-center gap-3">
-            <FileText size={32} className="text-teal-600" />
-            <h1 className="text-4xl font-bold text-slate-900">Historias Clínicas</h1>
+        <div className="relative mb-8 overflow-hidden rounded-3xl bg-linear-to-br from-teal-600 via-emerald-500 to-sky-500 p-6 text-white shadow-[0_20px_40px_-20px_rgba(13,148,136,0.6)] sm:p-8">
+          <div className="pointer-events-none absolute -right-10 -top-10 h-48 w-48 rounded-full bg-white/10" />
+          <div className="pointer-events-none absolute -bottom-16 right-32 h-40 w-40 rounded-full bg-white/10" />
+          <div className="relative flex items-center justify-between gap-6">
+            <div>
+              <div className="mb-2 flex items-center gap-3">
+                <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-white/20 backdrop-blur">
+                  <FileText size={26} />
+                </span>
+                <h1 className="text-3xl font-black tracking-tight sm:text-4xl">Historias Clínicas</h1>
+              </div>
+              <p className="max-w-3xl text-sm font-medium text-white/85">
+                La vista principal muestra solo los pacientes con atención en la fecha elegida.
+                Si necesitas editar una historia fuera de ese día, puedes buscarla en toda la base clínica.
+              </p>
+            </div>
+            <img src="/kareh-login-logo.png" alt="" aria-hidden="true" className="hidden h-24 w-auto shrink-0 rounded-2xl bg-white/90 p-2 shadow-lg md:block" />
           </div>
-          <p className="max-w-4xl text-slate-600">
-            La vista principal muestra solo los pacientes con atención en la fecha elegida.
-            Si necesitas editar una historia fuera de ese día, puedes buscarla en toda la base clínica.
-          </p>
         </div>
 
         <div className="mb-6 grid gap-4 xl:grid-cols-[220px_minmax(0,1fr)_auto]">
@@ -253,7 +299,7 @@ export default function ClinicalHistoriesPage() {
           <span className="shrink-0 rounded-2xl bg-white/80 px-3 py-1 text-xl font-black text-amber-700">{pendingPatients.length}</span>
         </button>
 
-        <div className="mb-5 rounded-3xl border border-slate-200 bg-white px-5 py-4 shadow-sm">
+        <div className="mb-5 rounded-3xl border border-teal-100 bg-white/90 px-5 py-4 shadow-sm backdrop-blur">
           <p className="text-[11px] font-black uppercase tracking-[0.28em] text-slate-400">
             {showPendingOnly ? 'Por completar' : (isSearching ? 'Resultados globales' : 'Pacientes del día')}
           </p>
@@ -270,9 +316,9 @@ export default function ClinicalHistoriesPage() {
                     : 'Ordenados según el horario de atención para que la carga diaria no se vuelva caótica.'}
               </p>
             </div>
-            <div className="rounded-2xl bg-slate-100 px-4 py-2 text-right">
-              <p className="text-[10px] font-black uppercase tracking-widest text-slate-400">Pacientes visibles</p>
-              <p className="text-2xl font-black text-slate-800">{visiblePatients.length}</p>
+            <div className="rounded-2xl bg-linear-to-br from-teal-500 to-emerald-500 px-5 py-2 text-right text-white shadow-md">
+              <p className="text-[10px] font-black uppercase tracking-widest text-white/80">Pacientes visibles</p>
+              <p className="text-3xl font-black">{visiblePatients.length}</p>
             </div>
           </div>
         </div>
@@ -297,36 +343,64 @@ export default function ClinicalHistoriesPage() {
             </p>
           </div>
         ) : (
-          <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
+          <div className="grid grid-cols-1 gap-x-5 gap-y-6 md:grid-cols-2 lg:grid-cols-3">
             {visiblePatients.map((patient) => {
               const appointmentTimesLabel = buildAppointmentTimesLabel(patient.dayAppointments);
               const hasAppointmentsOnSelectedDate = Array.isArray(patient.dayAppointments) && patient.dayAppointments.length > 0;
               const pendingIntakes = pendingByPatientId.get(patient.id) || [];
+              const theme = getCardTheme(patient);
 
               return (
                 <div
                   key={patient.id}
                   onClick={() => handleViewHistory(patient)}
-                  className="group cursor-pointer rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition-all hover:border-teal-400 hover:bg-teal-50 hover:shadow-md sm:p-6"
+                  className="group relative cursor-pointer pt-4 transition-transform duration-200 hover:-translate-y-1"
                 >
-                  <div className="mb-3 flex items-start justify-between gap-4">
-                    <div className="flex-1">
-                      <p className="mb-2 inline-flex rounded-full bg-slate-100 px-3 py-1 text-[11px] font-black uppercase tracking-[0.22em] text-slate-500">
-                        {formatClinicalRecordNumber(patient.clinicalRecordNumber)}
-                      </p>
-                      <h3 className="text-lg font-bold uppercase text-slate-900 group-hover:text-teal-700">
-                        {patient.fullName}
-                      </h3>
-                      <p className="mt-1 font-mono text-sm text-slate-500">DNI: {patient.dni}</p>
+                  {/* Pestaña de carpeta con el número de HC */}
+                  <span className={`absolute left-5 top-0 z-10 rounded-t-xl bg-linear-to-r ${theme.tab} px-4 py-1.5 text-[11px] font-black uppercase tracking-[0.22em] text-white shadow-sm`}>
+                    {formatClinicalRecordNumber(patient.clinicalRecordNumber)}
+                  </span>
+                  <div className={`relative h-full overflow-hidden rounded-2xl rounded-tl-none border border-slate-200 bg-white p-5 shadow-[0_1px_2px_rgba(15,23,42,0.05),0_10px_28px_-14px_rgba(15,23,42,0.18)] ring-2 ring-transparent transition-all group-hover:shadow-[0_18px_40px_-16px_rgba(15,23,42,0.28)] ${theme.ring} sm:p-6`}>
+                  <div className={`absolute inset-x-0 top-0 h-1.5 bg-linear-to-r ${theme.tab}`} />
+                  {/* Marca de Kareh en la esquina */}
+                  <img src="/kareh-login-logo.png" alt="" aria-hidden="true" className="pointer-events-none absolute -bottom-3 -right-3 h-20 w-auto opacity-[0.07] transition-opacity group-hover:opacity-15" />
+                  <div className="mb-4 flex items-start justify-between gap-3">
+                    <div className="flex min-w-0 items-center gap-3">
+                      <span className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-linear-to-br ${theme.avatar} text-base font-black text-white shadow-md`}>
+                        {getInitials(patient.fullName)}
+                      </span>
+                      <div className="min-w-0">
+                        <h3 className="truncate text-base font-black uppercase text-slate-900">
+                          {patient.fullName}
+                        </h3>
+                        <p className="mt-0.5 font-mono text-xs text-slate-500">DNI: {patient.dni}</p>
+                        {getBirthInfo(patient.birthDate) && (
+                          <p className="mt-0.5 text-xs font-semibold text-slate-500">
+                            <span className="font-black text-slate-700">{getBirthInfo(patient.birthDate).age}</span>
+                            {' · '}Nac. {getBirthInfo(patient.birthDate).date}
+                          </p>
+                        )}
+                      </div>
                     </div>
-                    <ChevronRight className="text-slate-300 transition-colors group-hover:text-teal-600" size={24} />
+                    <span className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full ${theme.soft} transition-transform group-hover:translate-x-0.5`}>
+                      <ChevronRight size={18} />
+                    </span>
                   </div>
 
-                  <div className="space-y-1 text-xs font-bold uppercase text-slate-500">
-                    <p>Tel: {patient.phone || '---'}</p>
-                    <p className={isParticularCoverage(patient.healthInsurance, patient.treatAsParticular) ? 'text-blue-700' : ''}>
+                  <div className="flex flex-wrap items-center gap-2 text-[11px] font-bold uppercase">
+                    <span className="rounded-full bg-slate-100 px-3 py-1 text-slate-600">Tel: {patient.phone || '---'}</span>
+                    <span className={`rounded-full px-3 py-1 ${theme.soft}`}>
                       OS: {getCoverageLabel(patient.healthInsurance, patient.treatAsParticular)}
-                    </p>
+                    </span>
+                    <span
+                      className={`inline-flex items-center gap-1 rounded-full px-3 py-1 ${patient.actaBookFolio ? 'bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200' : 'bg-amber-50 text-amber-700 ring-1 ring-amber-200'}`}
+                      title="Libro de actas"
+                    >
+                      <BookCheck size={12} />
+                      {patient.actaBookFolio
+                        ? `${ACTA_BOOK_LABEL} · ${formatActaFolio(patient.actaBookFolio)}`
+                        : 'Libro: pendiente'}
+                    </span>
                     <IomaAffiliateBadge patient={patient} />
                   </div>
 
@@ -347,17 +421,17 @@ export default function ClinicalHistoriesPage() {
                   )}
 
                   {!showPendingOnly && (
-                  <div className={`mt-4 rounded-2xl border px-4 py-3 ${hasAppointmentsOnSelectedDate ? 'border-teal-100 bg-teal-50' : 'border-slate-200 bg-slate-50'}`}>
+                  <div className={`mt-4 rounded-2xl px-4 py-3 ${hasAppointmentsOnSelectedDate ? `bg-linear-to-r ${theme.time} text-white shadow-md` : 'border border-slate-200 bg-slate-50'}`}>
                     {hasAppointmentsOnSelectedDate ? (
-                      <>
-                        <div className="flex items-center gap-2 text-sm font-black text-teal-700">
-                          <Clock3 size={15} />
+                      <div className="flex items-center justify-between gap-3">
+                        <div className="flex items-center gap-2 text-lg font-black">
+                          <Clock3 size={18} />
                           <span>{appointmentTimesLabel}</span>
                         </div>
-                        <p className="mt-2 text-[10px] font-black uppercase tracking-[0.2em] text-teal-600">
+                        <p className="text-right text-[10px] font-black uppercase tracking-[0.18em] text-white/85">
                           {patient.appointmentCount === 1 ? '1 turno en esta fecha' : `${patient.appointmentCount} turnos en esta fecha`}
                         </p>
-                      </>
+                      </div>
                     ) : (
                       <p className="text-[10px] font-black uppercase tracking-[0.22em] text-slate-400">
                         Resultado global fuera del día seleccionado
@@ -365,6 +439,7 @@ export default function ClinicalHistoriesPage() {
                     )}
                   </div>
                   )}
+                  </div>
                 </div>
               );
             })}
