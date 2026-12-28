@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { BookCheck } from 'lucide-react';
 import api from '../../services/api';
 import { showErrorToast } from '../toastHelpers';
+import { formatActaFolio } from '../../utils/actaFolio';
 
 /**
  * Casilla "pasado al libro de actas" con folio opcional.
@@ -11,7 +12,7 @@ import { showErrorToast } from '../toastHelpers';
  */
 export default function ActaBookToggle({ patient, onChange, onRequestUnmark, compact = false }) {
   const [saving, setSaving] = useState(false);
-  const [folio, setFolio] = useState(patient.actaBookFolio || '');
+  const [folio, setFolio] = useState(formatActaFolio(patient.actaBookFolio));
   const recorded = Boolean(patient.actaBookRecordedAt);
 
   const save = async (nextRecorded, nextFolio) => {
@@ -21,10 +22,10 @@ export default function ActaBookToggle({ patient, onChange, onRequestUnmark, com
         recorded: nextRecorded,
         folio: nextRecorded ? (nextFolio.trim() || null) : null,
       });
-      setFolio(data.actaBookFolio || '');
+      setFolio(formatActaFolio(data.actaBookFolio));
       onChange?.({ actaBookRecordedAt: data.actaBookRecordedAt, actaBookFolio: data.actaBookFolio });
     } catch (error) {
-      setFolio(patient.actaBookFolio || '');
+      setFolio(formatActaFolio(patient.actaBookFolio));
       showErrorToast(error?.friendlyMessage || 'No se pudo actualizar el libro de actas.');
     } finally {
       setSaving(false);
@@ -44,8 +45,8 @@ export default function ActaBookToggle({ patient, onChange, onRequestUnmark, com
 
   const handleFolioCommit = () => {
     if (!recorded || saving) return;
-    if (folio.trim() === (patient.actaBookFolio || '')) return;
-    void save(true, folio);
+    if (formatActaFolio(folio) === formatActaFolio(patient.actaBookFolio)) return;
+    void save(true, formatActaFolio(folio));
   };
 
   return (
@@ -71,7 +72,7 @@ export default function ActaBookToggle({ patient, onChange, onRequestUnmark, com
           onChange={(event) => setFolio(event.target.value)}
           onBlur={handleFolioCommit}
           onKeyDown={(event) => { if (event.key === 'Enter') event.currentTarget.blur(); }}
-          className="w-20 rounded-lg border border-slate-200 px-2 py-1 text-xs font-semibold text-slate-700 outline-none focus:ring-2 focus:ring-emerald-400"
+          className="w-24 rounded-lg border border-slate-200 px-2 py-1 text-xs font-semibold text-slate-700 outline-none focus:ring-2 focus:ring-emerald-400"
           aria-label={`Folio del libro de actas: ${patient.fullName}`}
         />
       )}

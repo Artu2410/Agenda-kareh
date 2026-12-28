@@ -31,12 +31,12 @@ describe('ActaBookToggle', () => {
 
     render(<ActaBookToggle patient={recordedPatient} />);
     const folio = screen.getByRole('textbox', { name: /folio/i });
-    expect(folio).toHaveValue('12');
+    expect(folio).toHaveValue('FOLIO 12');
 
     fireEvent.change(folio, { target: { value: '13' } });
     fireEvent.blur(folio);
 
-    await waitFor(() => expect(apiPatch).toHaveBeenCalledWith('/patients/p1/acta-book', { recorded: true, folio: '13' }));
+    await waitFor(() => expect(apiPatch).toHaveBeenCalledWith('/patients/p1/acta-book', { recorded: true, folio: 'FOLIO 13' }));
   });
 
   it('pide confirmación antes de desmarcar', async () => {

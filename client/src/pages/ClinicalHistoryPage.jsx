@@ -39,6 +39,7 @@ import {
 } from '../utils/clinicalHistoryCycles';
 import { buildClinicalHistoryPrintHtml, escapePrintHtml } from '../utils/clinicalHistoryPrint';
 import IomaAffiliateBadge from '../components/patients/IomaAffiliateBadge';
+import { formatActaFolio } from '../utils/actaFolio';
 
 const NEW_ENTRY_TEMPLATE = '<p><strong>Anamnesis:</strong></p><p><br></p><p><strong>Estado Funcional:</strong></p><p><br></p><p><strong>Tto:</strong></p>';
 
@@ -553,7 +554,7 @@ const ClinicalHistoryPage = () => {
         ? 'coverage-blue'
         : 'coverage-teal',
       affiliateNumber: escapePrintHtml(patient?.affiliateNumber || 'Sin número'),
-      folio: escapePrintHtml(patient?.actaBookFolio || 'Sin asignar'),
+      folio: escapePrintHtml(patient?.actaBookFolio ? formatActaFolio(patient.actaBookFolio) : 'Sin asignar'),
       phone: escapePrintHtml(patient?.phone || 'Sin dato'),
       address: escapePrintHtml([patient?.address, patient?.locality].filter(Boolean).join(', ') || 'Sin dato'),
       risks: [

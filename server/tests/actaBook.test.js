@@ -27,10 +27,21 @@ const buildApp = (prisma) => {
 
 describe('folio automático del libro de actas', () => {
   it('arranca en 1, sigue en el último folio y salta cada 32 pacientes', () => {
-    expect(computeNextActaFolio([])).toBe('1');
-    expect(computeNextActaFolio(Array(31).fill('1'))).toBe('1');
-    expect(computeNextActaFolio(Array(32).fill('1'))).toBe('2');
-    expect(computeNextActaFolio([...Array(32).fill('1'), '2', 'A-3'])).toBe('2');
+    expect(computeNextActaFolio([])).toBe('FOLIO 01');
+    expect(computeNextActaFolio(Array(31).fill('1'))).toBe('FOLIO 01');
+    expect(computeNextActaFolio(Array(32).fill('1'))).toBe('FOLIO 02');
+    expect(computeNextActaFolio([...Array(32).fill('1'), '2', 'A-3'])).toBe('FOLIO 02');
+  });
+
+  it('lee los folios cargados a mano ("FOLIO 01", "folio 04", "FOLIO03")', () => {
+    const folios = [
+      ...Array(32).fill('FOLIO 01'),
+      ...Array(32).fill('FOLIO 02'),
+      ...Array(32).fill('FOLIO 03'), 'FOLIO03',
+      ...Array(16).fill('FOLIO 04'), 'folio 04', 'folio 04',
+    ];
+    expect(computeNextActaFolio(folios)).toBe('FOLIO 04');
+    expect(computeNextActaFolio([...folios, ...Array(14).fill('FOLIO 04')])).toBe('FOLIO 05');
   });
 
   it('asigna el folio al marcar sin folio', async () => {
@@ -41,7 +52,7 @@ describe('folio automático del libro de actas', () => {
       .send({ recorded: true, folio: null })
       .expect(200);
 
-    expect(response.body.actaBookFolio).toBe('6');
+    expect(response.body.actaBookFolio).toBe('FOLIO 06');
   });
 
   it('no reasigna si ya estaba pasado y el usuario borra el folio', async () => {
