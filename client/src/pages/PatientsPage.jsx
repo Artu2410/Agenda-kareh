@@ -12,11 +12,13 @@ import {
   Phone,
   Search,
   Trash2,
+  Users,
   Zap,
 } from 'lucide-react';
 import { MedicalAlertTooltip } from '../components/Tooltip';
 import IomaAffiliateBadge from '../components/patients/IomaAffiliateBadge';
 import { useConfirmModal } from '../hooks/useConfirmModal';
+import { showErrorToast, showSuccessToast } from '../components/toastHelpers';
 import DocumentUploadField from '../components/DocumentUploadField';
 import ActaBookToggle from '../components/patients/ActaBookToggle';
 import { buildClinicalHistoryPath, persistClinicalHistoryContext } from '../utils/appRoutes';
@@ -297,6 +299,35 @@ export default function PatientsPage() {
     }
   };
 
+  const patientsWithoutSex = patients.filter((patient) => !patient.sex).length;
+
+  // Completa Mujer/Hombre según el nombre de pila (no pisa lo ya cargado).
+  const completeMissingSex = async () => {
+    try {
+      const { data: preview } = await api.post('/patients/admin/infer-sex', null, { params: { dryRun: true } });
+      const unresolvedText = preview.unresolved.length > 0
+        ? ` ${preview.unresolved.length} no se pudieron deducir y quedan para cargar a mano: ${preview.unresolved.slice(0, 5).join(', ')}${preview.unresolved.length > 5 ? '…' : ''}.`
+        : '';
+      openModal({
+        title: 'Completar sexo de los pacientes',
+        message: `Se cargará el sexo según el nombre: ${preview.female} mujeres y ${preview.male} hombres.${unresolvedText} Después se puede corregir cualquiera desde Editar. ¿Continuar?`,
+        confirmText: 'Completar',
+        icon: Users,
+        onConfirm: async () => {
+          try {
+            const { data } = await api.post('/patients/admin/infer-sex');
+            await fetchPatients();
+            showSuccessToast(`Sexo cargado en ${data.applied} pacientes.`);
+          } catch (error) {
+            showErrorToast(error?.friendlyMessage || 'No se pudo completar el sexo.');
+          }
+        },
+      });
+    } catch (error) {
+      showErrorToast(error?.friendlyMessage || 'No se pudo revisar el sexo de los pacientes.');
+    }
+  };
+
   const deletePatient = (id) => {
     openModal({
       title: 'Eliminar paciente',
@@ -382,13 +413,24 @@ export default function PatientsPage() {
               <p className="text-sm font-medium text-white/85">Gestión clínica, contacto y documentación respaldatoria.</p>
             </div>
           </div>
-          <button
-            type="button"
-            onClick={openCreateModal}
-            className="w-full rounded-2xl bg-white px-6 py-3 text-sm font-black text-teal-700 shadow-lg transition hover:-translate-y-0.5 hover:shadow-xl sm:w-auto"
-          >
-            + Nuevo Paciente
-          </button>
+          <div className="flex flex-col gap-2 sm:flex-row">
+            {canDeletePatients && patientsWithoutSex > 0 && (
+              <button
+                type="button"
+                onClick={completeMissingSex}
+                className="w-full rounded-2xl border border-white/60 bg-white/15 px-5 py-3 text-sm font-black text-white backdrop-blur transition hover:bg-white/25 sm:w-auto"
+              >
+                Completar sexo ({patientsWithoutSex})
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={openCreateModal}
+              className="w-full rounded-2xl bg-white px-6 py-3 text-sm font-black text-teal-700 shadow-lg transition hover:-translate-y-0.5 hover:shadow-xl sm:w-auto"
+            >
+              + Nuevo Paciente
+            </button>
+          </div>
         </div>
       </div>
 

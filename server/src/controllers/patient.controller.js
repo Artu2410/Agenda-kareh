@@ -8,6 +8,7 @@ import {
 } from '../prisma/selects.js';
 import { buildProfessionalPatientWhere, assertScopedProfessionalId, withProfessionalScope } from '../utils/accessScope.js';
 import { auditActions, safeWriteAuditLog } from '../utils/audit.js';
+import { inferSexFromFullName } from '../domain/patients/inferSex.js';
 import { createInternalError } from '../errors/AppError.js';
 import { buildAttendedByYear, buildPatientCycles, findPendingIntakes } from '../utils/patientCycles.js';
 
@@ -865,5 +866,46 @@ export const renumberAllPatients = async (req, res, prisma) => {
     res.status(200).json({ message: `Re-numerados ${patients.length} pacientes correctamente` });
   } catch (error) {
     throw createInternalError(error, 'Error al re-numerar pacientes');
+  }
+};
+
+// Completa el sexo de los pacientes que no lo tienen, deducido del nombre de pila.
+// Con ?dryRun=true solo informa qué haría. Nunca pisa un sexo ya cargado.
+export const inferMissingPatientSex = async (req, res, prisma) => {
+  try {
+    const dryRun = String(req.query.dryRun) === 'true';
+    const patients = await prisma.patient.findMany({
+      where: { sex: null },
+      select: { id: true, fullName: true },
+      orderBy: { fullName: 'asc' },
+    });
+    const proposals = patients.map((patient) => ({ ...patient, sex: inferSexFromFullName(patient.fullName) }));
+    const resolved = proposals.filter((item) => item.sex);
+    const unresolved = proposals.filter((item) => !item.sex).map((item) => item.fullName);
+    const summary = {
+      pending: patients.length,
+      female: resolved.filter((item) => item.sex === 'F').length,
+      male: resolved.filter((item) => item.sex === 'M').length,
+      unresolved,
+    };
+    if (dryRun || resolved.length === 0) return res.json({ ...summary, applied: 0, dryRun });
+
+    let applied = 0;
+    for (const sex of ['F', 'M']) {
+      const ids = resolved.filter((item) => item.sex === sex).map((item) => item.id);
+      if (ids.length === 0) continue;
+      // sex: null otra vez en el where: si alguien lo cargó a mano mientras tanto, no se pisa.
+      const result = await prisma.patient.updateMany({ where: { id: { in: ids }, sex: null }, data: { sex } });
+      applied += result.count;
+    }
+    await safeWriteAuditLog(prisma, req, {
+      action: auditActions.patientUpdated,
+      resource: 'PATIENT',
+      resourceId: 'bulk-infer-sex',
+      details: { reason: 'infer-sex-from-name', applied, female: summary.female, male: summary.male, unresolved: unresolved.length },
+    });
+    return res.json({ ...summary, applied, dryRun: false });
+  } catch (error) {
+    throw createInternalError(error, 'Error al completar el sexo de los pacientes');
   }
 };

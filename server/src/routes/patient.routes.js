@@ -11,7 +11,8 @@ import {
   getFutureAppointments,
   getSessionCycles,
   getPendingIntakes,
-  renumberAllPatients
+  renumberAllPatients,
+  inferMissingPatientSex,
 } from '../controllers/patient.controller.js';
 import { validate } from '../middlewares/validate.js';
 import { checkRole } from '../middlewares/authMiddleware.js';
@@ -42,6 +43,7 @@ export default function createPatientRoutes(prisma) {
   router.put('/:id', validate({ params: patientIdParamsSchema, body: updatePatientBodySchema }), (req, res) => updatePatient(req, res, prisma));
   router.patch('/:id/acta-book', validate({ params: patientIdParamsSchema, body: actaBookBodySchema }), (req, res) => setActaBookStatus(req, res, prisma));
   router.patch('/:id', validate({ params: patientIdParamsSchema, body: updatePatientBodySchema }), (req, res) => updatePatient(req, res, prisma));
+  router.post('/admin/infer-sex', checkRole('SUPER_USER', 'ADMIN'), (req, res) => inferMissingPatientSex(req, res, prisma));
   router.post('/admin/renumber', checkRole('SUPER_USER', 'ADMIN'), (req, res) => renumberAllPatients(req, res, prisma));
 
   return router;
