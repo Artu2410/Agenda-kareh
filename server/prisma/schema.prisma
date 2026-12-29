@@ -166,6 +166,8 @@ model Patient {
   phone                     String?
   address                   String?
   locality                  String?
+  // F = mujer, M = hombre. Opcional.
+  sex                       String?
   emergencyPhone            String?
   medicalHistory            String?
   hasCancer                 Boolean              @default(false)

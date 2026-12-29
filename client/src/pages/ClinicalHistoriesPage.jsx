@@ -17,7 +17,8 @@ import { buildClinicalHistoryPath, persistClinicalHistoryContext } from '../util
 import { getCoverageLabel } from '../utils/coverage';
 import IomaAffiliateBadge from '../components/patients/IomaAffiliateBadge';
 import { formatActaFolio } from '../utils/actaFolio';
-import { ACTA_BOOK_LABEL, getBirthInfo, getCoverageTheme, getInitials } from '../utils/patientDisplay';
+import { ACTA_BOOK_LABEL, getBirthInfo, getCoverageTheme, getInitials, getSexLabel } from '../utils/patientDisplay';
+import PatientIdentityBadges from '../components/patients/PatientIdentityBadges';
 
 const formatClinicalRecordNumber = (value) => {
   const numericValue = Number(value);
@@ -343,6 +344,7 @@ export default function ClinicalHistoriesPage() {
                         {getBirthInfo(patient.birthDate) && (
                           <p className="mt-0.5 text-xs font-semibold text-slate-500">
                             <span className="font-black text-slate-700">{getBirthInfo(patient.birthDate).age}</span>
+                            {getSexLabel(patient.sex) ? ` · ${getSexLabel(patient.sex)}` : ''}
                             {' · '}Nac. {getBirthInfo(patient.birthDate).date}
                           </p>
                         )}
@@ -368,6 +370,7 @@ export default function ClinicalHistoriesPage() {
                         : 'Libro: pendiente'}
                     </span>
                     <IomaAffiliateBadge patient={patient} />
+                    <PatientIdentityBadges patient={patient} />
                   </div>
 
                   {pendingIntakes.length > 0 && (

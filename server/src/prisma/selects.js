@@ -39,6 +39,7 @@ export const patientSelect = {
   clinicalRecordNumber: true,
   email: true,
   birthDate: true,
+  sex: true,
   healthInsurance: true,
   obraSocialId: true,
   obraSocial: {

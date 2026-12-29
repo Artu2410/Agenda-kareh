@@ -18,6 +18,7 @@ export const patientBodySchema = z.object({
   address: optionalString('Dirección', { max: 200 }),
   locality: optionalString('Localidad', { max: 120 }),
   birthDate: optionalDateInput('Fecha de nacimiento'),
+  sex: z.union([z.enum(['F', 'M']), z.literal('').transform(() => null), z.null()]).optional(),
   healthInsurance: optionalString('Cobertura', { max: 150 }),
   obraSocialId: optionalIdSchema('Obra social'),
   treatAsParticular: booleanFlag(),

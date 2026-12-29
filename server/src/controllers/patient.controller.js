@@ -387,6 +387,7 @@ export const createPatient = async (req, res, prisma) => {
     address,
     locality,
     birthDate,
+    sex,
     healthInsurance,
     treatAsParticular,
     affiliateNumber,
@@ -428,6 +429,7 @@ export const createPatient = async (req, res, prisma) => {
       data: {
         fullName, dni, phone, email, address, locality,
         birthDate: normalizeBirthDateOrUnknown(birthDate),
+        sex: sex || null,
         healthInsurance: insuranceData.healthInsurance,
         obraSocialId: insuranceData.obraSocialId,
         clinicalRecordNumber: nextHC,
@@ -471,7 +473,7 @@ export const updatePatient = async (req, res, prisma) => {
   const { id } = req.params;
   // EXPANDIR PARA INCLUIR TODOS LOS CAMPOS SINCRONIZABLES
   const { 
-    fullName, dni, phone, email, address, locality, birthDate, healthInsurance,
+    fullName, dni, phone, email, address, locality, birthDate, sex, healthInsurance,
     treatAsParticular, affiliateNumber, emergencyPhone, medicalHistory, hasMarcapasos, usesEA, hasCancer, medicalNotes,
     usesWheelchair, isRespiratory, isIU,
     dniImageUrl, dniBackImageUrl, insuranceCardImageUrl, insuranceCardBackImageUrl,
@@ -505,6 +507,7 @@ export const updatePatient = async (req, res, prisma) => {
       data: {
         fullName, dni, phone, email, address, locality,
         birthDate: birthDate ? normalizeBirthDateOrUnknown(birthDate) : undefined,
+        sex: sex === undefined ? undefined : (sex || null),
         healthInsurance: insuranceData.healthInsurance,
         obraSocialId: insuranceData.obraSocialId,
         treatAsParticular: insuranceData.treatAsParticular,

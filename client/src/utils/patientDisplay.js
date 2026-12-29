@@ -34,3 +34,10 @@ export const getBirthInfo = (birthDate) => {
 
 // Por ahora hay un solo libro de actas físico.
 export const ACTA_BOOK_LABEL = 'Libro 1';
+
+export const SEX_OPTIONS = [
+  { value: 'F', label: 'Mujer' },
+  { value: 'M', label: 'Hombre' },
+];
+
+export const getSexLabel = (sex) => SEX_OPTIONS.find((option) => option.value === sex)?.label || null;

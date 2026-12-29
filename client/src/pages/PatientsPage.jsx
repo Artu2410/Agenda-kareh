@@ -25,7 +25,8 @@ import { getAuthenticatedFileUrl } from '../services/fileUrl';
 import { getStoredUser } from '../services/session';
 import { isAdmin } from '../utils/roles';
 import AddressAutocomplete from '../components/patients/AddressAutocomplete';
-import { getBirthInfo, getCoverageTheme, getInitials } from '../utils/patientDisplay';
+import { SEX_OPTIONS, getBirthInfo, getCoverageTheme, getInitials, getSexLabel } from '../utils/patientDisplay';
+import PatientIdentityBadges from '../components/patients/PatientIdentityBadges';
 
 const UNKNOWN_BIRTHDATE = '1900-01-01';
 
@@ -51,6 +52,7 @@ const EMPTY_FORM = {
   address: '',
   locality: '',
   birthDate: '',
+  sex: '',
   healthInsurance: '',
   obraSocialId: '',
   treatAsParticular: false,
@@ -199,6 +201,7 @@ export default function PatientsPage() {
       ...patient,
       obraSocialId: patient.obraSocialId || '',
       birthDate: formatBirthDateForInput(patient.birthDate),
+      sex: patient.sex || '',
       locality: patient.locality || '',
       emergencyPhone: patient.emergencyPhone || '',
       medicalHistory: patient.medicalHistory || '',
@@ -453,7 +456,7 @@ export default function PatientsPage() {
                           <p className="font-mono text-xs text-slate-500">DNI {patient.dni}</p>
                           {birth && (
                             <p className="text-xs font-semibold text-slate-500">
-                              <span className="font-black text-slate-700">{birth.age}</span> · Nac. {birth.date}
+                              <span className="font-black text-slate-700">{birth.age}</span>{getSexLabel(patient.sex) ? ` · ${getSexLabel(patient.sex)}` : ''} · Nac. {birth.date}
                             </p>
                           )}
                         </div>
@@ -469,6 +472,7 @@ export default function PatientsPage() {
                         {getCoverageLabel(patient.healthInsurance, patient.treatAsParticular)}
                       </span>
                       <IomaAffiliateBadge patient={patient} className="mt-1 block" />
+                      <PatientIdentityBadges patient={patient} className="mt-1.5" />
                     </td>
                     <td className="px-5 py-4">
                       <div className="flex flex-wrap gap-2">
@@ -515,13 +519,14 @@ export default function PatientsPage() {
                       <p className="font-mono text-xs text-slate-500">DNI {patient.dni}</p>
                       {birth && (
                         <p className="text-xs font-semibold text-slate-500">
-                          <span className="font-black text-slate-700">{birth.age}</span> · Nac. {birth.date}
+                          <span className="font-black text-slate-700">{birth.age}</span>{getSexLabel(patient.sex) ? ` · ${getSexLabel(patient.sex)}` : ''} · Nac. {birth.date}
                         </p>
                       )}
                       <span className={`mt-1.5 inline-flex rounded-full px-3 py-1 text-[11px] font-black uppercase ${theme.soft}`}>
                         {getCoverageLabel(patient.healthInsurance, patient.treatAsParticular)}
                       </span>
                       <IomaAffiliateBadge patient={patient} className="mt-1 block" />
+                      <PatientIdentityBadges patient={patient} className="mt-1.5" />
                     </div>
                   </div>
                   {renderPatientBadges(patient)}
@@ -640,6 +645,22 @@ export default function PatientsPage() {
                         onChange={handleInputChange}
                         className="w-full rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm font-semibold outline-none transition focus:ring-2 ring-teal-500"
                       />
+                    </div>
+
+                    <div>
+                      <label className="mb-1 block text-[10px] font-black uppercase tracking-[0.22em] text-slate-400">Sexo</label>
+                      <select
+                        name="sex"
+                        value={formData.sex || ''}
+                        onChange={handleInputChange}
+                        aria-label="Sexo"
+                        className="w-full rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm font-semibold outline-none transition focus:ring-2 ring-teal-500"
+                      >
+                        <option value="">Sin indicar</option>
+                        {SEX_OPTIONS.map((option) => (
+                          <option key={option.value} value={option.value}>{option.label}</option>
+                        ))}
+                      </select>
                     </div>
 
                     <AddressAutocomplete
