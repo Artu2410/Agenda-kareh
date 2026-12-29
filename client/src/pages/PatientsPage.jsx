@@ -8,6 +8,8 @@ import {
   Edit2,
   FileText,
   Loader2,
+  MapPin,
+  Phone,
   Search,
   Trash2,
   Zap,
@@ -18,11 +20,12 @@ import { useConfirmModal } from '../hooks/useConfirmModal';
 import DocumentUploadField from '../components/DocumentUploadField';
 import ActaBookToggle from '../components/patients/ActaBookToggle';
 import { buildClinicalHistoryPath, persistClinicalHistoryContext } from '../utils/appRoutes';
-import { getCoverageLabel, isParticularCoverage } from '../utils/coverage';
+import { getCoverageLabel } from '../utils/coverage';
 import { getAuthenticatedFileUrl } from '../services/fileUrl';
 import { getStoredUser } from '../services/session';
 import { isAdmin } from '../utils/roles';
 import AddressAutocomplete from '../components/patients/AddressAutocomplete';
+import { getBirthInfo, getCoverageTheme, getInitials } from '../utils/patientDisplay';
 
 const UNKNOWN_BIRTHDATE = '1900-01-01';
 
@@ -364,19 +367,26 @@ export default function PatientsPage() {
   };
 
   return (
-    <div className="flex-1 overflow-auto p-4 sm:p-8">
-      <div className="mb-6 flex flex-col gap-4 sm:mb-8 sm:flex-row sm:items-center sm:justify-between">
-        <div className="min-w-0">
-          <h1 className="text-4xl font-bold text-slate-900">Pacientes</h1>
-          <p className="text-slate-600">Gestión clínica, contacto y documentación respaldatoria.</p>
+    <div className="flex-1 overflow-auto bg-linear-to-br from-slate-50 via-white to-teal-50/40 p-4 sm:p-8">
+      <div className="relative mb-6 overflow-hidden rounded-3xl bg-linear-to-br from-teal-600 via-emerald-500 to-sky-500 p-6 text-white shadow-[0_20px_40px_-20px_rgba(13,148,136,0.6)] max-lg:pt-20 sm:mb-8 sm:p-8">
+        <div className="pointer-events-none absolute -right-10 -top-10 h-48 w-48 rounded-full bg-white/10" />
+        <div className="pointer-events-none absolute -bottom-16 right-40 h-40 w-40 rounded-full bg-white/10" />
+        <div className="relative flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex min-w-0 items-center gap-4">
+            <img src="/kareh-login-logo.png" alt="" aria-hidden="true" className="hidden h-16 w-auto shrink-0 rounded-2xl bg-white/90 p-1.5 shadow-lg sm:block" />
+            <div className="min-w-0">
+              <h1 className="text-3xl font-black tracking-tight sm:text-4xl">Pacientes</h1>
+              <p className="text-sm font-medium text-white/85">Gestión clínica, contacto y documentación respaldatoria.</p>
+            </div>
+          </div>
+          <button
+            type="button"
+            onClick={openCreateModal}
+            className="w-full rounded-2xl bg-white px-6 py-3 text-sm font-black text-teal-700 shadow-lg transition hover:-translate-y-0.5 hover:shadow-xl sm:w-auto"
+          >
+            + Nuevo Paciente
+          </button>
         </div>
-        <button
-          type="button"
-          onClick={openCreateModal}
-          className="w-full rounded-xl bg-teal-600 px-6 py-3 font-medium text-white sm:w-auto sm:py-2"
-        >
-          + Nuevo Paciente
-        </button>
       </div>
 
       <div className="relative mb-6">
@@ -386,7 +396,7 @@ export default function PatientsPage() {
           placeholder="Buscar por nombre, DNI u obra social..."
           value={searchTerm}
           onChange={(event) => setSearchTerm(event.target.value)}
-          className="w-full rounded-xl border py-3 pl-12 pr-4 outline-none focus:ring-2 focus:ring-teal-500"
+          className="w-full rounded-2xl border border-slate-200 bg-white py-3 pl-12 pr-4 shadow-sm outline-none focus:ring-2 focus:ring-teal-500"
         />
       </div>
 
@@ -400,7 +410,7 @@ export default function PatientsPage() {
             type="button"
             onClick={() => setActaBookFilter(option.id)}
             aria-pressed={actaBookFilter === option.id}
-            className={`min-h-9 rounded-full border px-4 py-1.5 text-xs font-black transition ${actaBookFilter === option.id ? 'border-teal-600 bg-teal-600 text-white' : 'border-slate-200 bg-white text-slate-600 hover:border-teal-300'}`}
+            className={`min-h-9 rounded-full px-4 py-1.5 text-xs font-black transition ${actaBookFilter === option.id ? 'bg-linear-to-r from-teal-500 to-emerald-500 text-white shadow-md' : 'border border-slate-200 bg-white text-slate-600 hover:border-teal-300'}`}
           >
             {option.label} ({actaBookCounts[option.id]})
           </button>
@@ -413,69 +423,113 @@ export default function PatientsPage() {
         </div>
       ) : (
         <>
-          <div className="hidden overflow-hidden rounded-2xl border bg-white shadow-sm lg:block">
+          <div className="hidden overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-[0_1px_2px_rgba(15,23,42,0.05),0_12px_32px_-16px_rgba(15,23,42,0.18)] lg:block">
             <table className="w-full text-left">
-              <thead className="border-b bg-slate-50 text-xs font-bold uppercase text-slate-400">
+              <thead className="bg-linear-to-r from-slate-50 to-teal-50/60 text-[11px] font-black uppercase tracking-[0.14em] text-slate-500">
                 <tr>
-                  <th className="px-6 py-4">Paciente</th>
-                  <th className="px-6 py-4">Alertas</th>
-                  <th className="px-6 py-4">DNI</th>
-                  <th className="px-6 py-4">Obra Social</th>
-                  <th className="px-6 py-4">Documentos</th>
-                  <th className="px-6 py-4">Libro de actas</th>
-                  <th className="px-6 py-4 text-center">Acciones</th>
+                  <th className="min-w-72 px-5 py-4">Paciente</th>
+                  <th className="px-5 py-4">Alertas</th>
+                  <th className="px-5 py-4">Contacto</th>
+                  <th className="px-5 py-4">Obra Social</th>
+                  <th className="px-5 py-4">Documentos</th>
+                  <th className="px-5 py-4">Libro de actas</th>
+                  <th className="px-5 py-4 text-center">Acciones</th>
                 </tr>
               </thead>
-              <tbody className="divide-y text-sm">
-                {filteredPatients.map((patient) => (
-                  <tr key={patient.id} className="hover:bg-slate-50">
-                    <td className="px-6 py-4 font-bold text-slate-800">{patient.fullName}</td>
-                    <td className="px-6 py-4">{renderPatientBadges(patient)}</td>
-                    <td className="px-6 py-4 text-slate-600">{patient.dni}</td>
-                    <td className={`px-6 py-4 font-bold uppercase ${isParticularCoverage(patient.healthInsurance, patient.treatAsParticular) ? 'text-blue-700' : 'text-slate-600'}`}>
-                      {getCoverageLabel(patient.healthInsurance, patient.treatAsParticular)}
+              <tbody className="divide-y divide-slate-100 text-sm">
+                {filteredPatients.map((patient) => {
+                  const theme = getCoverageTheme(patient);
+                  const birth = getBirthInfo(patient.birthDate);
+                  return (
+                  <tr key={patient.id} className="group transition-colors hover:bg-teal-50/40">
+                    <td className="relative px-5 py-4">
+                      <span className={`absolute inset-y-2 left-0 w-1 rounded-r-full ${theme.bar}`} />
+                      <div className="flex items-center gap-3">
+                        <span className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-linear-to-br ${theme.avatar} text-sm font-black text-white shadow-md`}>
+                          {getInitials(patient.fullName)}
+                        </span>
+                        <div className="min-w-0">
+                          <p className="font-black uppercase text-slate-800">{patient.fullName}</p>
+                          <p className="font-mono text-xs text-slate-500">DNI {patient.dni}</p>
+                          {birth && (
+                            <p className="text-xs font-semibold text-slate-500">
+                              <span className="font-black text-slate-700">{birth.age}</span> · Nac. {birth.date}
+                            </p>
+                          )}
+                        </div>
+                      </div>
+                    </td>
+                    <td className="px-5 py-4">{renderPatientBadges(patient)}</td>
+                    <td className="max-w-56 px-5 py-4 text-xs font-semibold text-slate-600">
+                      <p className="flex items-start gap-1.5"><MapPin size={13} className="mt-0.5 shrink-0 text-slate-400" /><span>{patient.address || 'Sin domicilio'}</span></p>
+                      <p className="mt-1 flex items-center gap-1.5"><Phone size={13} className="shrink-0 text-slate-400" />{patient.phone || 'Sin teléfono'}</p>
+                    </td>
+                    <td className="px-5 py-4">
+                      <span className={`inline-flex rounded-full px-3 py-1 text-[11px] font-black uppercase ${theme.soft}`}>
+                        {getCoverageLabel(patient.healthInsurance, patient.treatAsParticular)}
+                      </span>
                       <IomaAffiliateBadge patient={patient} className="mt-1 block" />
                     </td>
-                    <td className="px-6 py-4">
+                    <td className="px-5 py-4">
                       <div className="flex flex-wrap gap-2">
                         {renderPatientDocuments(patient)}
                       </div>
                     </td>
-                    <td className="px-6 py-4">{renderActaBookToggle(patient)}</td>
-                    <td className="px-6 py-4">
-                      <div className="flex justify-center gap-2">
-                        <button type="button" onClick={() => openClinicalHistory(patient)} className="p-2 hover:text-teal-600">
-                          <FileText size={18} />
+                    <td className="px-5 py-4">{renderActaBookToggle(patient)}</td>
+                    <td className="px-5 py-4">
+                      <div className="flex justify-center gap-1.5">
+                        <button type="button" onClick={() => openClinicalHistory(patient)} className="rounded-xl bg-teal-50 p-2 text-teal-700 transition hover:bg-teal-100" aria-label="Historia clínica">
+                          <FileText size={17} />
                         </button>
-                        <button type="button" onClick={() => openEditModal(patient)} className="p-2 hover:text-blue-600">
-                          <Edit2 size={18} />
+                        <button type="button" onClick={() => openEditModal(patient)} className="rounded-xl bg-sky-50 p-2 text-sky-700 transition hover:bg-sky-100" aria-label="Editar paciente">
+                          <Edit2 size={17} />
                         </button>
                         {canDeletePatients && (
-                          <button type="button" onClick={() => deletePatient(patient.id)} className="p-2 hover:text-red-600" aria-label="Eliminar paciente">
-                            <Trash2 size={18} />
+                          <button type="button" onClick={() => deletePatient(patient.id)} className="rounded-xl bg-rose-50 p-2 text-rose-600 transition hover:bg-rose-100" aria-label="Eliminar paciente">
+                            <Trash2 size={17} />
                           </button>
                         )}
                       </div>
                     </td>
                   </tr>
-                ))}
+                  );
+                })}
               </tbody>
             </table>
           </div>
 
           <div className="space-y-4 lg:hidden">
-            {filteredPatients.map((patient) => (
-              <article key={patient.id} className="rounded-[1.75rem] border border-slate-200 bg-white p-4 shadow-sm">
+            {filteredPatients.map((patient) => {
+              const theme = getCoverageTheme(patient);
+              const birth = getBirthInfo(patient.birthDate);
+              return (
+              <article key={patient.id} className="relative overflow-hidden rounded-3xl border border-slate-200 bg-white p-4 shadow-[0_10px_28px_-14px_rgba(15,23,42,0.2)]">
+                <div className={`absolute inset-x-0 top-0 h-1.5 bg-linear-to-r ${theme.tab}`} />
                 <div className="flex items-start justify-between gap-3">
-                  <div className="min-w-0">
-                    <h2 className="text-lg font-black text-slate-800">{patient.fullName}</h2>
-                    <p className="mt-1 text-sm font-semibold text-slate-500">DNI: {patient.dni}</p>
-                    <p className={`text-sm font-bold uppercase ${isParticularCoverage(patient.healthInsurance, patient.treatAsParticular) ? 'text-blue-700' : 'text-slate-500'}`}>
-                      {getCoverageLabel(patient.healthInsurance, patient.treatAsParticular)}
-                    </p>
-                    <IomaAffiliateBadge patient={patient} className="mt-1 block" />
+                  <div className="flex min-w-0 items-start gap-3">
+                    <span className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-linear-to-br ${theme.avatar} text-base font-black text-white shadow-md`}>
+                      {getInitials(patient.fullName)}
+                    </span>
+                    <div className="min-w-0">
+                      <h2 className="text-base font-black uppercase text-slate-800">{patient.fullName}</h2>
+                      <p className="font-mono text-xs text-slate-500">DNI {patient.dni}</p>
+                      {birth && (
+                        <p className="text-xs font-semibold text-slate-500">
+                          <span className="font-black text-slate-700">{birth.age}</span> · Nac. {birth.date}
+                        </p>
+                      )}
+                      <span className={`mt-1.5 inline-flex rounded-full px-3 py-1 text-[11px] font-black uppercase ${theme.soft}`}>
+                        {getCoverageLabel(patient.healthInsurance, patient.treatAsParticular)}
+                      </span>
+                      <IomaAffiliateBadge patient={patient} className="mt-1 block" />
+                    </div>
                   </div>
                   {renderPatientBadges(patient)}
+                </div>
+
+                <div className="mt-3 space-y-1 rounded-2xl bg-slate-50 px-3 py-2 text-xs font-semibold text-slate-600">
+                  <p className="flex items-start gap-1.5"><MapPin size={13} className="mt-0.5 shrink-0 text-slate-400" /><span>{patient.address || 'Sin domicilio'}</span></p>
+                  <p className="flex items-center gap-1.5"><Phone size={13} className="shrink-0 text-slate-400" />{patient.phone || 'Sin teléfono'}</p>
                 </div>
 
                 <div className="mt-4 flex flex-wrap gap-2">
@@ -500,7 +554,8 @@ export default function PatientsPage() {
                   )}
                 </div>
               </article>
-            ))}
+              );
+            })}
           </div>
         </>
       )}

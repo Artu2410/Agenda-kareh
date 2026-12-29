@@ -14,10 +14,10 @@ import {
 import toast from 'react-hot-toast';
 import api from '../services/api';
 import { buildClinicalHistoryPath, persistClinicalHistoryContext } from '../utils/appRoutes';
-import { getCoverageLabel, isParticularCoverage } from '../utils/coverage';
+import { getCoverageLabel } from '../utils/coverage';
 import IomaAffiliateBadge from '../components/patients/IomaAffiliateBadge';
 import { formatActaFolio } from '../utils/actaFolio';
-import { formatPatientAge } from '../utils/patientAge';
+import { ACTA_BOOK_LABEL, getBirthInfo, getCoverageTheme, getInitials } from '../utils/patientDisplay';
 
 const formatClinicalRecordNumber = (value) => {
   const numericValue = Number(value);
@@ -59,40 +59,6 @@ const buildAppointmentTimesLabel = (dayAppointments = []) => (
     .filter(Boolean)
     .join(' · ')
 );
-
-// Color de cada carpeta según la cobertura: se distingue de un vistazo.
-const CARD_THEMES = {
-  ioma: { tab: 'from-sky-500 to-blue-600', ring: 'hover:ring-sky-300', avatar: 'from-sky-400 to-blue-600', time: 'from-sky-500 to-blue-600', soft: 'bg-sky-50 text-sky-700' },
-  particular: { tab: 'from-violet-500 to-fuchsia-500', ring: 'hover:ring-violet-300', avatar: 'from-violet-400 to-fuchsia-500', time: 'from-violet-500 to-fuchsia-500', soft: 'bg-violet-50 text-violet-700' },
-  other: { tab: 'from-teal-500 to-emerald-500', ring: 'hover:ring-teal-300', avatar: 'from-teal-400 to-emerald-500', time: 'from-teal-500 to-emerald-500', soft: 'bg-teal-50 text-teal-700' },
-};
-
-const getCardTheme = (patient) => {
-  if (isParticularCoverage(patient.healthInsurance, patient.treatAsParticular)) return CARD_THEMES.particular;
-  if (/IOMA/i.test(getCoverageLabel(patient.healthInsurance, patient.treatAsParticular) || '')) return CARD_THEMES.ioma;
-  return CARD_THEMES.other;
-};
-
-const getInitials = (fullName = '') => fullName
-  .split(/\s+/)
-  .filter(Boolean)
-  .slice(0, 2)
-  .map((word) => word[0])
-  .join('')
-  .toUpperCase();
-
-// Edad y fecha de nacimiento; se omite si falta o es la fecha "desconocida" (1900).
-const getBirthInfo = (birthDate) => {
-  const key = String(birthDate || '').slice(0, 10);
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(key) || key.startsWith('1900-')) return null;
-  const age = formatPatientAge(key);
-  if (!age) return null;
-  const [year, month, day] = key.split('-');
-  return { age, date: `${day}/${month}/${year}` };
-};
-
-// Por ahora hay un solo libro de actas físico.
-const ACTA_BOOK_LABEL = 'Libro 1';
 
 export default function ClinicalHistoriesPage() {
   const navigate = useNavigate();
@@ -202,7 +168,7 @@ export default function ClinicalHistoriesPage() {
   return (
     <div className="flex-1 overflow-auto bg-linear-to-br from-slate-50 via-white to-teal-50/40">
       <div className="p-4 sm:p-8">
-        <div className="relative mb-8 overflow-hidden rounded-3xl bg-linear-to-br from-teal-600 via-emerald-500 to-sky-500 p-6 text-white shadow-[0_20px_40px_-20px_rgba(13,148,136,0.6)] sm:p-8">
+        <div className="relative mb-8 overflow-hidden rounded-3xl bg-linear-to-br from-teal-600 via-emerald-500 to-sky-500 p-6 text-white shadow-[0_20px_40px_-20px_rgba(13,148,136,0.6)] max-lg:pt-20 sm:p-8">
           <div className="pointer-events-none absolute -right-10 -top-10 h-48 w-48 rounded-full bg-white/10" />
           <div className="pointer-events-none absolute -bottom-16 right-32 h-40 w-40 rounded-full bg-white/10" />
           <div className="relative flex items-center justify-between gap-6">
@@ -348,7 +314,7 @@ export default function ClinicalHistoriesPage() {
               const appointmentTimesLabel = buildAppointmentTimesLabel(patient.dayAppointments);
               const hasAppointmentsOnSelectedDate = Array.isArray(patient.dayAppointments) && patient.dayAppointments.length > 0;
               const pendingIntakes = pendingByPatientId.get(patient.id) || [];
-              const theme = getCardTheme(patient);
+              const theme = getCoverageTheme(patient);
 
               return (
                 <div
