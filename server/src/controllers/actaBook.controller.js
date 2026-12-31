@@ -8,29 +8,48 @@ export const PATIENTS_PER_ACTA_FOLIO = Number.parseInt(process.env.ACTA_FOLIO_CA
   ? Number.parseInt(process.env.ACTA_FOLIO_CAPACITY, 10)
   : 32;
 
-// Acepta como se viene cargando a mano: "FOLIO 01", "folio 04", "FOLIO03" o "4".
-export const parseFolioNumber = (folio) => {
-  const match = String(folio ?? '').trim().match(/^(?:folio\s*)?(\d+)$/i);
-  return match ? Number(match[1]) : null;
+// Cada libro tiene 200 folios; al completarse se sigue en el libro siguiente desde FOLIO 01.
+export const FOLIOS_PER_ACTA_BOOK = Number.parseInt(process.env.ACTA_BOOK_FOLIOS || '', 10) > 0
+  ? Number.parseInt(process.env.ACTA_BOOK_FOLIOS, 10)
+  : 200;
+
+const FOLIO_PATTERN = /^(?:libro\s*(\d+)\s*[-·,/]?\s*)?(?:folio\s*)?(\d+)$/i;
+
+// Acepta como se viene cargando a mano: "FOLIO 01", "folio 04", "FOLIO03", "4"
+// y, desde el libro 2, "LIBRO 2 - FOLIO 01". Sin libro se entiende libro 1.
+export const parseActaFolio = (folio) => {
+  const match = String(folio ?? '').trim().match(FOLIO_PATTERN);
+  if (!match) return null;
+  return { book: match[1] ? Number(match[1]) : 1, folio: Number(match[2]) };
 };
 
-// Formato único del libro: "FOLIO 04".
-export const formatFolio = (number) => `FOLIO ${String(number).padStart(2, '0')}`;
+export const parseFolioNumber = (folio) => parseActaFolio(folio)?.folio ?? null;
+
+// Formato del libro: "FOLIO 04" en el libro 1, "LIBRO 2 - FOLIO 04" en los siguientes
+// (así lo ya cargado en el libro 1 no cambia).
+export const formatFolio = (number, book = 1) => {
+  const folio = `FOLIO ${String(number).padStart(2, '0')}`;
+  return book > 1 ? `LIBRO ${book} - ${folio}` : folio;
+};
 
 /**
- * Próximo folio libre: el último folio numérico usado si todavía tiene lugar,
- * o el siguiente si ya tiene 32 pacientes. Sin folios previos arranca en 1.
+ * Próximo folio libre: el último folio usado si todavía tiene lugar, o el siguiente
+ * si ya tiene 32 pacientes. Pasado el folio 200 se sigue en el libro siguiente.
  */
 export const computeNextActaFolio = (folios = []) => {
   const counts = new Map();
-  folios.forEach((folio) => {
-    const number = parseFolioNumber(folio);
-    if (number !== null) counts.set(number, (counts.get(number) || 0) + 1);
+  folios.forEach((value) => {
+    const parsed = parseActaFolio(value);
+    if (!parsed) return;
+    const key = (parsed.book - 1) * FOLIOS_PER_ACTA_BOOK + parsed.folio;
+    counts.set(key, (counts.get(key) || 0) + 1);
   });
   if (!counts.size) return formatFolio(1);
-  const lastFolio = Math.max(...counts.keys());
-  const next = counts.get(lastFolio) >= PATIENTS_PER_ACTA_FOLIO ? lastFolio + 1 : lastFolio;
-  return formatFolio(next);
+  const last = Math.max(...counts.keys());
+  const next = counts.get(last) >= PATIENTS_PER_ACTA_FOLIO ? last + 1 : last;
+  const book = Math.floor((next - 1) / FOLIOS_PER_ACTA_BOOK) + 1;
+  const folio = ((next - 1) % FOLIOS_PER_ACTA_BOOK) + 1;
+  return formatFolio(folio, book);
 };
 
 const assignNextActaFolio = async (prisma) => {

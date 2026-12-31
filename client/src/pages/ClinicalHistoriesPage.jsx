@@ -16,8 +16,8 @@ import api from '../services/api';
 import { buildClinicalHistoryPath, persistClinicalHistoryContext } from '../utils/appRoutes';
 import { getCoverageLabel } from '../utils/coverage';
 import IomaAffiliateBadge from '../components/patients/IomaAffiliateBadge';
-import { formatActaFolio } from '../utils/actaFolio';
-import { ACTA_BOOK_LABEL, getBirthInfo, getCoverageTheme, getInitials, getSexLabel } from '../utils/patientDisplay';
+import { formatActaBookLabel } from '../utils/actaFolio';
+import { getBirthInfo, getCoverageTheme, getInitials, getSexLabel } from '../utils/patientDisplay';
 import PatientIdentityBadges from '../components/patients/PatientIdentityBadges';
 
 const formatClinicalRecordNumber = (value) => {
@@ -366,7 +366,7 @@ export default function ClinicalHistoriesPage() {
                     >
                       <BookCheck size={12} />
                       {patient.actaBookFolio
-                        ? `${ACTA_BOOK_LABEL} · ${formatActaFolio(patient.actaBookFolio)}`
+                        ? formatActaBookLabel(patient.actaBookFolio)
                         : 'Libro: pendiente'}
                     </span>
                     <IomaAffiliateBadge patient={patient} />

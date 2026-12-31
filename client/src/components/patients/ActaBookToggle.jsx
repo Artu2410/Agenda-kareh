@@ -72,7 +72,7 @@ export default function ActaBookToggle({ patient, onChange, onRequestUnmark, com
           onChange={(event) => setFolio(event.target.value)}
           onBlur={handleFolioCommit}
           onKeyDown={(event) => { if (event.key === 'Enter') event.currentTarget.blur(); }}
-          className="w-24 rounded-lg border border-slate-200 px-2 py-1 text-xs font-semibold text-slate-700 outline-none focus:ring-2 focus:ring-emerald-400"
+          className="w-36 rounded-lg border border-slate-200 px-2 py-1 text-xs font-semibold text-slate-700 outline-none focus:ring-2 focus:ring-emerald-400"
           aria-label={`Folio del libro de actas: ${patient.fullName}`}
         />
       )}

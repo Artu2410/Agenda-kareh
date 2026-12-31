@@ -32,8 +32,6 @@ export const getBirthInfo = (birthDate) => {
   return { age, date: `${day}/${month}/${year}` };
 };
 
-// Por ahora hay un solo libro de actas físico.
-export const ACTA_BOOK_LABEL = 'Libro 1';
 
 export const SEX_OPTIONS = [
   { value: 'F', label: 'Mujer' },

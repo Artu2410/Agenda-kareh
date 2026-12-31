@@ -44,6 +44,14 @@ describe('folio automático del libro de actas', () => {
     expect(computeNextActaFolio([...folios, ...Array(14).fill('FOLIO 04')])).toBe('FOLIO 05');
   });
 
+  it('al completar el folio 200 pasa al libro siguiente desde FOLIO 01', () => {
+    expect(computeNextActaFolio(Array(31).fill('FOLIO 200'))).toBe('FOLIO 200');
+    expect(computeNextActaFolio(Array(32).fill('FOLIO 200'))).toBe('LIBRO 2 - FOLIO 01');
+    const libro2 = [...Array(32).fill('FOLIO 200'), ...Array(5).fill('LIBRO 2 - FOLIO 01')];
+    expect(computeNextActaFolio(libro2)).toBe('LIBRO 2 - FOLIO 01');
+    expect(computeNextActaFolio(Array(32).fill('libro 2 folio 200'))).toBe('LIBRO 3 - FOLIO 01');
+  });
+
   it('asigna el folio al marcar sin folio', async () => {
     const prisma = buildPrisma(undefined, Array(32).fill('5'));
 
