@@ -200,3 +200,33 @@
 @media (prefers-reduced-motion: reduce) {
   .ui-fade-in, .ui-pop-in { animation: none; }
 }
+
+/* --- MODO OSCURO ---
+   Se activa con la clase "dark" en <html> (botón Claro / Oscuro / Sistema del menú).
+   Remapea los colores claros más usados para que todas las páginas se adapten. */
+@custom-variant dark (&:where(.dark, .dark *));
+
+html.dark body { background-color: #0b1220; color: #e2e8f0; }
+html.dark .bg-white, html.dark .bg-white\/90, html.dark .bg-white\/80 { background-color: #111a2e; }
+html.dark .bg-slate-50, html.dark .bg-gray-50, html.dark .bg-kareh-bg { background-color: #0f172a; }
+html.dark .bg-slate-100, html.dark .bg-gray-100 { background-color: #1e293b; }
+html.dark .bg-slate-200 { background-color: #334155; }
+html.dark .hover\:bg-slate-50:hover, html.dark .hover\:bg-slate-100:hover, html.dark .hover\:bg-gray-50:hover { background-color: #1e293b; }
+html.dark .text-slate-900, html.dark .text-slate-800, html.dark .text-gray-900, html.dark .text-gray-800 { color: #f1f5f9; }
+html.dark .text-slate-700, html.dark .text-gray-700 { color: #e2e8f0; }
+html.dark .text-slate-600, html.dark .text-gray-600 { color: #cbd5e1; }
+html.dark .text-slate-500, html.dark .text-gray-500 { color: #a8b3c4; }
+html.dark .border-slate-100, html.dark .border-slate-200, html.dark .border-gray-100, html.dark .border-gray-200 { border-color: #263449; }
+html.dark .border-slate-300, html.dark .border-gray-300 { border-color: #334155; }
+html.dark .divide-slate-100 > * + *, html.dark .divide-slate-200 > * + * { border-color: #263449; }
+html.dark input, html.dark select, html.dark textarea { background-color: #0f172a; color: #e2e8f0; border-color: #334155; }
+html.dark input::placeholder, html.dark textarea::placeholder { color: #7c8aa0; }
+html.dark .bg-teal-50, html.dark .bg-emerald-50 { background-color: rgba(20, 184, 166, 0.14); }
+html.dark .bg-amber-50 { background-color: rgba(245, 158, 11, 0.14); }
+html.dark .bg-red-50, html.dark .bg-rose-50 { background-color: rgba(244, 63, 94, 0.14); }
+html.dark .bg-sky-50, html.dark .bg-blue-50, html.dark .bg-indigo-50 { background-color: rgba(56, 189, 248, 0.14); }
+html.dark .from-slate-50 { --tw-gradient-from: #0b1220; }
+html.dark .via-white { --tw-gradient-via: #0f172a; }
+html.dark .sticky-day-header, html.dark .sticky-time-column { background-color: #0f172a !important; border-color: #263449; }
+html.dark .sticky-corner { background-color: #111a2e !important; }
+html.dark .custom-scrollbar { scrollbar-color: #334155 #0f172a; }

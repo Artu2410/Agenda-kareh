@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { BarChart3, Calendar, Users, DollarSign, Settings, FileText, LogOut, ChevronLeft, ShieldCheck, ClipboardCheck, Receipt, Gauge } from 'lucide-react';
+import ThemeToggle from './ThemeToggle';
 import { Link, useLocation } from 'react-router-dom';
 import { showSuccessToast } from '../toastHelpers';
 import { useConfirmModal } from '../../hooks/useConfirmModal';
@@ -146,7 +147,7 @@ const Sidebar = ({ onToggle, onLogout, onNavigate, isMobile = false }) => {
         }`}>
         <div className="relative p-5 text-center border-b border-slate-800 sm:p-6">
           <h1 className="text-2xl font-bold text-teal-400 tracking-tight uppercase">Agenda Kareh</h1>
-          <p className="text-xs text-slate-600 uppercase font-black mt-1">Centro de Kinesiología</p>
+          <p className="text-xs text-slate-300 uppercase font-black mt-1">Centro de Kinesiología</p>
         </div>
 
         <nav className="flex-1 mt-4 px-3 space-y-2 overflow-y-auto sm:mt-6 sm:px-4">
@@ -165,7 +166,7 @@ const Sidebar = ({ onToggle, onLogout, onNavigate, isMobile = false }) => {
                 className={`flex items-center gap-3 px-4 py-3 rounded-xl transition-all ${
                   isActive
                     ? 'bg-teal-600 text-white shadow-lg shadow-teal-900/20'
-                    : 'text-slate-500 hover:bg-slate-800 hover:text-white'
+                    : 'text-slate-300 hover:bg-slate-800 hover:text-white'
                 }`}
               >
                 <Icon size={20} />
@@ -181,7 +182,7 @@ const Sidebar = ({ onToggle, onLogout, onNavigate, isMobile = false }) => {
               type="button"
               onClick={onToggle}
               aria-label="Ocultar menú lateral"
-              className="w-full flex items-center gap-2 px-4 py-3 rounded-xl transition-all text-slate-500 hover:bg-slate-800 hover:text-white font-bold text-sm"
+              className="w-full flex items-center gap-2 px-4 py-3 rounded-xl transition-all text-slate-300 hover:bg-slate-800 hover:text-white font-bold text-sm"
             >
               <ChevronLeft size={18} />
               <span>{isMobile ? 'Cerrar menú' : 'Ocultar menú'}</span>
@@ -197,13 +198,15 @@ const Sidebar = ({ onToggle, onLogout, onNavigate, isMobile = false }) => {
                 {SIDEBAR_WEATHER.label}
                 {weather.maxTemp !== null && weather.minTemp !== null ? ` · ${weather.maxTemp}° / ${weather.minTemp}°` : ''}
               </p>
-              <p className="text-xs text-slate-600 truncate">{userEmail || userName}</p>
+              <p className="text-xs text-slate-300 truncate">{userEmail || userName}</p>
             </div>
           </div>
 
+          <ThemeToggle />
+
           <button
             onClick={handleLogout}
-            className="w-full flex items-center gap-2 px-4 py-3 rounded-xl transition-all text-slate-500 hover:bg-red-900/20 hover:text-red-400 font-bold text-sm"
+            className="w-full flex items-center gap-2 px-4 py-3 rounded-xl transition-all text-slate-300 hover:bg-red-900/20 hover:text-red-400 font-bold text-sm"
           >
             <LogOut size={18} />
             <span>Cerrar sesión</span>
