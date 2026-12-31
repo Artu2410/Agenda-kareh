@@ -17,9 +17,9 @@ export default function DocumentModalShell({ title, subtitle, onClose, children,
         <div className="flex items-start justify-between gap-4 border-b border-slate-100 px-6 py-5">
           <div>
             <h2 className="text-lg font-black text-slate-900">{title}</h2>
-            {subtitle && <p className="mt-1 text-sm font-semibold text-slate-500">{subtitle}</p>}
+            {subtitle && <p className="mt-1 text-sm font-semibold text-slate-600">{subtitle}</p>}
           </div>
-          <button type="button" onClick={onClose} className="rounded-full p-2 text-slate-400 transition hover:bg-slate-100 hover:text-slate-700" aria-label="Cerrar">
+          <button type="button" onClick={onClose} className="rounded-full p-2 text-slate-500 transition hover:bg-slate-100 hover:text-slate-700" aria-label="Cerrar">
             <X size={20} />
           </button>
         </div>

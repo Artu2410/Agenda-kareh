@@ -198,7 +198,7 @@ export default function LoginPage({ onLoginSuccess }) {
                   />
                 </div>
                 
-                <p className="text-center text-xs text-slate-500">
+                <p className="text-center text-xs text-slate-600">
                    {timeRemaining ? `Válido por ${timeRemaining}` : 'Código expirado'}
                 </p>
 
@@ -213,7 +213,7 @@ export default function LoginPage({ onLoginSuccess }) {
 
               <div className="flex flex-col gap-2">
                 <button onClick={() => handleRequestOTP()} className="text-teal-600 text-sm font-semibold hover:underline">Reenviar código</button>
-                <button onClick={() => setStep('email')} className="text-slate-500 text-sm hover:underline">Cambiar correo</button>
+                <button onClick={() => setStep('email')} className="text-slate-600 text-sm hover:underline">Cambiar correo</button>
               </div>
 
 

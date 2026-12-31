@@ -114,7 +114,7 @@ export default function RichTextEditor({
 
       <div className="relative">
         {!isFocused && isClinicalRichTextEmpty(normalizedValue) && (
-          <div className="pointer-events-none absolute left-0 top-0 px-1 text-sm leading-8 text-slate-300">
+          <div className="pointer-events-none absolute left-0 top-0 px-1 text-sm leading-8 text-slate-400">
             {placeholder}
           </div>
         )}

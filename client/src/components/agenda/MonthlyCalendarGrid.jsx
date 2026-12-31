@@ -166,10 +166,10 @@ const MonthlyCalendarGrid = ({
   if (!selectedProfessional && !appointments.length) {
     return (
       <div className="flex min-h-[420px] flex-col items-center justify-center gap-3 bg-slate-50 text-center">
-        <CalendarClock size={36} className="text-slate-300" />
+        <CalendarClock size={36} className="text-slate-400" />
         <div>
           <p className="text-lg font-black text-slate-700">Selecciona un profesional</p>
-          <p className="text-sm font-medium text-slate-400">La vista mensual se arma con los turnos y la disponibilidad del profesional.</p>
+          <p className="text-sm font-medium text-slate-500">La vista mensual se arma con los turnos y la disponibilidad del profesional.</p>
         </div>
       </div>
     );
@@ -178,7 +178,7 @@ const MonthlyCalendarGrid = ({
   return (
     <div className="space-y-4 p-3 sm:p-4">
       <div className="flex flex-col gap-3 xl:flex-row xl:items-center xl:justify-between">
-        <p className="text-sm font-medium text-slate-500">
+        <p className="text-sm font-medium text-slate-600">
           Toca un turno para editarlo, usa Ver más para ver la lista completa del día o Ver día para abrir la agenda de ese día.
         </p>
 
@@ -215,24 +215,24 @@ const MonthlyCalendarGrid = ({
             >
               <div className="flex items-start justify-between gap-3">
                 <div className="min-w-0">
-                  <p className={`text-[11px] font-black uppercase tracking-[0.22em] ${isCurrentMonth ? 'text-slate-500' : 'text-slate-300'}`}>
+                  <p className={`text-xs font-black uppercase tracking-[0.22em] ${isCurrentMonth ? 'text-slate-600' : 'text-slate-400'}`}>
                     {format(day, 'EEEE d MMM', { locale: es })}
                   </p>
                   {isCurrentDay && (
-                    <p className="mt-1 text-[10px] font-black uppercase tracking-[0.2em] text-teal-600">Hoy</p>
+                    <p className="mt-1 text-xs font-black uppercase tracking-[0.2em] text-teal-600">Hoy</p>
                   )}
                 </div>
                 <div className="text-right">
                   {availability ? (
-                    <p className="inline-flex rounded-full bg-teal-50 px-2 py-1 text-[10px] font-black uppercase tracking-[0.18em] text-teal-700">
+                    <p className="inline-flex rounded-full bg-teal-50 px-2 py-1 text-xs font-black uppercase tracking-[0.18em] text-teal-700">
                       {availability}
                     </p>
                   ) : (
-                    <p className="inline-flex rounded-full bg-slate-100 px-2 py-1 text-[10px] font-black uppercase tracking-[0.18em] text-slate-400">
+                    <p className="inline-flex rounded-full bg-slate-100 px-2 py-1 text-xs font-black uppercase tracking-[0.18em] text-slate-500">
                       Sin horario
                     </p>
                   )}
-                  <p className={`mt-2 text-sm font-black ${isCurrentMonth ? 'text-slate-700' : 'text-slate-400'}`}>
+                  <p className={`mt-2 text-sm font-black ${isCurrentMonth ? 'text-slate-700' : 'text-slate-500'}`}>
                     {dayAppointments.length === 0 ? 'Sin turnos' : `${dayAppointments.length} turno${dayAppointments.length === 1 ? '' : 's'}`}
                   </p>
                 </div>
@@ -240,7 +240,7 @@ const MonthlyCalendarGrid = ({
 
               <div className="mt-3 space-y-2">
                 {visibleAppointments.length === 0 ? (
-                  <div className="rounded-2xl border border-dashed border-slate-200 bg-slate-50/70 px-3 py-3 text-sm font-semibold text-slate-400">
+                  <div className="rounded-2xl border border-dashed border-slate-200 bg-slate-50/70 px-3 py-3 text-sm font-semibold text-slate-500">
                     No hay turnos para este día.
                   </div>
                 ) : (
@@ -257,7 +257,7 @@ const MonthlyCalendarGrid = ({
                         <div className="min-w-0">
                           <div className="flex items-center gap-2">
                             <span className={`h-2.5 w-2.5 rounded-full ${statusMeta.accentClass}`} />
-                            <span className="text-[11px] font-black uppercase tracking-[0.18em] text-slate-700">
+                            <span className="text-xs font-black uppercase tracking-[0.18em] text-slate-700">
                               {appointment.time}
                             </span>
                           </div>
@@ -265,7 +265,7 @@ const MonthlyCalendarGrid = ({
                             {appointment.patient?.fullName}
                           </p>
                           {statusMeta.showCoverageBadge && (
-                            <span className={`mt-2 inline-flex rounded-full border ${statusMeta.coverageBorderClass} px-2 py-1 text-[10px] font-black uppercase tracking-[0.16em] ${statusMeta.coverageBadgeClass}`}>
+                            <span className={`mt-2 inline-flex rounded-full border ${statusMeta.coverageBorderClass} px-2 py-1 text-xs font-black uppercase tracking-[0.16em] ${statusMeta.coverageBadgeClass}`}>
                               {getCoverageLabel(appointment.patient?.healthInsurance, appointment.patient?.treatAsParticular)}
                             </span>
                           )}
@@ -273,11 +273,11 @@ const MonthlyCalendarGrid = ({
                         </div>
                         <div className="flex flex-col items-end gap-1">
                           {statusMeta.icon}
-                          <span className={`rounded-full px-2 py-1 text-[10px] font-black uppercase tracking-[0.16em] ${statusMeta.badgeClass}`}>
+                          <span className={`rounded-full px-2 py-1 text-xs font-black uppercase tracking-[0.16em] ${statusMeta.badgeClass}`}>
                             {statusMeta.label}
                           </span>
                           {appointment.paidInAdvance && (
-                            <span className="inline-flex items-center gap-1 rounded-full bg-emerald-100 px-2 py-1 text-[10px] font-black uppercase tracking-[0.16em] text-emerald-700">
+                            <span className="inline-flex items-center gap-1 rounded-full bg-emerald-100 px-2 py-1 text-xs font-black uppercase tracking-[0.16em] text-emerald-700">
                               <Banknote size={11} />
                               Pago
                             </span>
@@ -295,7 +295,7 @@ const MonthlyCalendarGrid = ({
                       event.stopPropagation();
                       onDayOpen(day);
                     }}
-                    className="inline-flex min-h-11 w-full items-center justify-center gap-1 rounded-full bg-slate-900 px-3 py-2 text-[11px] font-black uppercase tracking-[0.18em] text-white transition hover:bg-slate-700"
+                    className="inline-flex min-h-11 w-full items-center justify-center gap-1 rounded-full bg-slate-900 px-3 py-2 text-xs font-black uppercase tracking-[0.18em] text-white transition hover:bg-slate-700"
                   >
                     Ver {hiddenCount} más
                     <ChevronRight size={14} />
@@ -306,7 +306,7 @@ const MonthlyCalendarGrid = ({
               <button
                 type="button"
                 onClick={() => onOpenWeek(day)}
-                className="mt-3 inline-flex min-h-11 w-full items-center justify-center gap-1 rounded-full border border-slate-200 bg-white px-3 py-2 text-[11px] font-black uppercase tracking-[0.18em] text-slate-500 transition hover:border-teal-500 hover:text-teal-600"
+                className="mt-3 inline-flex min-h-11 w-full items-center justify-center gap-1 rounded-full border border-slate-200 bg-white px-3 py-2 text-xs font-black uppercase tracking-[0.18em] text-slate-600 transition hover:border-teal-500 hover:text-teal-600"
               >
                 Ver día
                 <ChevronRight size={14} />
@@ -321,7 +321,7 @@ const MonthlyCalendarGrid = ({
           {WEEKDAY_HEADERS.map((header) => (
             <div
               key={header}
-              className="border-b border-r border-slate-200/80 bg-white px-3 py-3 text-center text-xs font-bold capitalize text-slate-500 last:border-r-0"
+              className="border-b border-r border-slate-200/80 bg-white px-3 py-3 text-center text-xs font-bold capitalize text-slate-600 last:border-r-0"
             >
               {header}
             </div>
@@ -351,7 +351,7 @@ const MonthlyCalendarGrid = ({
                 className={`flex min-h-[15rem] flex-col border-b border-r border-slate-100 p-3 text-left transition last:border-r-0 ${
                   isCurrentMonth
                     ? 'cursor-pointer bg-white hover:bg-teal-50/40'
-                    : 'cursor-pointer bg-slate-50/70 text-slate-400 hover:bg-slate-100/80'
+                    : 'cursor-pointer bg-slate-50/70 text-slate-500 hover:bg-slate-100/80'
                 }`}
               >
                 <div className="flex items-start justify-between gap-3">
@@ -361,31 +361,31 @@ const MonthlyCalendarGrid = ({
                         ? 'bg-teal-600 text-white shadow-sm shadow-teal-600/30'
                         : isCurrentMonth
                           ? 'text-slate-900'
-                          : 'text-slate-400'
+                          : 'text-slate-500'
                     }`}>
                       {format(day, 'd')}
                     </div>
                     <div>
-                      <p className={`text-[11px] font-black uppercase tracking-[0.18em] ${isCurrentMonth ? 'text-slate-400' : 'text-slate-300'}`}>
+                      <p className={`text-xs font-black uppercase tracking-[0.18em] ${isCurrentMonth ? 'text-slate-500' : 'text-slate-400'}`}>
                         {format(day, 'MMM', { locale: es })}
                       </p>
                       {isCurrentDay && (
-                        <p className="text-[10px] font-black uppercase tracking-[0.2em] text-teal-600">Hoy</p>
+                        <p className="text-xs font-black uppercase tracking-[0.2em] text-teal-600">Hoy</p>
                       )}
                     </div>
                   </div>
 
                   <div className="text-right">
                     {availability ? (
-                      <p className="rounded-full bg-teal-50 px-2 py-1 text-[10px] font-black uppercase tracking-[0.18em] text-teal-700">
+                      <p className="rounded-full bg-teal-50 px-2 py-1 text-xs font-black uppercase tracking-[0.18em] text-teal-700">
                         {availability}
                       </p>
                     ) : (
-                      <p className="rounded-full bg-slate-100 px-2 py-1 text-[10px] font-black uppercase tracking-[0.18em] text-slate-400">
+                      <p className="rounded-full bg-slate-100 px-2 py-1 text-xs font-black uppercase tracking-[0.18em] text-slate-500">
                         Sin horario
                       </p>
                     )}
-                    <p className={`mt-2 text-xs font-black ${isCurrentMonth ? 'text-slate-700' : 'text-slate-400'}`}>
+                    <p className={`mt-2 text-xs font-black ${isCurrentMonth ? 'text-slate-700' : 'text-slate-500'}`}>
                       {dayAppointments.length === 0 ? 'Sin turnos' : `${dayAppointments.length} turno${dayAppointments.length === 1 ? '' : 's'}`}
                     </p>
                   </div>
@@ -408,7 +408,7 @@ const MonthlyCalendarGrid = ({
                         <div className="flex items-center justify-between gap-2">
                           <div className="flex items-center gap-2">
                             <span className={`h-2.5 w-2.5 rounded-full ${statusMeta.accentClass}`} />
-                            <span className="text-[11px] font-black uppercase tracking-[0.18em] text-slate-700">
+                            <span className="text-xs font-black uppercase tracking-[0.18em] text-slate-700">
                               {appointment.time}
                             </span>
                           </div>
@@ -421,25 +421,25 @@ const MonthlyCalendarGrid = ({
 
                         <div className="mt-2 flex items-center justify-between gap-2">
                           {statusMeta.showCoverageBadge && (
-                            <span className={`rounded-full border ${statusMeta.coverageBorderClass} px-2 py-1 text-[10px] font-black uppercase tracking-[0.16em] ${statusMeta.coverageBadgeClass}`}>
+                            <span className={`rounded-full border ${statusMeta.coverageBorderClass} px-2 py-1 text-xs font-black uppercase tracking-[0.16em] ${statusMeta.coverageBadgeClass}`}>
                               {getCoverageLabel(appointment.patient?.healthInsurance, appointment.patient?.treatAsParticular)}
                             </span>
                           )}
                           <IomaAffiliateBadge variant="compact" patient={appointment.patient} className="ml-1" />
                           <div className="flex flex-wrap justify-end gap-1">
                             {appointment.paidInAdvance && (
-                              <span className="inline-flex items-center gap-1 rounded-full bg-emerald-100 px-2 py-1 text-[10px] font-black uppercase tracking-[0.16em] text-emerald-700">
+                              <span className="inline-flex items-center gap-1 rounded-full bg-emerald-100 px-2 py-1 text-xs font-black uppercase tracking-[0.16em] text-emerald-700">
                                 <Banknote size={11} />
                                 Pago
                               </span>
                             )}
-                            <span className={`rounded-full px-2 py-1 text-[10px] font-black uppercase tracking-[0.16em] ${statusMeta.badgeClass}`}>
+                            <span className={`rounded-full px-2 py-1 text-xs font-black uppercase tracking-[0.16em] ${statusMeta.badgeClass}`}>
                               {statusMeta.label}
                             </span>
                           </div>
                         </div>
 
-                        <div className="mt-3 flex items-center gap-2 text-slate-400">
+                        <div className="mt-3 flex items-center gap-2 text-slate-500">
                           {appointment.patient?.hasCancer && <AlertTriangle size={12} className="text-rose-500" title="Oncológico" />}
                           {appointment.patient?.hasMarcapasos && <Activity size={12} className="stroke-[2.6] text-blue-600" title="Marcapasos" />}
                           {appointment.patient?.usesEA && <Zap size={12} className="fill-amber-500 text-amber-500" title="Electroanalgesia" />}
@@ -460,14 +460,14 @@ const MonthlyCalendarGrid = ({
                         event.stopPropagation();
                         onDayOpen(day);
                       }}
-                      className="inline-flex items-center gap-1 rounded-full bg-slate-900 px-3 py-1.5 text-[11px] font-black uppercase tracking-[0.18em] text-white transition hover:bg-slate-700"
+                      className="inline-flex items-center gap-1 rounded-full bg-slate-900 px-3 py-1.5 text-xs font-black uppercase tracking-[0.18em] text-white transition hover:bg-slate-700"
                     >
                       Ver {hiddenCount} más
                       <ChevronRight size={14} />
                     </button>
                   ) : (
-                    <div className={`inline-flex items-center gap-1 text-[11px] font-black uppercase tracking-[0.18em] ${
-                      isCurrentMonth ? 'text-slate-400' : 'text-slate-300'
+                    <div className={`inline-flex items-center gap-1 text-xs font-black uppercase tracking-[0.18em] ${
+                      isCurrentMonth ? 'text-slate-500' : 'text-slate-400'
                     }`}>
                       Ver día
                       <ChevronRight size={14} />

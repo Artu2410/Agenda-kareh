@@ -47,7 +47,6 @@ const Sidebar = ({ onToggle, onLogout, onNavigate, isMobile = false }) => {
     { icon: Calendar, label: 'Agenda', path: APP_ROUTES.appointments, roles: ['SUPER_USER', 'ADMIN', 'PROFESSIONAL', 'SECRETARIA'] },
     { icon: Users, label: 'Pacientes', path: APP_ROUTES.patients, roles: ['SUPER_USER', 'ADMIN', 'PROFESSIONAL', 'SECRETARIA'] },
     { icon: FileText, label: 'Historias Clínicas', path: APP_ROUTES.clinicalHistories, roles: ['SUPER_USER', 'ADMIN', 'PROFESSIONAL'] },
-    { icon: ClipboardCheck, label: 'Autorizaciones', path: APP_ROUTES.authorizations, roles: ['SUPER_USER', 'ADMIN'] },
     { icon: ShieldCheck, label: 'Auditoría', path: APP_ROUTES.audit, roles: ['SUPER_USER', 'ADMIN'] },
     { icon: DollarSign, label: 'Caja', path: APP_ROUTES.cashflow, roles: ['SUPER_USER', 'ADMIN', 'SECRETARIA'] },
     { icon: Receipt, label: 'Facturación', path: APP_ROUTES.billing, roles: ['SUPER_USER', 'ADMIN', 'SECRETARIA'] },
@@ -147,7 +146,7 @@ const Sidebar = ({ onToggle, onLogout, onNavigate, isMobile = false }) => {
         }`}>
         <div className="relative p-5 text-center border-b border-slate-800 sm:p-6">
           <h1 className="text-2xl font-bold text-teal-400 tracking-tight uppercase">Agenda Kareh</h1>
-          <p className="text-[10px] text-slate-500 uppercase font-black mt-1">Centro de Kinesiología</p>
+          <p className="text-xs text-slate-600 uppercase font-black mt-1">Centro de Kinesiología</p>
         </div>
 
         <nav className="flex-1 mt-4 px-3 space-y-2 overflow-y-auto sm:mt-6 sm:px-4">
@@ -166,7 +165,7 @@ const Sidebar = ({ onToggle, onLogout, onNavigate, isMobile = false }) => {
                 className={`flex items-center gap-3 px-4 py-3 rounded-xl transition-all ${
                   isActive
                     ? 'bg-teal-600 text-white shadow-lg shadow-teal-900/20'
-                    : 'text-slate-400 hover:bg-slate-800 hover:text-white'
+                    : 'text-slate-500 hover:bg-slate-800 hover:text-white'
                 }`}
               >
                 <Icon size={20} />
@@ -182,7 +181,7 @@ const Sidebar = ({ onToggle, onLogout, onNavigate, isMobile = false }) => {
               type="button"
               onClick={onToggle}
               aria-label="Ocultar menú lateral"
-              className="w-full flex items-center gap-2 px-4 py-3 rounded-xl transition-all text-slate-400 hover:bg-slate-800 hover:text-white font-bold text-sm"
+              className="w-full flex items-center gap-2 px-4 py-3 rounded-xl transition-all text-slate-500 hover:bg-slate-800 hover:text-white font-bold text-sm"
             >
               <ChevronLeft size={18} />
               <span>{isMobile ? 'Cerrar menú' : 'Ocultar menú'}</span>
@@ -194,17 +193,17 @@ const Sidebar = ({ onToggle, onLogout, onNavigate, isMobile = false }) => {
             </div>
             <div className="overflow-hidden flex-1">
               <p className="text-sm font-black text-white truncate">{greetingMessage}</p>
-              <p className="text-[10px] text-teal-300/90 font-bold uppercase tracking-wider truncate">
+              <p className="text-xs text-teal-300/90 font-bold uppercase tracking-wider truncate">
                 {SIDEBAR_WEATHER.label}
                 {weather.maxTemp !== null && weather.minTemp !== null ? ` · ${weather.maxTemp}° / ${weather.minTemp}°` : ''}
               </p>
-              <p className="text-[10px] text-slate-500 truncate">{userEmail || userName}</p>
+              <p className="text-xs text-slate-600 truncate">{userEmail || userName}</p>
             </div>
           </div>
 
           <button
             onClick={handleLogout}
-            className="w-full flex items-center gap-2 px-4 py-3 rounded-xl transition-all text-slate-400 hover:bg-red-900/20 hover:text-red-400 font-bold text-sm"
+            className="w-full flex items-center gap-2 px-4 py-3 rounded-xl transition-all text-slate-500 hover:bg-red-900/20 hover:text-red-400 font-bold text-sm"
           >
             <LogOut size={18} />
             <span>Cerrar sesión</span>

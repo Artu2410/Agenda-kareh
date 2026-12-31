@@ -233,18 +233,10 @@ const getAppointmentInsuranceContext = async (tx, patient, payload = {}) => {
     obraSocial,
     obraSocialId: obraSocial.id,
     charge: calculatePatientCharge(obraSocial),
-    status: obraSocial.requiresAuthorization
-      ? (
-        payload.status
-        || (explicitAuthorizationStatus === 'AUTHORIZED'
-          ? 'AUTHORIZED'
-          : explicitAuthorizationStatus === 'REJECTED'
-            ? 'REJECTED'
-            : 'PENDING_AUTHORIZATION')
-      )
-      : (payload.status || 'SCHEDULED'),
-    authorizationStatus: obraSocial.requiresAuthorization
-      ? (['AUTHORIZED', 'REJECTED', 'PENDING'].includes(explicitAuthorizationStatus) ? explicitAuthorizationStatus : 'PENDING')
+    // El consultorio no gestiona autorizaciones: ninguna obra social deja el turno pendiente.
+    status: payload.status || 'SCHEDULED',
+    authorizationStatus: ['AUTHORIZED', 'REJECTED'].includes(explicitAuthorizationStatus)
+      ? explicitAuthorizationStatus
       : 'NOT_REQUIRED',
     documentsChecklist,
   };

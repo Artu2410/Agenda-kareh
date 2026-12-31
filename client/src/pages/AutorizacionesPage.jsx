@@ -66,9 +66,9 @@ const AuthorizationsPage = () => {
       <div className="mx-auto max-w-7xl space-y-6">
         <header className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
           <div>
-            <p className="text-[11px] font-black uppercase tracking-[0.28em] text-teal-600">Gestión</p>
+            <p className="text-xs font-black uppercase tracking-[0.28em] text-teal-600">Gestión</p>
             <h1 className="mt-2 text-3xl font-black text-slate-900">Autorizaciones</h1>
-            <p className="mt-1 text-sm font-medium text-slate-500">
+            <p className="mt-1 text-sm font-medium text-slate-600">
               Turnos con obra social que requieren validación administrativa.
             </p>
           </div>
@@ -83,15 +83,15 @@ const AuthorizationsPage = () => {
 
         <section className="grid gap-4 md:grid-cols-3">
           <div className="rounded-[1.75rem] bg-white p-5 shadow-sm">
-            <p className="text-[11px] font-black uppercase tracking-[0.2em] text-slate-400">Pendientes</p>
+            <p className="text-xs font-black uppercase tracking-[0.2em] text-slate-500">Pendientes</p>
             <p className="mt-2 text-3xl font-black text-amber-600">{stats.pending}</p>
           </div>
           <div className="rounded-[1.75rem] bg-white p-5 shadow-sm">
-            <p className="text-[11px] font-black uppercase tracking-[0.2em] text-slate-400">Autorizados</p>
+            <p className="text-xs font-black uppercase tracking-[0.2em] text-slate-500">Autorizados</p>
             <p className="mt-2 text-3xl font-black text-emerald-600">{stats.authorized}</p>
           </div>
           <div className="rounded-[1.75rem] bg-white p-5 shadow-sm">
-            <p className="text-[11px] font-black uppercase tracking-[0.2em] text-slate-400">Rechazados</p>
+            <p className="text-xs font-black uppercase tracking-[0.2em] text-slate-500">Rechazados</p>
             <p className="mt-2 text-3xl font-black text-rose-600">{stats.rejected}</p>
           </div>
         </section>
@@ -99,7 +99,7 @@ const AuthorizationsPage = () => {
         <section className="rounded-[2rem] border border-slate-200 bg-white p-4 shadow-sm sm:p-6">
           <div className="grid gap-3 md:grid-cols-[1fr_220px_auto]">
             <div className="relative">
-              <Search size={16} className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400" />
+              <Search size={16} className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-500" />
               <input
                 type="text"
                 value={filters.search}
@@ -129,9 +129,9 @@ const AuthorizationsPage = () => {
 
         <section className="rounded-[2rem] border border-slate-200 bg-white shadow-sm">
           {loading ? (
-            <div className="p-10 text-center text-sm font-semibold text-slate-400">Cargando autorizaciones...</div>
+            <div className="p-10 text-center text-sm font-semibold text-slate-500">Cargando autorizaciones...</div>
           ) : appointments.length === 0 ? (
-            <div className="p-10 text-center text-sm font-bold text-slate-500">No hay turnos para esos filtros.</div>
+            <div className="p-10 text-center text-sm font-bold text-slate-600">No hay turnos para esos filtros.</div>
           ) : (
             <div className="space-y-4 p-4 sm:p-6">
               {appointments.map((appointment) => (
@@ -140,21 +140,21 @@ const AuthorizationsPage = () => {
                     <div className="space-y-2">
                       <div className="flex flex-wrap items-center gap-2">
                         <p className="text-lg font-black text-slate-800">{appointment.patient?.fullName}</p>
-                        <span className="rounded-full bg-white px-3 py-1 text-[10px] font-black uppercase text-slate-500">
+                        <span className="rounded-full bg-white px-3 py-1 text-xs font-black uppercase text-slate-600">
                           {appointment.authorizationStatus}
                         </span>
                       </div>
-                      <p className="text-sm font-semibold text-slate-500">
+                      <p className="text-sm font-semibold text-slate-600">
                         {formatDate(appointment.date)} · {appointment.time} · {appointment.professional?.fullName}
                       </p>
                       <p className="text-sm font-bold uppercase text-teal-700">
                         {appointment.obraSocial?.nombreOs || appointment.patient?.healthInsurance || 'Sin obra social'}
                       </p>
-                      <p className="text-sm text-slate-500">
+                      <p className="text-sm text-slate-600">
                         Coseguro paciente: {new Intl.NumberFormat('es-AR', { style: 'currency', currency: 'ARS' }).format(Number(appointment.patientChargeAmount || 0))}
                       </p>
                       {appointment.authorizationNumber && (
-                        <p className="text-xs font-bold uppercase tracking-[0.18em] text-slate-500">
+                        <p className="text-xs font-bold uppercase tracking-[0.18em] text-slate-600">
                           N° autorización: {appointment.authorizationNumber}
                         </p>
                       )}

@@ -35,7 +35,7 @@ export default function ReceiptsSection() {
       <div className="flex flex-col gap-3 border-b border-slate-100 px-5 py-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <h2 className="flex items-center gap-2 text-xl font-black text-slate-900"><Receipt size={20} /> Comprobantes no fiscales</h2>
-          <p className="mt-1 text-sm font-semibold text-slate-500">No válidos como factura ante ARCA. Se completan con los datos del paciente.</p>
+          <p className="mt-1 text-sm font-semibold text-slate-600">No válidos como factura ante ARCA. Se completan con los datos del paciente.</p>
         </div>
         <button
           type="button"
@@ -47,9 +47,9 @@ export default function ReceiptsSection() {
       </div>
 
       {loading ? (
-        <p className="px-5 py-6 text-center text-sm font-semibold text-slate-400">Cargando comprobantes...</p>
+        <p className="px-5 py-6 text-center text-sm font-semibold text-slate-500">Cargando comprobantes...</p>
       ) : receipts.length === 0 ? (
-        <p className="px-5 py-6 text-center text-sm font-semibold text-slate-400">Todavía no se emitieron comprobantes.</p>
+        <p className="px-5 py-6 text-center text-sm font-semibold text-slate-500">Todavía no se emitieron comprobantes.</p>
       ) : (
         <ul className="divide-y divide-slate-100">
           {receipts.map((receipt) => (
@@ -57,9 +57,9 @@ export default function ReceiptsSection() {
               <div className="min-w-0">
                 <p className="font-black text-slate-900">
                   {receipt.patientName}
-                  <span className="ml-2 text-xs font-bold text-slate-400">N° {receipt.displayNumber} · {formatDateAR(receipt.issueDate)}</span>
+                  <span className="ml-2 text-xs font-bold text-slate-500">N° {receipt.displayNumber} · {formatDateAR(receipt.issueDate)}</span>
                 </p>
-                <p className="truncate text-sm font-semibold text-slate-500">{receipt.description}</p>
+                <p className="truncate text-sm font-semibold text-slate-600">{receipt.description}</p>
               </div>
               <div className="flex items-center gap-3">
                 <span className="font-black text-slate-800">{formatCurrencyAR(receipt.amount)}</span>

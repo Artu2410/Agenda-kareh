@@ -23,6 +23,7 @@ import DocumentUploadField from '../components/DocumentUploadField';
 import ActaBookToggle from '../components/patients/ActaBookToggle';
 import { buildClinicalHistoryPath, persistClinicalHistoryContext } from '../utils/appRoutes';
 import { getCoverageLabel } from '../utils/coverage';
+import { parseActaFolio } from '../utils/actaFolio';
 import { getAuthenticatedFileUrl } from '../services/fileUrl';
 import { getStoredUser } from '../services/session';
 import { isAdmin } from '../utils/roles';
@@ -123,6 +124,8 @@ export default function PatientsPage() {
   const [patients, setPatients] = useState([]);
   const [searchTerm, setSearchTerm] = useState('');
   const [actaBookFilter, setActaBookFilter] = useState('all');
+  const [bookFilter, setBookFilter] = useState('');
+  const [folioFilter, setFolioFilter] = useState('');
   const [loading, setLoading] = useState(true);
   const [showModal, setShowModal] = useState(false);
   const [selectedPatient, setSelectedPatient] = useState(null);
@@ -173,9 +176,32 @@ export default function PatientsPage() {
     return { all: patients.length, recorded, pending: patients.length - recorded };
   }, [patients]);
 
+  // Libros y folios presentes (para filtrar por libro de actas físico).
+  const actaBookIndex = useMemo(() => {
+    const books = new Map();
+    patients.forEach((patient) => {
+      const parsed = patient.actaBookRecordedAt ? parseActaFolio(patient.actaBookFolio) : null;
+      if (!parsed) return;
+      if (!books.has(parsed.book)) books.set(parsed.book, new Map());
+      const folios = books.get(parsed.book);
+      folios.set(parsed.folio, (folios.get(parsed.folio) || 0) + 1);
+    });
+    return books;
+  }, [patients]);
+  const bookOptions = [...actaBookIndex.keys()].sort((a, b) => a - b);
+  const folioOptions = bookFilter
+    ? [...(actaBookIndex.get(Number(bookFilter))?.entries() || [])].sort((a, b) => a[0] - b[0])
+    : [];
+
   const filteredPatients = useMemo(() => {
     const normalizedTerm = searchTerm.trim().toLowerCase();
-    const byActaBook = patients.filter((patient) => matchesActaBookFilter(patient, actaBookFilter));
+    const byActaBook = patients.filter((patient) => {
+      if (!matchesActaBookFilter(patient, actaBookFilter)) return false;
+      if (!bookFilter) return true;
+      const parsed = patient.actaBookRecordedAt ? parseActaFolio(patient.actaBookFolio) : null;
+      if (!parsed || parsed.book !== Number(bookFilter)) return false;
+      return !folioFilter || parsed.folio === Number(folioFilter);
+    });
     if (!normalizedTerm) return sortPatientsAlphabetically(byActaBook);
 
     return sortPatientsAlphabetically(
@@ -186,7 +212,7 @@ export default function PatientsPage() {
         || getCoverageLabel(patient.healthInsurance, patient.treatAsParticular).toLowerCase().includes(normalizedTerm)
       ))
     );
-  }, [patients, searchTerm, actaBookFilter]);
+  }, [patients, searchTerm, actaBookFilter, bookFilter, folioFilter]);
 
   const openCreateModal = () => {
     setIsNewPatient(true);
@@ -384,7 +410,7 @@ export default function PatientsPage() {
     const documents = PATIENT_DOCUMENTS.filter((document) => patient[document.field]);
 
     if (!documents.length) {
-      return <span className="text-xs font-semibold text-slate-400">Sin archivos</span>;
+      return <span className="text-xs font-semibold text-slate-500">Sin archivos</span>;
     }
 
     return documents.map((document) => (
@@ -393,7 +419,7 @@ export default function PatientsPage() {
                             href={getAuthenticatedFileUrl(patient[document.field])}
         target="_blank"
         rel="noreferrer"
-        className={`rounded-full px-3 py-1 text-[11px] font-black uppercase tracking-[0.18em] ${document.tone}`}
+        className={`rounded-full px-3 py-1 text-xs font-black uppercase tracking-[0.18em] ${document.tone}`}
       >
         {document.label}
       </a>
@@ -435,7 +461,7 @@ export default function PatientsPage() {
       </div>
 
       <div className="relative mb-6">
-        <Search className="absolute left-4 top-3 text-slate-400" size={20} />
+        <Search className="absolute left-4 top-3 text-slate-500" size={20} />
         <input
           type="text"
           placeholder="Buscar por nombre, DNI u obra social..."
@@ -446,7 +472,7 @@ export default function PatientsPage() {
       </div>
 
       <div className="mb-6 flex flex-wrap items-center gap-2" role="group" aria-label="Filtrar por libro de actas">
-        <span className="mr-1 inline-flex items-center gap-1.5 text-xs font-black uppercase text-slate-400">
+        <span className="mr-1 inline-flex items-center gap-1.5 text-xs font-black uppercase text-slate-500">
           <BookOpen size={14} /> Libro de actas
         </span>
         {ACTA_BOOK_FILTERS.map((option) => (
@@ -460,17 +486,41 @@ export default function PatientsPage() {
             {option.label} ({actaBookCounts[option.id]})
           </button>
         ))}
+        <select
+          aria-label="Filtrar por libro"
+          value={bookFilter}
+          onChange={(e) => { setBookFilter(e.target.value); setFolioFilter(''); }}
+          className="min-h-9 rounded-full border border-slate-300 bg-white px-4 py-1.5 text-sm font-bold text-slate-700 outline-none focus:ring-2 focus:ring-teal-400"
+        >
+          <option value="">Todos los libros</option>
+          {bookOptions.map((book) => (
+            <option key={book} value={book}>Libro {book}</option>
+          ))}
+        </select>
+        {bookFilter && (
+          <select
+            aria-label="Filtrar por folio"
+            value={folioFilter}
+            onChange={(e) => setFolioFilter(e.target.value)}
+            className="min-h-9 rounded-full border border-slate-300 bg-white px-4 py-1.5 text-sm font-bold text-slate-700 outline-none focus:ring-2 focus:ring-teal-400"
+          >
+            <option value="">Todos los folios</option>
+            {folioOptions.map(([folio, count]) => (
+              <option key={folio} value={folio}>FOLIO {String(folio).padStart(2, '0')} ({count}/32)</option>
+            ))}
+          </select>
+        )}
       </div>
 
       {loading ? (
-        <div className="flex items-center justify-center py-16 text-slate-400">
+        <div className="flex items-center justify-center py-16 text-slate-500">
           <Loader2 className="animate-spin" size={32} />
         </div>
       ) : (
         <>
           <div className="hidden overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-[0_1px_2px_rgba(15,23,42,0.05),0_12px_32px_-16px_rgba(15,23,42,0.18)] lg:block">
             <table className="w-full text-left">
-              <thead className="bg-linear-to-r from-slate-50 to-teal-50/60 text-[11px] font-black uppercase tracking-[0.14em] text-slate-500">
+              <thead className="bg-linear-to-r from-slate-50 to-teal-50/60 text-xs font-black uppercase tracking-[0.14em] text-slate-600">
                 <tr>
                   <th className="min-w-72 px-5 py-4">Paciente</th>
                   <th className="px-5 py-4">Alertas</th>
@@ -495,9 +545,9 @@ export default function PatientsPage() {
                         </span>
                         <div className="min-w-0">
                           <p className="font-black uppercase text-slate-800">{patient.fullName}</p>
-                          <p className="font-mono text-xs text-slate-500">DNI {patient.dni}</p>
+                          <p className="font-mono text-xs text-slate-600">DNI {patient.dni}</p>
                           {birth && (
-                            <p className="text-xs font-semibold text-slate-500">
+                            <p className="text-xs font-semibold text-slate-600">
                               <span className="font-black text-slate-700">{birth.age}</span>{getSexLabel(patient.sex) ? ` · ${getSexLabel(patient.sex)}` : ''} · Nac. {birth.date}
                             </p>
                           )}
@@ -506,11 +556,11 @@ export default function PatientsPage() {
                     </td>
                     <td className="px-5 py-4">{renderPatientBadges(patient)}</td>
                     <td className="max-w-56 px-5 py-4 text-xs font-semibold text-slate-600">
-                      <p className="flex items-start gap-1.5"><MapPin size={13} className="mt-0.5 shrink-0 text-slate-400" /><span>{patient.address || 'Sin domicilio'}</span></p>
-                      <p className="mt-1 flex items-center gap-1.5"><Phone size={13} className="shrink-0 text-slate-400" />{patient.phone || 'Sin teléfono'}</p>
+                      <p className="flex items-start gap-1.5"><MapPin size={13} className="mt-0.5 shrink-0 text-slate-500" /><span>{patient.address || 'Sin domicilio'}</span></p>
+                      <p className="mt-1 flex items-center gap-1.5"><Phone size={13} className="shrink-0 text-slate-500" />{patient.phone || 'Sin teléfono'}</p>
                     </td>
                     <td className="px-5 py-4">
-                      <span className={`inline-flex rounded-full px-3 py-1 text-[11px] font-black uppercase ${theme.soft}`}>
+                      <span className={`inline-flex rounded-full px-3 py-1 text-xs font-black uppercase ${theme.soft}`}>
                         {getCoverageLabel(patient.healthInsurance, patient.treatAsParticular)}
                       </span>
                       <IomaAffiliateBadge patient={patient} className="mt-1 block" />
@@ -558,13 +608,13 @@ export default function PatientsPage() {
                     </span>
                     <div className="min-w-0">
                       <h2 className="text-base font-black uppercase text-slate-800">{patient.fullName}</h2>
-                      <p className="font-mono text-xs text-slate-500">DNI {patient.dni}</p>
+                      <p className="font-mono text-xs text-slate-600">DNI {patient.dni}</p>
                       {birth && (
-                        <p className="text-xs font-semibold text-slate-500">
+                        <p className="text-xs font-semibold text-slate-600">
                           <span className="font-black text-slate-700">{birth.age}</span>{getSexLabel(patient.sex) ? ` · ${getSexLabel(patient.sex)}` : ''} · Nac. {birth.date}
                         </p>
                       )}
-                      <span className={`mt-1.5 inline-flex rounded-full px-3 py-1 text-[11px] font-black uppercase ${theme.soft}`}>
+                      <span className={`mt-1.5 inline-flex rounded-full px-3 py-1 text-xs font-black uppercase ${theme.soft}`}>
                         {getCoverageLabel(patient.healthInsurance, patient.treatAsParticular)}
                       </span>
                       <IomaAffiliateBadge patient={patient} className="mt-1 block" />
@@ -575,8 +625,8 @@ export default function PatientsPage() {
                 </div>
 
                 <div className="mt-3 space-y-1 rounded-2xl bg-slate-50 px-3 py-2 text-xs font-semibold text-slate-600">
-                  <p className="flex items-start gap-1.5"><MapPin size={13} className="mt-0.5 shrink-0 text-slate-400" /><span>{patient.address || 'Sin domicilio'}</span></p>
-                  <p className="flex items-center gap-1.5"><Phone size={13} className="shrink-0 text-slate-400" />{patient.phone || 'Sin teléfono'}</p>
+                  <p className="flex items-start gap-1.5"><MapPin size={13} className="mt-0.5 shrink-0 text-slate-500" /><span>{patient.address || 'Sin domicilio'}</span></p>
+                  <p className="flex items-center gap-1.5"><Phone size={13} className="shrink-0 text-slate-500" />{patient.phone || 'Sin teléfono'}</p>
                 </div>
 
                 <div className="mt-4 flex flex-wrap gap-2">
@@ -616,10 +666,10 @@ export default function PatientsPage() {
             <div className="mb-6 flex flex-col gap-3 border-b border-slate-100 pb-5 sm:flex-row sm:items-end sm:justify-between">
               <div className="min-w-0">
                 <h2 className="text-2xl font-black text-slate-800">{isNewPatient ? 'Nuevo Paciente' : 'Editar Paciente'}</h2>
-                <p className="text-sm text-slate-500">Ficha clínica organizada con contacto, alertas y documentos.</p>
+                <p className="text-sm text-slate-600">Ficha clínica organizada con contacto, alertas y documentos.</p>
               </div>
               {!isNewPatient && (
-                <p className="w-fit rounded-full bg-slate-100 px-4 py-2 text-[11px] font-black uppercase tracking-[0.2em] text-slate-500">
+                <p className="w-fit rounded-full bg-slate-100 px-4 py-2 text-xs font-black uppercase tracking-[0.2em] text-slate-600">
                   ficha activa
                 </p>
               )}
@@ -629,11 +679,11 @@ export default function PatientsPage() {
               <div className="space-y-6">
                 <section className="rounded-[1.75rem] border border-slate-200 bg-white p-5 shadow-sm">
                   <h3 className="text-lg font-black text-slate-800">Datos personales</h3>
-                  <p className="mt-1 text-xs font-semibold uppercase tracking-[0.18em] text-slate-400">Identidad y contacto</p>
+                  <p className="mt-1 text-xs font-semibold uppercase tracking-[0.18em] text-slate-500">Identidad y contacto</p>
 
                   <div className="mt-4 grid gap-4 md:grid-cols-2">
                     <div className="md:col-span-2">
-                      <label className="mb-1 block text-[10px] font-black uppercase tracking-[0.22em] text-slate-400">Nombre completo</label>
+                      <label className="mb-1 block text-xs font-black uppercase tracking-[0.22em] text-slate-500">Nombre completo</label>
                       <input
                         type="text"
                         name="fullName"
@@ -645,7 +695,7 @@ export default function PatientsPage() {
                     </div>
 
                     <div>
-                      <label className="mb-1 block text-[10px] font-black uppercase tracking-[0.22em] text-slate-400">DNI</label>
+                      <label className="mb-1 block text-xs font-black uppercase tracking-[0.22em] text-slate-500">DNI</label>
                       <input
                         type="text"
                         name="dni"
@@ -657,7 +707,7 @@ export default function PatientsPage() {
                     </div>
 
                     <div>
-                      <label className="mb-1 block text-[10px] font-black uppercase tracking-[0.22em] text-slate-400">Teléfono</label>
+                      <label className="mb-1 block text-xs font-black uppercase tracking-[0.22em] text-slate-500">Teléfono</label>
                       <input
                         type="tel"
                         name="phone"
@@ -668,7 +718,7 @@ export default function PatientsPage() {
                     </div>
 
                     <div>
-                      <label className="mb-1 block text-[10px] font-black uppercase tracking-[0.22em] text-slate-400">Email</label>
+                      <label className="mb-1 block text-xs font-black uppercase tracking-[0.22em] text-slate-500">Email</label>
                       <input
                         type="email"
                         name="email"
@@ -679,7 +729,7 @@ export default function PatientsPage() {
                     </div>
 
                     <div>
-                      <label className="mb-1 block text-[10px] font-black uppercase tracking-[0.22em] text-slate-400">Fecha de nacimiento</label>
+                      <label className="mb-1 block text-xs font-black uppercase tracking-[0.22em] text-slate-500">Fecha de nacimiento</label>
                       <input
                         type="date"
                         name="birthDate"
@@ -690,7 +740,7 @@ export default function PatientsPage() {
                     </div>
 
                     <div>
-                      <label className="mb-1 block text-[10px] font-black uppercase tracking-[0.22em] text-slate-400">Sexo</label>
+                      <label className="mb-1 block text-xs font-black uppercase tracking-[0.22em] text-slate-500">Sexo</label>
                       <select
                         name="sex"
                         value={formData.sex || ''}
@@ -710,7 +760,7 @@ export default function PatientsPage() {
                       address={formData.address || ''}
                       locality={formData.locality || ''}
                       onChange={(patch) => setFormData((prev) => ({ ...prev, ...patch }))}
-                      labelClassName="mb-1 block text-[10px] font-black uppercase tracking-[0.22em] text-slate-400"
+                      labelClassName="mb-1 block text-xs font-black uppercase tracking-[0.22em] text-slate-500"
                       inputClassName="w-full rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 font-semibold outline-none transition focus:ring-2 ring-teal-500"
                     />
                   </div>
@@ -718,11 +768,11 @@ export default function PatientsPage() {
 
                 <section className="rounded-[1.75rem] border border-slate-200 bg-white p-5 shadow-sm">
                   <h3 className="text-lg font-black text-slate-800">Cobertura y antecedentes</h3>
-                  <p className="mt-1 text-xs font-semibold uppercase tracking-[0.18em] text-slate-400">Información clínica y administrativa</p>
+                  <p className="mt-1 text-xs font-semibold uppercase tracking-[0.18em] text-slate-500">Información clínica y administrativa</p>
 
                   <div className="mt-4 grid gap-4 md:grid-cols-2">
                     <div>
-                      <label className="mb-1 block text-[10px] font-black uppercase tracking-[0.22em] text-slate-400">Obra social</label>
+                      <label className="mb-1 block text-xs font-black uppercase tracking-[0.22em] text-slate-500">Obra social</label>
                       <select
                         name="obraSocialId"
                         value={formData.obraSocialId || ''}
@@ -749,7 +799,7 @@ export default function PatientsPage() {
                     </div>
 
                     <div>
-                      <label className="mb-1 block text-[10px] font-black uppercase tracking-[0.22em] text-slate-400">Número de afiliado</label>
+                      <label className="mb-1 block text-xs font-black uppercase tracking-[0.22em] text-slate-500">Número de afiliado</label>
                       <input
                         type="text"
                         name="affiliateNumber"
@@ -766,8 +816,8 @@ export default function PatientsPage() {
                     <div className="md:col-span-2 rounded-[1.6rem] border border-slate-200 bg-slate-50 px-4 py-4">
                       <div className="flex items-center justify-between gap-3">
                         <div className="min-w-0">
-                          <div className="mb-1 text-[10px] font-black uppercase tracking-[0.22em] text-slate-400">Tratamiento particular</div>
-                          <div className="text-sm font-semibold text-slate-500">
+                          <div className="mb-1 text-xs font-black uppercase tracking-[0.22em] text-slate-500">Tratamiento particular</div>
+                          <div className="text-sm font-semibold text-slate-600">
                             {formData.treatAsParticular
                               ? `Se mostrará como ${getCoverageLabel(formData.healthInsurance, true)}`
                               : 'Usa la cobertura cargada'}
@@ -776,10 +826,10 @@ export default function PatientsPage() {
                         <button
                           type="button"
                           onClick={() => setFormData((prev) => ({ ...prev, treatAsParticular: !prev.treatAsParticular }))}
-                          className={`rounded-2xl px-4 py-2 text-[10px] font-black uppercase tracking-widest transition-all ${
+                          className={`rounded-2xl px-4 py-2 text-xs font-black uppercase tracking-widest transition-all ${
                             formData.treatAsParticular
                               ? 'bg-blue-600 text-white shadow-md hover:bg-blue-700'
-                              : 'bg-white text-slate-500 border border-slate-200 hover:border-blue-300 hover:text-blue-700'
+                              : 'bg-white text-slate-600 border border-slate-200 hover:border-blue-300 hover:text-blue-700'
                           }`}
                         >
                           {formData.treatAsParticular ? 'Activo' : 'Desactivado'}
@@ -794,7 +844,7 @@ export default function PatientsPage() {
                     )}
 
                     <div>
-                      <label className="mb-1 block text-[10px] font-black uppercase tracking-[0.22em] text-slate-400">Teléfono de emergencia</label>
+                      <label className="mb-1 block text-xs font-black uppercase tracking-[0.22em] text-slate-500">Teléfono de emergencia</label>
                       <input
                         type="tel"
                         name="emergencyPhone"
@@ -805,7 +855,7 @@ export default function PatientsPage() {
                     </div>
 
                     <div>
-                      <label className="mb-1 block text-[10px] font-black uppercase tracking-[0.22em] text-slate-400">Enfermedad o antecedente</label>
+                      <label className="mb-1 block text-xs font-black uppercase tracking-[0.22em] text-slate-500">Enfermedad o antecedente</label>
                       <input
                         type="text"
                         name="medicalHistory"
@@ -819,10 +869,10 @@ export default function PatientsPage() {
 
                 <section className="rounded-[1.75rem] border border-slate-200 bg-white p-5 shadow-sm">
                   <h3 className="text-lg font-black text-slate-800">Alertas médicas</h3>
-                  <p className="mt-1 text-xs font-semibold uppercase tracking-[0.18em] text-slate-400">Seguimiento rápido</p>
+                  <p className="mt-1 text-xs font-semibold uppercase tracking-[0.18em] text-slate-500">Seguimiento rápido</p>
 
                   <div className="mt-4 rounded-3xl bg-red-50 p-4">
-                    <p className="mb-3 text-[10px] font-black uppercase tracking-[0.24em] text-red-400">Alertas médicas</p>
+                    <p className="mb-3 text-xs font-black uppercase tracking-[0.24em] text-red-400">Alertas médicas</p>
                     <div className="grid gap-3 sm:grid-cols-2 md:grid-cols-3">
                       <label className="flex items-center gap-2 text-sm font-semibold">
                         <input type="checkbox" name="hasCancer" checked={formData.hasCancer} onChange={handleInputChange} />
@@ -849,7 +899,7 @@ export default function PatientsPage() {
               <div className="space-y-4">
                 <section className="rounded-[1.75rem] border border-slate-200 bg-white p-5 shadow-sm">
                   <h3 className="text-lg font-black text-slate-800">Documentación del paciente</h3>
-                  <p className="mt-1 text-xs font-semibold uppercase tracking-[0.18em] text-slate-400">Abrir, descargar, quitar o actualizar</p>
+                  <p className="mt-1 text-xs font-semibold uppercase tracking-[0.18em] text-slate-500">Abrir, descargar, quitar o actualizar</p>
 
                   <div className="mt-4 space-y-4">
                     {PATIENT_DOCUMENTS.map((document) => (
@@ -867,7 +917,7 @@ export default function PatientsPage() {
                   </div>
 
                   <div className="mt-4">
-                    <label className="mb-1 block text-[10px] font-black uppercase tracking-[0.22em] text-slate-400">Número de CUD</label>
+                    <label className="mb-1 block text-xs font-black uppercase tracking-[0.22em] text-slate-500">Número de CUD</label>
                     <input
                       type="text"
                       name="cudNumber"
@@ -879,7 +929,7 @@ export default function PatientsPage() {
                   </div>
 
                   {isNewPatient && (
-                    <div className="mt-4 rounded-3xl border border-dashed border-slate-200 bg-slate-50 p-4 text-sm font-semibold text-slate-500">
+                    <div className="mt-4 rounded-3xl border border-dashed border-slate-200 bg-slate-50 p-4 text-sm font-semibold text-slate-600">
                       Guarda primero la ficha para habilitar la subida y actualización de documentos.
                     </div>
                   )}
@@ -891,7 +941,7 @@ export default function PatientsPage() {
               <button
                 type="button"
                 onClick={() => setShowModal(false)}
-                className="flex-1 min-h-11 rounded-2xl border border-slate-200 p-3 font-black text-slate-500"
+                className="flex-1 min-h-11 rounded-2xl border border-slate-200 p-3 font-black text-slate-600"
               >
                 Cancelar
               </button>

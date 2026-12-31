@@ -61,7 +61,7 @@ const ProfessionalSignature = ({ signature }) => {
     <div className="border-t border-slate-100 pt-3 text-right">
       <p className="text-[12px] font-black text-slate-800">{signature.name}</p>
       {signature.licenses && (
-        <p className="text-[11px] font-bold text-slate-500">{signature.licenses}</p>
+        <p className="text-xs font-bold text-slate-600">{signature.licenses}</p>
       )}
     </div>
   );
@@ -654,14 +654,14 @@ const ClinicalHistoryPage = () => {
         `}</style>
 
           <div className="screen-layout">
-            <button onClick={() => navigate(APP_ROUTES.clinicalHistories)} className="no-print flex items-center gap-2 text-slate-400 hover:text-teal-600 font-black uppercase text-[10px] mb-6">
+            <button onClick={() => navigate(APP_ROUTES.clinicalHistories)} className="no-print flex items-center gap-2 text-slate-500 hover:text-teal-600 font-black uppercase text-xs mb-6">
               <ChevronLeft size={16} /> Volver al listado
             </button>
 
             <header className="mb-8 flex flex-col gap-4 border-b border-slate-100 pb-6 md:mb-10 md:flex-row md:items-end md:justify-between">
               <div className="min-w-0">
-                <h1 className="text-[11px] font-black text-teal-600 uppercase tracking-[0.3em] mb-2">KAREH · Historia Clínica</h1>
-                <p className="mb-3 inline-flex rounded-full bg-slate-100 px-4 py-2 text-[11px] font-black uppercase tracking-[0.24em] text-slate-500">
+                <h1 className="text-xs font-black text-teal-600 uppercase tracking-[0.3em] mb-2">KAREH · Historia Clínica</h1>
+                <p className="mb-3 inline-flex rounded-full bg-slate-100 px-4 py-2 text-xs font-black uppercase tracking-[0.24em] text-slate-600">
                   {formatClinicalRecordNumber(patient?.clinicalRecordNumber)}
                 </p>
                 <h2 className="text-4xl md:text-5xl font-black text-slate-800 uppercase italic tracking-tighter">
@@ -673,7 +673,7 @@ const ClinicalHistoryPage = () => {
                   type="button"
                   onClick={() => setOpenDocument('report')}
                   disabled={!patient}
-                  className="flex items-center justify-center gap-2 rounded-2xl border border-teal-200 bg-teal-50 px-5 py-3 text-[10px] font-black text-teal-800 hover:bg-teal-100 disabled:opacity-50"
+                  className="flex items-center justify-center gap-2 rounded-2xl border border-teal-200 bg-teal-50 px-5 py-3 text-xs font-black text-teal-800 hover:bg-teal-100 disabled:opacity-50"
                 >
                   <FileText size={16} /> INFORME KINÉSICO
                 </button>
@@ -681,11 +681,11 @@ const ClinicalHistoryPage = () => {
                   type="button"
                   onClick={() => setOpenDocument('receipt')}
                   disabled={!patient}
-                  className="flex items-center justify-center gap-2 rounded-2xl border border-slate-200 bg-white px-5 py-3 text-[10px] font-black text-slate-700 hover:bg-slate-50 disabled:opacity-50"
+                  className="flex items-center justify-center gap-2 rounded-2xl border border-slate-200 bg-white px-5 py-3 text-xs font-black text-slate-700 hover:bg-slate-50 disabled:opacity-50"
                 >
                   <Receipt size={16} /> COMPROBANTE
                 </button>
-                <button onClick={handlePrintClinicalHistory} className="flex items-center justify-center gap-2 rounded-2xl bg-slate-900 px-6 py-3 text-[10px] font-black text-white shadow-lg hover:bg-slate-800">
+                <button onClick={handlePrintClinicalHistory} className="flex items-center justify-center gap-2 rounded-2xl bg-slate-900 px-6 py-3 text-xs font-black text-white shadow-lg hover:bg-slate-800">
                   <Printer size={16} /> IMPRIMIR SESIONES
                 </button>
               </div>
@@ -719,13 +719,13 @@ const ClinicalHistoryPage = () => {
             <div className="grid grid-cols-1 md:grid-cols-4 gap-8">
               <div className="md:col-span-1 space-y-6 no-print">
                 <section className="bg-slate-50 p-6 rounded-4xl border border-slate-100 shadow-sm">
-                  <h3 className="text-[10px] font-black text-slate-400 uppercase mb-4 tracking-widest">Ficha Base</h3>
-                  <div className="space-y-3 text-[11px]">
+                  <h3 className="text-xs font-black text-slate-500 uppercase mb-4 tracking-widest">Ficha Base</h3>
+                  <div className="space-y-3 text-xs">
                     <p className="flex justify-between border-b border-slate-200 pb-2"><b>HC:</b> <span>{formatClinicalRecordNumber(patient?.clinicalRecordNumber)}</span></p>
                     <p className="flex justify-between border-b border-slate-200 pb-2"><b>DNI:</b> <span>{patient?.dni}</span></p>
 
                     <div className="border-b border-slate-200 pb-2">
-                      <p className="text-[9px] text-slate-400 font-black mb-1 uppercase">Fecha Nacimiento:</p>
+                      <p className="text-xs text-slate-500 font-black mb-1 uppercase">Fecha Nacimiento:</p>
                       <input
                         type="date"
                         value={patient?.birthDate && !isUnknownBirthDate(patient.birthDate) ? patient.birthDate.split('T')[0] : ''}
@@ -744,16 +744,16 @@ const ClinicalHistoryPage = () => {
                     <button
                       type="button"
                       onClick={() => handleUpdatePatient('treatAsParticular', !patient?.treatAsParticular)}
-                      className={`flex w-full items-center justify-between rounded-2xl px-3 py-3 text-[10px] font-black uppercase tracking-widest transition-all ${patient?.treatAsParticular
+                      className={`flex w-full items-center justify-between rounded-2xl px-3 py-3 text-xs font-black uppercase tracking-widest transition-all ${patient?.treatAsParticular
                           ? 'bg-blue-600 text-white shadow-md hover:bg-blue-700'
-                          : 'bg-slate-100 text-slate-500 hover:bg-slate-200'
+                          : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
                         }`}
                     >
                       <span>Tratamiento particular</span>
                       <span>{patient?.treatAsParticular ? 'Activo' : 'Desactivado'}</span>
                     </button>
                     <div className="border-t border-slate-200 pt-2">
-                      <p className="text-[9px] text-slate-400 font-black mb-1 uppercase">N° Afiliado:</p>
+                      <p className="text-xs text-slate-500 font-black mb-1 uppercase">N° Afiliado:</p>
                       <input
                         type="text"
                         value={patient?.affiliateNumber || ''}
@@ -767,10 +767,10 @@ const ClinicalHistoryPage = () => {
                 </section>
 
                 <section className="bg-amber-50/50 p-6 rounded-4xl border border-amber-100 shadow-sm">
-                  <h3 className="text-[10px] font-black text-amber-600 uppercase mb-4 flex items-center gap-2"><AlertTriangle size={14} /> Riesgos</h3>
+                  <h3 className="text-xs font-black text-amber-600 uppercase mb-4 flex items-center gap-2"><AlertTriangle size={14} /> Riesgos</h3>
                   <div className="space-y-2">
                     {[{ id: 'hasCancer', l: 'Cáncer' }, { id: 'hasMarcapasos', l: 'Marcapasos' }, { id: 'usesEA', l: 'Usa EA' }].map(item => (
-                      <label key={item.id} className="flex items-center justify-between p-3 bg-white rounded-2xl shadow-sm text-[10px] font-bold uppercase cursor-pointer hover:bg-amber-50 transition-all">
+                      <label key={item.id} className="flex items-center justify-between p-3 bg-white rounded-2xl shadow-sm text-xs font-bold uppercase cursor-pointer hover:bg-amber-50 transition-all">
                         {item.l}
                         <input
                           type="checkbox"
@@ -784,9 +784,9 @@ const ClinicalHistoryPage = () => {
                 </section>
 
                 <section className="bg-teal-50/50 p-6 rounded-4xl border border-teal-100 shadow-sm">
-                  <h3 className="text-[10px] font-black text-teal-600 uppercase mb-4 tracking-widest">Documentación presentada</h3>
+                  <h3 className="text-xs font-black text-teal-600 uppercase mb-4 tracking-widest">Documentación presentada</h3>
                   {insuranceDocumentHistory.length === 0 ? (
-                    <p className="text-[10px] font-bold uppercase tracking-wide text-slate-400">
+                    <p className="text-xs font-bold uppercase tracking-wide text-slate-500">
                       No hay documentación registrada desde turnos previos.
                     </p>
                   ) : (
@@ -799,13 +799,13 @@ const ClinicalHistoryPage = () => {
                           rel="noreferrer"
                           className="block rounded-3xl border border-white/80 bg-white px-4 py-4 shadow-sm transition hover:border-teal-200"
                         >
-                          <p className="text-[10px] font-black uppercase tracking-[0.2em] text-teal-600">
+                          <p className="text-xs font-black uppercase tracking-[0.2em] text-teal-600">
                             {document.name}
                           </p>
                           <p className="mt-1 text-sm font-bold text-slate-700">
                             {document.obraSocialName || 'Sin obra social'}
                           </p>
-                          <p className="mt-2 text-[10px] font-semibold uppercase tracking-wide text-slate-400">
+                          <p className="mt-2 text-xs font-semibold uppercase tracking-wide text-slate-500">
                             Presentado: {formatDisplayDate(document.presentedAt || document.appointmentDate)}
                           </p>
                         </a>
@@ -827,7 +827,7 @@ const ClinicalHistoryPage = () => {
               <div className="md:col-span-3 space-y-6">
                 <div className="no-print flex flex-col gap-4 rounded-3xl border border-slate-100 bg-slate-50 p-4 md:flex-row md:items-center md:justify-between">
                   <div className="relative w-full md:w-64">
-                    <Search size={16} className="absolute left-3 top-2.5 text-slate-400" />
+                    <Search size={16} className="absolute left-3 top-2.5 text-slate-500" />
                     <input
                       type="text"
                       placeholder="Filtrar por fecha..."
@@ -838,7 +838,7 @@ const ClinicalHistoryPage = () => {
                   </div>
                   <button
                     onClick={() => addEntry(pickNewEntryDate(sessionCycles, historyEntries, todayKey))}
-                    className="flex w-full items-center justify-center gap-2 rounded-xl bg-teal-600 px-6 py-2.5 text-[10px] font-black text-white shadow-lg hover:bg-teal-700 md:w-auto"
+                    className="flex w-full items-center justify-center gap-2 rounded-xl bg-teal-600 px-6 py-2.5 text-xs font-black text-white shadow-lg hover:bg-teal-700 md:w-auto"
                   >
                     <PlusCircle size={16} /> NUEVA EVOLUCIÓN
                   </button>
@@ -846,7 +846,7 @@ const ClinicalHistoryPage = () => {
 
                 {missingIntakes.length > 0 && (
                   <section role="alert" className="no-print rounded-3xl border-2 border-amber-300 bg-amber-50 p-4">
-                    <p className="flex items-center gap-2 text-[11px] font-black uppercase tracking-wide text-amber-800">
+                    <p className="flex items-center gap-2 text-xs font-black uppercase tracking-wide text-amber-800">
                       <AlertTriangle size={16} />
                       {missingIntakes.length === 1
                         ? 'Falta pasar 1 ficha de ingreso / reingreso'
@@ -858,7 +858,7 @@ const ClinicalHistoryPage = () => {
                           key={intake.cycleNumber}
                           type="button"
                           onClick={() => addEntry(intake.dateKey)}
-                          className="inline-flex min-h-11 items-center gap-2 rounded-2xl border border-amber-300 bg-white px-4 py-2 text-[10px] font-black uppercase text-amber-800 transition hover:bg-amber-100"
+                          className="inline-flex min-h-11 items-center gap-2 rounded-2xl border border-amber-300 bg-white px-4 py-2 text-xs font-black uppercase text-amber-800 transition hover:bg-amber-100"
                         >
                           <PlusCircle size={14} /> {intake.label} del {formatDateKey(intake.dateKey)}
                           {intake.isUpcoming && <span className="font-bold normal-case text-amber-600">(próximo turno)</span>}
@@ -873,7 +873,7 @@ const ClinicalHistoryPage = () => {
                     <div className="flex flex-col gap-3 border-b bg-slate-50 px-4 py-4 sm:px-8 md:flex-row md:items-center md:justify-between">
                       <input
                         type="date"
-                        className="bg-white px-3 py-1.5 rounded-xl border border-slate-200 font-black text-teal-700 text-[11px] outline-none"
+                        className="bg-white px-3 py-1.5 rounded-xl border border-slate-200 font-black text-teal-700 text-xs outline-none"
                         value={entry.date}
                         onChange={(e) => {
                           const freshEntry = findEntryByClientKey(entry.clientKey);
@@ -889,7 +889,7 @@ const ClinicalHistoryPage = () => {
                         }}
                       />
                       {describeEntryAppointment(sessionCycles, entry.date) && (
-                        <span className="inline-flex w-fit rounded-xl bg-teal-50 px-3 py-1.5 text-[10px] font-black uppercase tracking-widest text-teal-700">
+                        <span className="inline-flex w-fit rounded-xl bg-teal-50 px-3 py-1.5 text-xs font-black uppercase tracking-widest text-teal-700">
                           Turno: {describeEntryAppointment(sessionCycles, entry.date).label}
                         </span>
                       )}
@@ -898,7 +898,7 @@ const ClinicalHistoryPage = () => {
                           currentEntry.clientKey === entry.clientKey
                             ? { ...currentEntry, isVisible: !currentEntry.isVisible }
                             : currentEntry
-                        )))} className={`p-2 rounded-xl border ${entry.isVisible ? 'bg-white text-slate-400' : 'bg-amber-100 text-amber-600'}`}>
+                        )))} className={`p-2 rounded-xl border ${entry.isVisible ? 'bg-white text-slate-500' : 'bg-amber-100 text-amber-600'}`}>
                           {entry.isVisible ? <Eye size={16} /> : <EyeOff size={16} />}
                         </button>
                         <button
@@ -923,7 +923,7 @@ const ClinicalHistoryPage = () => {
                         >
                           <Trash2 size={16} />
                         </button>
-                        <div className="text-[9px] font-black uppercase ml-2">
+                        <div className="text-xs font-black uppercase ml-2">
                           {entry.status === 'saved' && <span className="text-teal-500">●</span>}
                           {entry.status === 'saving' && <span className="text-amber-500 animate-pulse">●</span>}
                         </div>
@@ -932,13 +932,13 @@ const ClinicalHistoryPage = () => {
 
                     {findEntryDateMismatch(sessionCycles, entry) && (
                       <div role="alert" className="no-print flex flex-col gap-3 border-b border-amber-200 bg-amber-50 px-4 py-3 sm:flex-row sm:items-center sm:justify-between sm:px-8">
-                        <p className="text-[11px] font-black text-amber-800">
+                        <p className="text-xs font-black text-amber-800">
                           La fecha de esta ficha no coincide con ningún turno. {findEntryDateMismatch(sessionCycles, entry).label}: {formatDateKey(findEntryDateMismatch(sessionCycles, entry).dateKey)}
                         </p>
                         <button
                           type="button"
                           onClick={() => applyAppointmentToEntry(entry.clientKey, findEntryDateMismatch(sessionCycles, entry))}
-                          className="inline-flex min-h-11 shrink-0 items-center justify-center rounded-2xl bg-amber-500 px-4 py-2 text-[10px] font-black uppercase text-white hover:bg-amber-600"
+                          className="inline-flex min-h-11 shrink-0 items-center justify-center rounded-2xl bg-amber-500 px-4 py-2 text-xs font-black uppercase text-white hover:bg-amber-600"
                         >
                           Usar fecha y diagnóstico del turno
                         </button>
@@ -987,10 +987,10 @@ const ClinicalHistoryPage = () => {
                               ) : (
                                 <div className="flex h-full w-full flex-col items-center justify-center gap-2 bg-slate-900 text-slate-100 px-3 text-center">
                                   <FileText size={24} />
-                                  <span className="text-[10px] font-black uppercase tracking-widest">
+                                  <span className="text-xs font-black uppercase tracking-widest">
                                     {isPdfAttachment(file) ? 'PDF' : 'ARCHIVO'}
                                   </span>
-                                  <span className="text-[9px] text-slate-300 truncate w-full">
+                                  <span className="text-xs text-slate-400 truncate w-full">
                                     {getAttachmentLabel(file)}
                                   </span>
                                 </div>
@@ -1023,15 +1023,15 @@ const ClinicalHistoryPage = () => {
                       <ProfessionalSignature signature={getEntrySignature(entry)} />
 
                       <div className="no-print flex flex-wrap gap-2 border-t border-slate-50 pt-4">
-                        <label className="flex items-center gap-2 text-teal-600 text-[9px] font-black cursor-pointer bg-teal-50 px-4 py-2 rounded-xl border border-teal-100 hover:bg-teal-100">
+                        <label className="flex items-center gap-2 text-teal-600 text-xs font-black cursor-pointer bg-teal-50 px-4 py-2 rounded-xl border border-teal-100 hover:bg-teal-100">
                           <Camera size={14} /> CAPTURAR
                           <input type="file" accept="image/*" capture="environment" className="hidden" onChange={(e) => handleFileUpload(entry.clientKey, e)} />
                         </label>
-                        <label className="flex items-center gap-2 text-slate-500 text-[9px] font-black cursor-pointer bg-slate-50 px-4 py-2 rounded-xl border border-slate-200 hover:bg-slate-100">
+                        <label className="flex items-center gap-2 text-slate-600 text-xs font-black cursor-pointer bg-slate-50 px-4 py-2 rounded-xl border border-slate-200 hover:bg-slate-100">
                           <Upload size={14} /> ADJUNTAR
                           <input type="file" className="hidden" onChange={(e) => handleFileUpload(entry.clientKey, e)} />
                         </label>
-                        <span className="text-[9px] text-slate-400 font-bold uppercase tracking-widest">
+                        <span className="text-xs text-slate-500 font-bold uppercase tracking-widest">
                           Max {MAX_UPLOAD_MB}MB
                         </span>
                       </div>
@@ -1044,8 +1044,8 @@ const ClinicalHistoryPage = () => {
 
           <div className="print-layout print-shell">
             <header className="print-header mb-8 border-b border-slate-300 pb-6">
-              <div className="mb-3 text-[11px] font-black uppercase tracking-[0.35em] text-teal-600">Kareh · Historia Clínica</div>
-              <div className="mb-3 inline-flex rounded-full border border-slate-300 bg-slate-100 px-4 py-2 text-[11px] font-black uppercase tracking-[0.24em] text-slate-500">
+              <div className="mb-3 text-xs font-black uppercase tracking-[0.35em] text-teal-600">Kareh · Historia Clínica</div>
+              <div className="mb-3 inline-flex rounded-full border border-slate-300 bg-slate-100 px-4 py-2 text-xs font-black uppercase tracking-[0.24em] text-slate-600">
                 {formatClinicalRecordNumber(patient?.clinicalRecordNumber)}
               </div>
               <h1 className="text-5xl font-black uppercase italic tracking-tighter text-slate-800">{patient?.fullName}</h1>
@@ -1054,47 +1054,47 @@ const ClinicalHistoryPage = () => {
             <div className="grid grid-cols-[220px_1fr] gap-8 items-start">
               <div className="space-y-6">
                 <section className="print-sidebar-card rounded-4xl border border-slate-300 bg-slate-100 p-6">
-                  <h3 className="mb-4 text-[10px] font-black uppercase tracking-[0.3em] text-slate-400">Ficha Base</h3>
+                  <h3 className="mb-4 text-xs font-black uppercase tracking-[0.3em] text-slate-500">Ficha Base</h3>
                   <div className="space-y-4 text-[12px]">
                     <div className="border-b border-slate-300 pb-3">
-                      <div className="mb-1 text-[9px] font-black uppercase tracking-widest text-slate-400">Historia Clínica</div>
+                      <div className="mb-1 text-xs font-black uppercase tracking-widest text-slate-500">Historia Clínica</div>
                       <div className="font-black text-slate-800">{formatClinicalRecordNumber(patient?.clinicalRecordNumber)}</div>
                     </div>
                     <div className="border-b border-slate-300 pb-3">
-                      <div className="mb-1 text-[9px] font-black uppercase tracking-widest text-slate-400">DNI</div>
+                      <div className="mb-1 text-xs font-black uppercase tracking-widest text-slate-500">DNI</div>
                       <div className="font-black text-slate-800">{patient?.dni || 'Sin dato'}</div>
                     </div>
                     <div className="border-b border-slate-300 pb-3">
-                      <div className="mb-1 text-[9px] font-black uppercase tracking-widest text-slate-400">Fecha Nacimiento</div>
+                      <div className="mb-1 text-xs font-black uppercase tracking-widest text-slate-500">Fecha Nacimiento</div>
                       <div className="font-black text-slate-800">{formatDisplayDate(patient?.birthDate || '')}</div>
                     </div>
                     <div className="border-b border-slate-300 pb-3">
-                      <div className="mb-1 text-[9px] font-black uppercase tracking-widest text-slate-400">Edad</div>
+                      <div className="mb-1 text-xs font-black uppercase tracking-widest text-slate-500">Edad</div>
                       <div className="inline-flex rounded-full bg-teal-100 px-3 py-1 font-black text-teal-700">{calculateAge(patient?.birthDate)}</div>
                     </div>
                     <div className="border-b border-slate-300 pb-3">
-                      <div className="mb-1 text-[9px] font-black uppercase tracking-widest text-slate-400">OS</div>
+                      <div className="mb-1 text-xs font-black uppercase tracking-widest text-slate-500">OS</div>
                       <div className={`font-black uppercase ${coverageTextClass}`}>{coverageLabel}</div>
                     </div>
                     <div>
-                      <div className="mb-1 text-[9px] font-black uppercase tracking-widest text-slate-400">N° Afiliado</div>
-                      <div className="font-black text-slate-500">{patient?.affiliateNumber || 'Sin número'}</div>
+                      <div className="mb-1 text-xs font-black uppercase tracking-widest text-slate-500">N° Afiliado</div>
+                      <div className="font-black text-slate-600">{patient?.affiliateNumber || 'Sin número'}</div>
                       <IomaAffiliateBadge patient={patient} className="mt-1 block" />
                     </div>
                   </div>
                 </section>
 
                 <section className="print-sidebar-card rounded-4xl border border-amber-200 bg-amber-50/60 p-6">
-                  <h3 className="mb-4 text-[10px] font-black uppercase tracking-[0.3em] text-amber-600">Riesgos</h3>
+                  <h3 className="mb-4 text-xs font-black uppercase tracking-[0.3em] text-amber-600">Riesgos</h3>
                   <div className="space-y-3">
                     {[
                       { label: 'Cáncer', active: !!patient?.hasCancer },
                       { label: 'Marcapasos', active: !!patient?.hasMarcapasos },
                       { label: 'Usa EA', active: !!patient?.usesEA },
                     ].map((item) => (
-                      <div key={item.label} className="flex items-center justify-between rounded-2xl border border-slate-200 bg-white px-4 py-3 text-[10px] font-black uppercase text-slate-800">
+                      <div key={item.label} className="flex items-center justify-between rounded-2xl border border-slate-200 bg-white px-4 py-3 text-xs font-black uppercase text-slate-800">
                         <span>{item.label}</span>
-                        <span className={`flex h-5 w-5 items-center justify-center rounded border text-[11px] ${item.active ? 'border-teal-600 bg-teal-600 text-white' : 'border-slate-300 bg-white text-transparent'}`}>
+                        <span className={`flex h-5 w-5 items-center justify-center rounded border text-xs ${item.active ? 'border-teal-600 bg-teal-600 text-white' : 'border-slate-300 bg-white text-transparent'}`}>
                           ✓
                         </span>
                       </div>
@@ -1110,7 +1110,7 @@ const ClinicalHistoryPage = () => {
                       <div className="rounded-2xl border border-slate-300 bg-white px-5 py-2 text-[12px] font-black text-teal-700">
                         {formatDisplayDate(entry.date)}
                       </div>
-                      <div className="flex items-center gap-3 text-[10px] font-black uppercase text-slate-400">
+                      <div className="flex items-center gap-3 text-xs font-black uppercase text-slate-500">
                         {entry.status === 'saved' && <span className="text-teal-500">●</span>}
                       </div>
                     </div>
@@ -1143,7 +1143,7 @@ const ClinicalHistoryPage = () => {
                               {isImageAttachment(file) ? (
                                 <img src={getAttachmentUrl(file)} alt="Adjunto clínico" className="h-36 w-full object-cover" />
                               ) : (
-                                <div className="flex h-36 w-full items-center justify-center gap-2 text-[10px] font-black uppercase text-slate-500">
+                                <div className="flex h-36 w-full items-center justify-center gap-2 text-xs font-black uppercase text-slate-600">
                                   <FileText size={16} />
                                   {isPdfAttachment(file) ? 'PDF' : 'ARCHIVO'}
                                 </div>

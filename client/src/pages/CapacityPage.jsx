@@ -157,9 +157,9 @@ const cardClassName = 'rounded-3xl border border-slate-200/70 bg-white shadow-[0
 const SectionHeading = ({ eyebrow, title, description, children }) => (
   <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
     <div className="min-w-0">
-      {eyebrow && <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-teal-700">{eyebrow}</p>}
+      {eyebrow && <p className="text-xs font-bold uppercase tracking-[0.2em] text-teal-700">{eyebrow}</p>}
       <h2 className="mt-1 text-lg font-black tracking-tight text-slate-900 sm:text-xl">{title}</h2>
-      {description && <p className="mt-1 max-w-2xl text-sm font-medium text-slate-500">{description}</p>}
+      {description && <p className="mt-1 max-w-2xl text-sm font-medium text-slate-600">{description}</p>}
     </div>
     {children}
   </div>
@@ -169,11 +169,11 @@ const HowCalculated = ({ text }) => {
   if (!text) return null;
   return (
     <details className="group mt-3">
-      <summary className="inline-flex cursor-pointer list-none items-center gap-1 text-[11px] font-bold text-slate-400 transition hover:text-teal-700">
+      <summary className="inline-flex cursor-pointer list-none items-center gap-1 text-xs font-bold text-slate-500 transition hover:text-teal-700">
         <CircleHelp size={12} aria-hidden="true" />
         ¿Cómo se calcula?
       </summary>
-      <p className="mt-1.5 text-[11px] font-medium leading-snug text-slate-500">{text}</p>
+      <p className="mt-1.5 text-xs font-medium leading-snug text-slate-600">{text}</p>
     </details>
   );
 };
@@ -201,7 +201,7 @@ const OccupancyRing = ({ value, tone }) => {
       </svg>
       <div className="absolute inset-0 flex flex-col items-center justify-center text-center">
         <span className="text-3xl font-black tracking-tight text-slate-900">{formatRate(value)}</span>
-        <span className="text-[11px] font-bold uppercase tracking-[0.16em] text-slate-400">ocupado</span>
+        <span className="text-xs font-bold uppercase tracking-[0.16em] text-slate-500">ocupado</span>
       </div>
     </div>
   );
@@ -213,7 +213,7 @@ const MonthComposition = ({ breakdown, capacity, reserved, free }) => {
   const segments = [
     { key: 'attended', label: 'Asistidos', value: breakdown.attended, color: 'bg-emerald-500', text: 'text-emerald-700' },
     { key: 'noShow', label: 'Inasistencias', value: breakdown.noShow, color: 'bg-rose-500', text: 'text-rose-700' },
-    { key: 'pendingPast', label: 'Pasados sin cerrar', value: breakdown.pendingPast, color: 'bg-amber-400', text: breakdown.pendingPast > 0 ? 'text-amber-700' : 'text-slate-500' },
+    { key: 'pendingPast', label: 'Pasados sin cerrar', value: breakdown.pendingPast, color: 'bg-amber-400', text: breakdown.pendingPast > 0 ? 'text-amber-700' : 'text-slate-600' },
     { key: 'upcoming', label: 'Próximos del mes', value: breakdown.upcoming, color: 'bg-sky-500', text: 'text-sky-700' },
     ...(breakdown.otherStatus > 0
       ? [{ key: 'other', label: 'Otros estados', value: breakdown.otherStatus, color: 'bg-amber-300', text: 'text-amber-700' }]
@@ -256,7 +256,7 @@ const MonthComposition = ({ breakdown, capacity, reserved, free }) => {
           <dd className="font-black tabular-nums text-slate-900">{formatCount(reserved)}</dd>
         </div>
       </dl>
-      <p className="mt-2 text-xs font-medium text-slate-400">
+      <p className="mt-2 text-xs font-medium text-slate-500">
         Cancelados que liberaron lugar: {formatCount(breakdown.cancelled)}
       </p>
     </div>
@@ -266,11 +266,11 @@ const MonthComposition = ({ breakdown, capacity, reserved, free }) => {
 const StatTile = ({ label, value, hint, icon, definition, accent = 'text-teal-600 bg-teal-50' }) => (
   <section className={`${cardClassName} flex flex-col p-5`}>
     <div className="flex items-center justify-between gap-3">
-      <p className="text-sm font-bold text-slate-500">{label}</p>
+      <p className="text-sm font-bold text-slate-600">{label}</p>
       <span className={`rounded-xl p-2 ${accent}`}>{React.createElement(icon, { size: 18, 'aria-hidden': true })}</span>
     </div>
     <p className="mt-3 text-3xl font-black tracking-tight text-slate-900 tabular-nums">{value}</p>
-    <p className="mt-1 text-xs font-semibold leading-relaxed text-slate-500">{hint}</p>
+    <p className="mt-1 text-xs font-semibold leading-relaxed text-slate-600">{hint}</p>
     <div className="mt-auto">
       <HowCalculated text={definition} />
     </div>
@@ -336,7 +336,7 @@ const CriterionRow = ({ criterion, showValue }) => {
   const icon = state === 'met' ? Check : state === 'missing' ? CircleHelp : X;
   const iconClass = {
     met: 'bg-emerald-100 text-emerald-700',
-    unmet: 'bg-slate-100 text-slate-400',
+    unmet: 'bg-slate-100 text-slate-500',
     missing: 'bg-amber-100 text-amber-700',
   }[state];
   const valueLabel = !criterion.measured
@@ -371,13 +371,13 @@ const DecisionCard = ({ question, icon, recommendation, accentTone, summary, det
       <div className="flex items-start gap-3">
         <span className={`shrink-0 rounded-2xl p-2.5 ${tone.icon}`}>{React.createElement(icon, { size: 20, 'aria-hidden': true })}</span>
         <div className="min-w-0">
-          <p className="text-sm font-bold text-slate-500">{question}</p>
+          <p className="text-sm font-bold text-slate-600">{question}</p>
           <h3 className={`mt-0.5 text-lg font-black leading-snug ${recommendation?.recommended ? tone.text : 'text-slate-900'}`}>
             {recommendation?.label || 'En observación'}
           </h3>
-          {summary && <p className="mt-1 text-sm font-medium text-slate-500">{summary}</p>}
+          {summary && <p className="mt-1 text-sm font-medium text-slate-600">{summary}</p>}
           {details.map((line) => (
-            <p key={line} className="mt-1 text-xs font-medium text-slate-400">{line}</p>
+            <p key={line} className="mt-1 text-xs font-medium text-slate-500">{line}</p>
           ))}
         </div>
       </div>
@@ -555,7 +555,7 @@ const CapacityPage = () => {
         <div className="flex flex-col items-center text-center">
           <Loader2 className="animate-spin text-teal-600" size={32} />
           <p className="mt-4 text-lg font-black text-slate-900">Calculando ocupación</p>
-          <p className="text-sm font-medium text-slate-500">Esto tarda unos segundos.</p>
+          <p className="text-sm font-medium text-slate-600">Esto tarda unos segundos.</p>
         </div>
       </div>
     );
@@ -566,9 +566,9 @@ const CapacityPage = () => {
       <div className="mx-auto max-w-7xl space-y-6">
         <header className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
           <div>
-            <p className="text-[11px] font-bold uppercase tracking-[0.24em] text-teal-700">Capacidad operativa</p>
+            <p className="text-xs font-bold uppercase tracking-[0.24em] text-teal-700">Capacidad operativa</p>
             <h1 className="mt-1 text-3xl font-black tracking-tight text-slate-900 sm:text-4xl">¿Cuánto estamos usando la agenda?</h1>
-            <p className="mt-1 text-sm font-medium text-slate-500">
+            <p className="mt-1 text-sm font-medium text-slate-600">
               Datos al {asOfLabel}{currentMonth.isPartial !== false ? ' · el mes en curso todavía no está cerrado' : ''}.
             </p>
           </div>
@@ -597,14 +597,14 @@ const CapacityPage = () => {
                   Este mes hay <span className="tabular-nums">{formatCount(monthReserved)}</span> turnos reservados de{' '}
                   <span className="tabular-nums">{formatNumber(monthCapacity)}</span> lugares.
                 </p>
-                <p className="mt-1 text-sm font-medium text-slate-500">
+                <p className="mt-1 text-sm font-medium text-slate-600">
                   Quedan <strong className="font-black text-teal-700">{formatNumber(monthFree)}</strong> lugares libres
                   {operationalStatus.description ? `. ${operationalStatus.description}` : '.'}
                 </p>
               </div>
             </div>
             <div className="mt-6 border-t border-slate-100 pt-5">
-              <p className="mb-3 text-xs font-bold uppercase tracking-[0.16em] text-slate-400">En qué se usan los lugares del mes</p>
+              <p className="mb-3 text-xs font-bold uppercase tracking-[0.16em] text-slate-500">En qué se usan los lugares del mes</p>
               <MonthComposition breakdown={breakdown} capacity={monthCapacity} reserved={monthReserved} free={monthFree} />
               <HowCalculated text={[definitions.occupancy, definitions.reserved].filter(Boolean).join(' ')} />
             </div>
@@ -615,7 +615,7 @@ const CapacityPage = () => {
               <span className="rounded-xl bg-teal-50 p-2 text-teal-600"><Sparkles size={18} aria-hidden="true" /></span>
               <h2 className="text-lg font-black text-slate-900">Lectura rápida</h2>
             </div>
-            <p className="mt-1 text-sm font-medium text-slate-500">Lo importante del mes y qué conviene hacer.</p>
+            <p className="mt-1 text-sm font-medium text-slate-600">Lo importante del mes y qué conviene hacer.</p>
             <InsightList insights={operationalInsights} />
           </div>
         </section>
@@ -645,7 +645,7 @@ const CapacityPage = () => {
                 </button>
                 <div className="min-w-[150px] text-center">
                   <p className="text-sm font-black text-slate-900 tabular-nums">{formatWeekRange(selectedWeek)}</p>
-                  <p className="text-[11px] font-bold text-teal-700">
+                  <p className="text-xs font-bold text-teal-700">
                     {selectedWeek.isCurrent ? 'Semana actual' : selectedWeek.isFuture ? 'Agenda futura' : `Hace ${Math.abs(selectedWeek.offset)} sem.`}
                   </p>
                 </div>
@@ -672,7 +672,7 @@ const CapacityPage = () => {
           </SectionHeading>
 
           {!selectedWeek ? (
-            <p className="mt-6 rounded-2xl bg-slate-50 px-4 py-8 text-center text-sm font-semibold text-slate-400">Datos insuficientes.</p>
+            <p className="mt-6 rounded-2xl bg-slate-50 px-4 py-8 text-center text-sm font-semibold text-slate-500">Datos insuficientes.</p>
           ) : (
             <>
               <div className="mt-5 flex flex-wrap gap-2 text-xs font-bold">
@@ -695,10 +695,10 @@ const CapacityPage = () => {
                           key={day.dayOfWeek}
                           className={`flex flex-col rounded-2xl p-3 ring-1 ${isClosed ? 'bg-slate-50 ring-slate-200' : 'bg-white ring-slate-200'}`}
                         >
-                          <p className="text-xs font-black text-slate-500">
+                          <p className="text-xs font-black text-slate-600">
                             {dayLabels[day.dayOfWeek]}{day.date ? ` ${day.date.slice(8, 10)}/${day.date.slice(5, 7)}` : ''}
                           </p>
-                          <p className={`mt-1 text-xl font-black tabular-nums ${isClosed ? 'text-slate-400' : level.text}`}>
+                          <p className={`mt-1 text-xl font-black tabular-nums ${isClosed ? 'text-slate-500' : level.text}`}>
                             {isClosed ? 'Cerrado' : formatRate(day.occupancyRate)}
                           </p>
                           {!isClosed && (
@@ -706,7 +706,7 @@ const CapacityPage = () => {
                               <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-slate-100">
                                 <div className={`h-full rounded-full ${level.bar}`} style={{ width: `${clampPercent(day.occupancyRate)}%` }} />
                               </div>
-                              <p className="mt-2 text-[11px] font-semibold text-slate-500">
+                              <p className="mt-2 text-xs font-semibold text-slate-600">
                                 {formatCount(day.patients)} {day.patients === 1 ? 'paciente' : 'pacientes'}
                               </p>
                             </>
@@ -715,11 +715,11 @@ const CapacityPage = () => {
                       );
                     })}
                   </div>
-                  <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-[11px] font-semibold text-slate-500" aria-label="Referencias de ocupación">
+                  <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-xs font-semibold text-slate-600" aria-label="Referencias de ocupación">
                     {LOAD_LEGEND.map((item) => (
                       <span key={item.label} className="inline-flex items-center gap-1.5">
                         <span className={`h-2 w-4 rounded-full ${item.bar}`} aria-hidden="true" />
-                        {item.label} <span className="text-slate-400">{item.range}</span>
+                        {item.label} <span className="text-slate-500">{item.range}</span>
                       </span>
                     ))}
                   </div>
@@ -727,11 +727,11 @@ const CapacityPage = () => {
 
                 <div className="rounded-2xl bg-slate-50 p-4">
                   <p className="text-sm font-black text-slate-900">Franjas más ocupadas</p>
-                  <p className="text-xs font-medium text-slate-500">
+                  <p className="text-xs font-medium text-slate-600">
                     Cada franja dura {slotMinutes} min y tiene {formatCount(capacity?.config?.capacityPerSlot)} lugares.
                   </p>
                   {(selectedWeek.topSlots || []).length === 0 ? (
-                    <p className="mt-3 text-sm font-semibold text-slate-400">Sin turnos citados esta semana.</p>
+                    <p className="mt-3 text-sm font-semibold text-slate-500">Sin turnos citados esta semana.</p>
                   ) : (
                     <ul className="mt-3 space-y-3">
                       {selectedWeek.topSlots.map((slot) => {
@@ -782,7 +782,7 @@ const CapacityPage = () => {
                   onClick={() => setHistoryView(option.key)}
                   className={`rounded-lg px-3 py-2 text-xs font-bold transition ${historyView === option.key
                     ? 'bg-white text-slate-900 shadow-sm'
-                    : 'text-slate-500 hover:text-slate-800'
+                    : 'text-slate-600 hover:text-slate-800'
                   }`}
                 >
                   {option.label}
@@ -824,7 +824,7 @@ const CapacityPage = () => {
                 </ComposedChart>
               </ChartSurface>
             ) : (
-              <div className="rounded-2xl border border-dashed border-slate-200 bg-slate-50 px-6 py-10 text-center text-sm font-semibold text-slate-400">
+              <div className="rounded-2xl border border-dashed border-slate-200 bg-slate-50 px-6 py-10 text-center text-sm font-semibold text-slate-500">
                 No hay meses con actividad suficiente.
               </div>
             )}
@@ -835,14 +835,14 @@ const CapacityPage = () => {
               <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-4 py-3">
                 <span>
                   <span className="block text-sm font-black text-slate-900">Detalle mensual</span>
-                  <span className="block text-xs font-medium text-slate-500">Tabla mes por mes desde el primer mes con turnos.</span>
+                  <span className="block text-xs font-medium text-slate-600">Tabla mes por mes desde el primer mes con turnos.</span>
                 </span>
-                <ChevronDown size={18} className="shrink-0 text-slate-400 transition group-open:rotate-180" aria-hidden="true" />
+                <ChevronDown size={18} className="shrink-0 text-slate-500 transition group-open:rotate-180" aria-hidden="true" />
               </summary>
               <div className="overflow-x-auto border-t border-slate-100">
                 <table className="min-w-full text-left text-sm">
                   <caption className="sr-only">Detalle mensual de capacidad y ocupación</caption>
-                  <thead className="text-[11px] font-bold uppercase tracking-[0.12em] text-slate-400">
+                  <thead className="text-xs font-bold uppercase tracking-[0.12em] text-slate-500">
                     <tr>
                       <th scope="col" className="px-4 py-3">Mes</th>
                       <th scope="col" className="px-4 py-3 text-right">Capacidad</th>
@@ -856,7 +856,7 @@ const CapacityPage = () => {
                       <tr key={row.monthKey} className={row.isCurrentMonth ? 'bg-amber-50/60' : ''}>
                         <th scope="row" className="whitespace-nowrap px-4 py-3 font-bold capitalize text-slate-800">
                           {row.label || row.month}
-                          {row.isCurrentMonth && <span className="ml-2 rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-black normal-case text-amber-800">en curso</span>}
+                          {row.isCurrentMonth && <span className="ml-2 rounded-full bg-amber-100 px-2 py-0.5 text-xs font-black normal-case text-amber-800">en curso</span>}
                         </th>
                         <td className="px-4 py-3 text-right font-semibold tabular-nums text-slate-600">{formatNumber(row.capacity)}</td>
                         <td className="px-4 py-3 text-right font-semibold tabular-nums text-slate-600">{formatCount(row.occupiedCount)}</td>
@@ -874,8 +874,8 @@ const CapacityPage = () => {
         {/* Decisiones */}
         <section aria-label="Decisiones de equipo">
           <div className="mb-3 flex items-center gap-2">
-            <Info size={16} className="text-slate-400" aria-hidden="true" />
-            <p className="text-sm font-semibold text-slate-500">¿Hace falta sumar gente? Lo que dicen los datos.</p>
+            <Info size={16} className="text-slate-500" aria-hidden="true" />
+            <p className="text-sm font-semibold text-slate-600">¿Hace falta sumar gente? Lo que dicen los datos.</p>
           </div>
           <div className="grid gap-6 lg:grid-cols-2">
             <DecisionCard
@@ -901,11 +901,11 @@ const CapacityPage = () => {
         {/* Profesionales */}
         <section className={`${cardClassName} p-5 sm:p-6`}>
           <SectionHeading eyebrow="Por profesional" title="Ocupación de cada kinesiólogo">
-            <Stethoscope className="hidden text-slate-300 sm:block" size={24} aria-hidden="true" />
+            <Stethoscope className="hidden text-slate-400 sm:block" size={24} aria-hidden="true" />
           </SectionHeading>
 
           {(capacity?.professionals || []).length === 0 ? (
-            <div className="mt-5 rounded-2xl border border-dashed border-slate-200 bg-slate-50 px-6 py-10 text-center text-sm font-semibold text-slate-400">
+            <div className="mt-5 rounded-2xl border border-dashed border-slate-200 bg-slate-50 px-6 py-10 text-center text-sm font-semibold text-slate-500">
               No hay profesionales activos con datos de agenda.
             </div>
           ) : (
@@ -931,7 +931,7 @@ const CapacityPage = () => {
                         </span>
                         <div className="min-w-0">
                           <h3 className="truncate text-base font-black text-slate-900">{professional.fullName}</h3>
-                          <p className="text-xs font-semibold text-slate-500">{formatNumber(professional.availableHoursWeekly)} horas por semana</p>
+                          <p className="text-xs font-semibold text-slate-600">{formatNumber(professional.availableHoursWeekly)} horas por semana</p>
                         </div>
                       </div>
                       <span className={`shrink-0 rounded-full px-3 py-1 text-xs font-black ring-1 ${levelTone.pill}`}>
@@ -941,7 +941,7 @@ const CapacityPage = () => {
 
                     <div className="mt-4">
                       <div className="flex items-baseline justify-between text-sm">
-                        <span className="font-semibold text-slate-500">Ocupación</span>
+                        <span className="font-semibold text-slate-600">Ocupación</span>
                         <span className={`font-black tabular-nums ${levelTone.text}`}>{formatRate(professional.occupancyRate)}</span>
                       </div>
                       <div className="mt-1.5 h-2 w-full overflow-hidden rounded-full bg-slate-100">
@@ -956,7 +956,7 @@ const CapacityPage = () => {
                         ['Asistidos', formatCount(professional.completedCount), 'text-teal-700'],
                       ].map(([label, value, className]) => (
                         <div key={label} className="rounded-xl bg-slate-50 px-2 py-2.5">
-                          <dt className="text-[10px] font-bold uppercase tracking-wide text-slate-400">{label}</dt>
+                          <dt className="text-xs font-bold uppercase tracking-wide text-slate-500">{label}</dt>
                           <dd className={`mt-0.5 text-lg font-black tabular-nums ${className}`}>{value}</dd>
                         </div>
                       ))}
@@ -965,13 +965,13 @@ const CapacityPage = () => {
                     {schedule.length > 0 ? (
                       <div className="mt-4 flex flex-wrap gap-1.5">
                         {schedule.map((item) => (
-                          <span key={`${item.dayOfWeek}-${item.startTime}`} className="rounded-lg bg-slate-100 px-2 py-1 text-[11px] font-semibold text-slate-600">
+                          <span key={`${item.dayOfWeek}-${item.startTime}`} className="rounded-lg bg-slate-100 px-2 py-1 text-xs font-semibold text-slate-600">
                             <span className="font-black text-slate-800">{dayLabels[item.dayOfWeek] || item.dayOfWeek}</span> {item.startTime}–{item.endTime}
                           </span>
                         ))}
                       </div>
                     ) : (
-                      <p className="mt-4 text-xs font-semibold text-slate-400">Sin horario configurado</p>
+                      <p className="mt-4 text-xs font-semibold text-slate-500">Sin horario configurado</p>
                     )}
                   </article>
                 );

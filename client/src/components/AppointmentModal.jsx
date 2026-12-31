@@ -13,7 +13,6 @@ import IomaAffiliateBadge from './patients/IomaAffiliateBadge';
 import AppointmentCycleHistory, { SessionTokenField } from './agenda/AppointmentCycleHistory';
 import { useAppointmentForm } from '../hooks/useAppointmentForm';
 import { getCoverageLabel, isParticularCoverage } from '../utils/coverage';
-import { getAuthenticatedFileUrl } from '../services/fileUrl';
 import { calculateAge } from '../utils/documents/printDocument';
 
 const WEEK_DAYS = [
@@ -65,9 +64,9 @@ const CLINICAL_CONDITIONS = [
 
 const SectionHeader = ({ title, description }) => (
   <div className="space-y-1">
-    <p className="text-[10px] font-black uppercase tracking-[0.24em] text-slate-400">{title}</p>
+    <p className="text-xs font-black uppercase tracking-[0.24em] text-slate-500">{title}</p>
     {description && (
-      <p className="text-sm font-medium text-slate-500">{description}</p>
+      <p className="text-sm font-medium text-slate-600">{description}</p>
     )}
   </div>
 );
@@ -76,12 +75,12 @@ const SectionHeader = ({ title, description }) => (
 const FormSection = ({ step, title, description, children }) => (
   <section aria-label={title} className="space-y-4 rounded-[1.6rem] border border-slate-200 bg-white p-4 shadow-sm sm:p-5">
     <div className="flex items-start gap-3 border-b border-slate-100 pb-3">
-      <span className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-teal-600 text-[11px] font-black text-white">
+      <span className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-teal-600 text-xs font-black text-white">
         {step}
       </span>
       <div className="min-w-0">
         <h3 className="text-sm font-black uppercase tracking-wide text-slate-700">{title}</h3>
-        {description && <p className="mt-0.5 text-xs font-medium text-slate-500">{description}</p>}
+        {description && <p className="mt-0.5 text-xs font-medium text-slate-600">{description}</p>}
       </div>
     </div>
     {children}
@@ -122,16 +121,12 @@ const AppointmentModal = ({ isOpen, onClose, onSave, onDelete, onRefresh, select
     manualDraft,
     obrasSociales,
     setDocumentsChecklist,
-    authorizationNumber,
-    setAuthorizationNumber,
-    authorizationFileUrl,
     paidInAdvance,
     setPaidInAdvance,
     treatmentAbandoned,
     setTreatmentAbandoned,
     sessionToken,
     setSessionToken,
-    uploadingAuthorization,
     selectedObraSocial,
     selectedCoverageValue,
     projectedSessions,
@@ -145,7 +140,6 @@ const AppointmentModal = ({ isOpen, onClose, onSave, onDelete, onRefresh, select
     handleGenerateAdditionalSessions,
     handleOpenTicket,
     handlePrintModalClose,
-    handleAuthorizationFileUpload,
     handlePatientDocumentUpload,
     handlePatientDocumentRemove,
     uploadingDocumentField,
@@ -187,13 +181,13 @@ const AppointmentModal = ({ isOpen, onClose, onSave, onDelete, onRefresh, select
                     <button
                       type="button"
                       onClick={() => setIsFirstSession(true)}
-                      className="inline-flex min-h-11 items-center gap-1 rounded-xl border border-rose-100 bg-rose-50 px-3 py-2 text-[10px] font-black uppercase transition-all hover:bg-rose-100"
+                      className="inline-flex min-h-11 items-center gap-1 rounded-xl border border-rose-100 bg-rose-50 px-3 py-2 text-xs font-black uppercase transition-all hover:bg-rose-100"
                     >
                       <Flag size={9} fill="currentColor" /> Reiniciar Ciclo (Sesión 1)
                     </button>
                   )}
                   {isEditMode && isFirstSession && !isPendingCycleReset && (
-                    <span className="inline-flex min-h-11 items-center gap-1 rounded-xl border border-teal-100 bg-teal-50 px-3 py-2 text-[10px] font-black uppercase text-teal-600 anima-pulse">
+                    <span className="inline-flex min-h-11 items-center gap-1 rounded-xl border border-teal-100 bg-teal-50 px-3 py-2 text-xs font-black uppercase text-teal-600 anima-pulse">
                       <Check size={10} /> Inicio de Ciclo
                     </span>
                   )}
@@ -201,13 +195,13 @@ const AppointmentModal = ({ isOpen, onClose, onSave, onDelete, onRefresh, select
                     <button
                       type="button"
                       onClick={() => setIsFirstSession(false)}
-                      className="inline-flex min-h-11 items-center gap-1 rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-[10px] font-black uppercase text-amber-700 transition-all hover:bg-amber-100"
+                      className="inline-flex min-h-11 items-center gap-1 rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-xs font-black uppercase text-amber-700 transition-all hover:bg-amber-100"
                     >
                       <X size={10} /> Deshacer reinicio
                     </button>
                   )}
                   {paidInAdvance && (
-                    <span className="inline-flex min-h-11 items-center gap-1 rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2 text-[10px] font-black uppercase text-emerald-700">
+                    <span className="inline-flex min-h-11 items-center gap-1 rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs font-black uppercase text-emerald-700">
                       <Banknote size={10} /> Pago adelantado
                     </span>
                   )}
@@ -227,9 +221,9 @@ const AppointmentModal = ({ isOpen, onClose, onSave, onDelete, onRefresh, select
                         type="button"
                         aria-pressed={status === item.value}
                         onClick={() => setStatus(item.value)}
-                        className={`min-h-11 rounded-2xl border px-3 py-3 text-[10px] font-black uppercase transition-all ${status === item.value
+                        className={`min-h-11 rounded-2xl border px-3 py-3 text-xs font-black uppercase transition-all ${status === item.value
                             ? item.classes
-                            : 'bg-white text-slate-400 border-slate-200 hover:border-slate-300'
+                            : 'bg-white text-slate-500 border-slate-200 hover:border-slate-300'
                           }`}
                       >
                         {item.label}
@@ -247,19 +241,19 @@ const AppointmentModal = ({ isOpen, onClose, onSave, onDelete, onRefresh, select
               >
                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
                   <div className="rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3">
-                    <p className="text-[9px] font-black uppercase tracking-widest text-slate-400">Fecha del turno</p>
+                    <p className="text-xs font-black uppercase tracking-widest text-slate-500">Fecha del turno</p>
                     <p className="mt-1 text-sm font-black capitalize text-slate-700">
                       {modalDate ? format(new Date(`${modalDate}T12:00:00`), "eeee dd 'de' MMMM", { locale: es }) : '—'}
                     </p>
                   </div>
                   <div className="rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3">
-                    <p className="text-[9px] font-black uppercase tracking-widest text-slate-400">Profesional</p>
+                    <p className="text-xs font-black uppercase tracking-widest text-slate-500">Profesional</p>
                     <p className="mt-1 text-sm font-black text-teal-700">
                       {isEditMode ? appointment?.professional?.fullName : professional?.fullName || 'Profesional no seleccionado'}
                     </p>
                   </div>
                   <div className="rounded-2xl border border-teal-100 bg-teal-50 px-4 py-3">
-                    <p className="text-[9px] font-black uppercase tracking-widest text-teal-500">Horario</p>
+                    <p className="text-xs font-black uppercase tracking-widest text-teal-500">Horario</p>
                     <p className="mt-1 text-xl font-black leading-none text-teal-600">{modalTime}</p>
                   </div>
                 </div>
@@ -302,7 +296,7 @@ const AppointmentModal = ({ isOpen, onClose, onSave, onDelete, onRefresh, select
                     <span className="flex items-center justify-between gap-2">
                       <span className={formLabelClass}>Fecha de Nacimiento</span>
                       {patientAge && (
-                        <span className="rounded-lg bg-teal-50 px-2 py-0.5 text-[10px] font-black uppercase text-teal-700">
+                        <span className="rounded-lg bg-teal-50 px-2 py-0.5 text-xs font-black uppercase text-teal-700">
                           {patientAge} años
                         </span>
                       )}
@@ -363,8 +357,8 @@ const AppointmentModal = ({ isOpen, onClose, onSave, onDelete, onRefresh, select
                   <div className="rounded-2xl border border-slate-200 bg-slate-50 px-4 py-2.5">
                     <div className="flex items-center justify-between gap-3">
                       <div className="min-w-0">
-                        <p className="text-[9px] font-black text-slate-400 uppercase tracking-widest">Tratamiento Particular</p>
-                        <p className="mt-1 text-[11px] font-semibold text-slate-500">
+                        <p className="text-xs font-black text-slate-500 uppercase tracking-widest">Tratamiento Particular</p>
+                        <p className="mt-1 text-xs font-semibold text-slate-600">
                           {patientData.treatAsParticular
                             ? `Se tomará como ${getCoverageLabel(patientData.healthInsurance, true)}`
                             : 'Usa la cobertura cargada'}
@@ -390,16 +384,16 @@ const AppointmentModal = ({ isOpen, onClose, onSave, onDelete, onRefresh, select
                             treatAsParticular: false,
                           };
                         })}
-                        className={`inline-flex min-h-11 shrink-0 items-center rounded-2xl px-4 py-2 text-[10px] font-black uppercase tracking-widest transition-all ${patientData.treatAsParticular
+                        className={`inline-flex min-h-11 shrink-0 items-center rounded-2xl px-4 py-2 text-xs font-black uppercase tracking-widest transition-all ${patientData.treatAsParticular
                             ? 'bg-blue-600 text-white shadow-md hover:bg-blue-700'
-                            : 'bg-white text-slate-500 border border-slate-200 hover:border-blue-300 hover:text-blue-700'
+                            : 'bg-white text-slate-600 border border-slate-200 hover:border-blue-300 hover:text-blue-700'
                           }`}
                       >
                         {patientData.treatAsParticular ? 'Activo' : 'Desactivado'}
                       </button>
                     </div>
                     {!!patientData.healthInsurance?.trim() && !isParticularCoverage(patientData.healthInsurance) && (
-                      <p className="mt-2 text-[10px] font-bold uppercase tracking-wide text-slate-400">
+                      <p className="mt-2 text-xs font-bold uppercase tracking-wide text-slate-500">
                         Cobertura original: {getCoverageLabel(patientData.healthInsurance)}
                       </p>
                     )}
@@ -410,7 +404,7 @@ const AppointmentModal = ({ isOpen, onClose, onSave, onDelete, onRefresh, select
                   <div className="rounded-2xl border border-amber-200 bg-amber-50 px-4 py-4">
                     <div className="flex items-start gap-3">
                       <div className="flex-1">
-                        <p className="text-[11px] font-black uppercase tracking-wide text-amber-800">
+                        <p className="text-xs font-black uppercase tracking-wide text-amber-800">
                           Esta obra social se encuentra inactiva o sin convenio vigente.
                         </p>
                       </div>
@@ -423,7 +417,7 @@ const AppointmentModal = ({ isOpen, onClose, onSave, onDelete, onRefresh, select
                           }));
                           setDocumentsChecklist({ documents: [], additionalInfo: '' });
                         }}
-                        className="inline-flex min-h-11 shrink-0 items-center rounded-xl bg-amber-600 px-3 py-2 text-[10px] font-black uppercase tracking-wider text-white shadow-sm transition-all hover:bg-amber-700"
+                        className="inline-flex min-h-11 shrink-0 items-center rounded-xl bg-amber-600 px-3 py-2 text-xs font-black uppercase tracking-wider text-white shadow-sm transition-all hover:bg-amber-700"
                       >
                         Atender Particular
                       </button>
@@ -431,30 +425,6 @@ const AppointmentModal = ({ isOpen, onClose, onSave, onDelete, onRefresh, select
                   </div>
                 )}
 
-                {!!selectedObraSocial?.requiresAuthorization && !patientData.treatAsParticular && (
-                  <div className="rounded-2xl border border-amber-200 bg-amber-50 px-4 py-4">
-                    <p className="text-[9px] font-black uppercase tracking-[0.22em] text-amber-700">Autorización requerida</p>
-                    <div className="mt-3 grid gap-3 sm:grid-cols-[1fr_auto]">
-                      <input
-                        type="text"
-                        aria-label="Número de autorización"
-                        placeholder="Número de autorización"
-                        value={authorizationNumber}
-                        onChange={(event) => setAuthorizationNumber(event.target.value)}
-                        className="min-h-11 rounded-2xl border border-amber-200 bg-white px-4 py-3 text-sm font-semibold outline-none focus:ring-2 focus:ring-amber-200"
-                      />
-                      <label className="inline-flex min-h-11 cursor-pointer items-center justify-center rounded-2xl border border-amber-200 bg-white px-4 py-2 text-xs font-black uppercase text-amber-700">
-                        {uploadingAuthorization ? 'Subiendo...' : 'Subir PDF / imagen'}
-                        <input type="file" className="hidden" accept="image/*,.pdf" onChange={handleAuthorizationFileUpload} />
-                      </label>
-                    </div>
-                    {authorizationFileUrl && (
-                      <a href={getAuthenticatedFileUrl(authorizationFileUrl)} target="_blank" rel="noreferrer" className="mt-3 inline-flex text-xs font-bold text-amber-700 underline">
-                        Ver autorización adjunta
-                      </a>
-                    )}
-                  </div>
-                )}
               </FormSection>
 
               {/* BLOQUE 3 — FICHA DEL PACIENTE */}
@@ -479,8 +449,8 @@ const AppointmentModal = ({ isOpen, onClose, onSave, onDelete, onRefresh, select
                   <div className="rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-3">
                     <div className="flex items-center justify-between gap-3">
                       <div className="min-w-0">
-                        <p className="text-[9px] font-black text-emerald-700 uppercase tracking-widest">Sesión pagada por adelantado</p>
-                        <p className="mt-1 text-[11px] font-semibold text-emerald-700/80">
+                        <p className="text-xs font-black text-emerald-700 uppercase tracking-widest">Sesión pagada por adelantado</p>
+                        <p className="mt-1 text-xs font-semibold text-emerald-700/80">
                           {isEditMode
                             ? 'Marcá este turno si ya quedó cobrado.'
                             : 'Si generás varias sesiones, se marca solo el primer turno.'}
@@ -489,7 +459,7 @@ const AppointmentModal = ({ isOpen, onClose, onSave, onDelete, onRefresh, select
                       <button
                         type="button"
                         onClick={() => setPaidInAdvance((current) => !current)}
-                        className={`inline-flex min-h-11 shrink-0 items-center rounded-2xl px-4 py-2 text-[10px] font-black uppercase tracking-widest transition-all ${
+                        className={`inline-flex min-h-11 shrink-0 items-center rounded-2xl px-4 py-2 text-xs font-black uppercase tracking-widest transition-all ${
                           paidInAdvance
                             ? 'bg-emerald-600 text-white shadow-md hover:bg-emerald-700'
                             : 'bg-white text-emerald-700 border border-emerald-200 hover:border-emerald-300'
@@ -501,7 +471,7 @@ const AppointmentModal = ({ isOpen, onClose, onSave, onDelete, onRefresh, select
                   </div>
 
                   <div className="flex flex-col gap-2 rounded-2xl border border-orange-200 bg-orange-50 px-4 py-3">
-                    <label htmlFor="appointment-session-token" className="text-[9px] font-black text-orange-700 uppercase tracking-widest ml-1">Token de Sesión (Obra Social)</label>
+                    <label htmlFor="appointment-session-token" className="text-xs font-black text-orange-700 uppercase tracking-widest ml-1">Token de Sesión (Obra Social)</label>
                     <input
                       id="appointment-session-token"
                       type="text"
@@ -519,8 +489,8 @@ const AppointmentModal = ({ isOpen, onClose, onSave, onDelete, onRefresh, select
                     <div className={`rounded-2xl border px-4 py-3 ${treatmentAbandoned ? 'border-amber-400 bg-yellow-100' : 'border-slate-200 bg-white'}`}>
                       <div className="flex items-center justify-between gap-3">
                         <div className="min-w-0">
-                          <p className="text-[9px] font-black uppercase tracking-widest text-amber-800">Paciente abandonó tratamiento</p>
-                          <p className="mt-1 text-[11px] font-semibold text-slate-600">
+                          <p className="text-xs font-black uppercase tracking-widest text-amber-800">Paciente abandonó tratamiento</p>
+                          <p className="mt-1 text-xs font-semibold text-slate-600">
                             Marcalo en la última sesión a la que vino. En la historia clínica aparece
                             {' '}<b>PACIENTE ABANDONA TRATAMIENTO EN LA SESIÓN {appointment?.sessionNumber || 'X'}</b>.
                           </p>
@@ -530,10 +500,10 @@ const AppointmentModal = ({ isOpen, onClose, onSave, onDelete, onRefresh, select
                           aria-pressed={treatmentAbandoned}
                           aria-label="Paciente abandonó tratamiento"
                           onClick={() => setTreatmentAbandoned((current) => !current)}
-                          className={`inline-flex min-h-11 shrink-0 items-center rounded-2xl px-4 py-2 text-[10px] font-black uppercase tracking-widest transition-all ${
+                          className={`inline-flex min-h-11 shrink-0 items-center rounded-2xl px-4 py-2 text-xs font-black uppercase tracking-widest transition-all ${
                             treatmentAbandoned
                               ? 'bg-amber-500 text-white shadow-md hover:bg-amber-600'
-                              : 'border border-slate-200 bg-white text-slate-500 hover:border-amber-300 hover:text-amber-700'
+                              : 'border border-slate-200 bg-white text-slate-600 hover:border-amber-300 hover:text-amber-700'
                           }`}
                         >
                           {treatmentAbandoned ? 'Marcado' : 'Sin marcar'}
@@ -548,12 +518,12 @@ const AppointmentModal = ({ isOpen, onClose, onSave, onDelete, onRefresh, select
                         onChange={e => setIsFirstSession(e.target.checked)}
                         className="w-4 h-4 accent-teal-600"
                       />
-                      <label htmlFor="isFirstSession" className="text-[10px] font-black uppercase text-teal-700 cursor-pointer">
+                      <label htmlFor="isFirstSession" className="text-xs font-black uppercase text-teal-700 cursor-pointer">
                         Marcar como Sesión de Ingreso (Reinicia contador)
                       </label>
                     </div>
                     {hasSessionBoundaryChange && (
-                      <div className={`flex items-start gap-2 rounded-2xl border px-3 py-3 text-[10px] font-black ${
+                      <div className={`flex items-start gap-2 rounded-2xl border px-3 py-3 text-xs font-black ${
                         isPendingCycleReset
                           ? 'border-amber-200 bg-amber-50 text-amber-800'
                           : 'border-rose-200 bg-rose-50 text-rose-700'
@@ -578,8 +548,8 @@ const AppointmentModal = ({ isOpen, onClose, onSave, onDelete, onRefresh, select
                       onChange={(event) => setIsFirstSession(event.target.checked)}
                     />
                     <span>
-                      <span className="block text-[10px] font-black uppercase text-teal-700">Iniciar ciclo nuevo (sesión 1)</span>
-                      <span className="mt-1 block text-[11px] font-semibold text-teal-700/80">
+                      <span className="block text-xs font-black uppercase text-teal-700">Iniciar ciclo nuevo (sesión 1)</span>
+                      <span className="mt-1 block text-xs font-semibold text-teal-700/80">
                         Si el paciente había dejado, el ciclo anterior se corta y queda registrado en cuántas sesiones quedó.
                         Desmarcalo solo si estos turnos continúan el ciclo que está en curso.
                       </span>
@@ -597,7 +567,7 @@ const AppointmentModal = ({ isOpen, onClose, onSave, onDelete, onRefresh, select
                             key={day.value}
                             type="button"
                             onClick={() => setSelectedDays(prev => prev.includes(day.value) ? prev.filter(d => d !== day.value) : [...prev, day.value])}
-                            className={`inline-flex min-h-11 w-full items-center justify-center rounded-xl px-2 py-3 text-[10px] font-black leading-none transition-all ${selectedDays.includes(day.value) ? 'bg-teal-600 text-white shadow-md' : 'bg-slate-100 text-slate-400'}`}
+                            className={`inline-flex min-h-11 w-full items-center justify-center rounded-xl px-2 py-3 text-xs font-black leading-none transition-all ${selectedDays.includes(day.value) ? 'bg-teal-600 text-white shadow-md' : 'bg-slate-100 text-slate-500'}`}
                           >
                             {day.label}
                           </button>
@@ -613,7 +583,7 @@ const AppointmentModal = ({ isOpen, onClose, onSave, onDelete, onRefresh, select
                             type="button"
                             onClick={handleGenerateAdditionalSessions}
                             disabled={loading}
-                            className="min-h-11 rounded-xl bg-teal-100 px-4 py-2 text-[10px] font-black uppercase text-teal-700 transition-all hover:bg-teal-200"
+                            className="min-h-11 rounded-xl bg-teal-100 px-4 py-2 text-xs font-black uppercase text-teal-700 transition-all hover:bg-teal-200"
                           >
                             Generar
                           </button>
@@ -654,7 +624,7 @@ const AppointmentModal = ({ isOpen, onClose, onSave, onDelete, onRefresh, select
                           className={`flex min-h-11 cursor-pointer items-center gap-2 rounded-2xl border px-3 py-2 transition-all ${checked ? item.activeClasses : 'border-slate-200 bg-white hover:border-slate-300'}`}
                         >
                           <input type="checkbox" className={`${item.color} h-4 w-4 shrink-0`} checked={checked} onChange={e => setPatientData({ ...patientData, [item.key]: e.target.checked })} />
-                          <span className={`text-[10px] font-black uppercase leading-tight ${checked ? 'text-slate-800' : 'text-slate-400'}`}>{item.label}</span>
+                          <span className={`text-xs font-black uppercase leading-tight ${checked ? 'text-slate-800' : 'text-slate-500'}`}>{item.label}</span>
                         </label>
                       );
                     })}
@@ -687,7 +657,7 @@ const AppointmentModal = ({ isOpen, onClose, onSave, onDelete, onRefresh, select
                 />
               </div>
               <div className="flex flex-col gap-3 sm:flex-row">
-                <button onClick={onClose} className="inline-flex min-h-11 flex-1 items-center justify-center rounded-3xl border border-slate-200 py-4 text-xs font-black uppercase tracking-widest text-slate-400 transition hover:border-slate-300 hover:text-slate-600">Cancelar</button>
+                <button onClick={onClose} className="inline-flex min-h-11 flex-1 items-center justify-center rounded-3xl border border-slate-200 py-4 text-xs font-black uppercase tracking-widest text-slate-500 transition hover:border-slate-300 hover:text-slate-600">Cancelar</button>
                 <button onClick={handleAction} disabled={loading} className="inline-flex min-h-11 flex-[2] items-center justify-center gap-2 rounded-3xl bg-teal-600 py-4 text-xs font-black uppercase tracking-widest text-white shadow-xl transition-all hover:bg-teal-700">
                   {loading ? <Loader2 className="animate-spin" size={18} /> : (isEditMode ? 'Guardar Cambios' : 'Confirmar y Agendar')}
                 </button>
@@ -695,8 +665,8 @@ const AppointmentModal = ({ isOpen, onClose, onSave, onDelete, onRefresh, select
 
               {isEditMode && (
                 <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
-                  <button onClick={() => handleDelete('single')} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-2xl border border-red-100 bg-red-50 px-4 py-3 text-[10px] font-black uppercase text-red-600 transition hover:bg-red-100"><Trash2 size={14} /> Solo hoy</button>
-                  <button onClick={() => handleDelete('future')} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-2xl bg-red-600 px-4 py-3 text-[10px] font-black uppercase text-white shadow-md transition hover:bg-red-700"><Trash2 size={14} /> Sesiones futuras</button>
+                  <button onClick={() => handleDelete('single')} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-2xl border border-red-100 bg-red-50 px-4 py-3 text-xs font-black uppercase text-red-600 transition hover:bg-red-100"><Trash2 size={14} /> Solo hoy</button>
+                  <button onClick={() => handleDelete('future')} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-2xl bg-red-600 px-4 py-3 text-xs font-black uppercase text-white shadow-md transition hover:bg-red-700"><Trash2 size={14} /> Sesiones futuras</button>
                 </div>
               )}
             </div>
@@ -705,7 +675,7 @@ const AppointmentModal = ({ isOpen, onClose, onSave, onDelete, onRefresh, select
 
         {/* COLUMNA DERECHA: SESIONES */}
         <div className="flex w-full flex-col border-t border-slate-100 bg-slate-50 p-4 sm:p-6 md:w-80 md:border-l md:border-t-0 lg:p-8">
-          <h3 className="mb-6 flex items-center justify-between border-b border-slate-200 pb-2 text-[11px] font-black uppercase tracking-widest text-slate-400">
+          <h3 className="mb-6 flex items-center justify-between border-b border-slate-200 pb-2 text-xs font-black uppercase tracking-widest text-slate-500">
             <div className="flex items-center gap-2">
               <CalendarIcon size={14} className="text-teal-500" />
               {isEditMode
@@ -729,17 +699,17 @@ const AppointmentModal = ({ isOpen, onClose, onSave, onDelete, onRefresh, select
 
           {isAddingManualSession && (
             <div className="mb-4 bg-teal-50/50 p-3 rounded-xl border border-teal-100 space-y-3 animate-in fade-in slide-in-from-top-2">
-              <p className="text-[9px] font-black text-teal-600 uppercase tracking-widest">Nueva sesión individual</p>
+              <p className="text-xs font-black text-teal-600 uppercase tracking-widest">Nueva sesión individual</p>
               <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
                 <input
                   type="date"
-                  className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-[11px] font-bold text-slate-700 outline-none focus:ring-2 ring-teal-500"
+                  className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-bold text-slate-700 outline-none focus:ring-2 ring-teal-500"
                   value={manualDraft.date}
                   onChange={(e) => setManualDraft(prev => ({ ...prev, date: e.target.value }))}
                 />
                 <input
                   type="time"
-                  className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-[11px] font-bold text-slate-700 outline-none focus:ring-2 ring-teal-500"
+                  className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-bold text-slate-700 outline-none focus:ring-2 ring-teal-500"
                   value={manualDraft.time}
                   onChange={(e) => setManualDraft(prev => ({ ...prev, time: e.target.value }))}
                 />
@@ -748,7 +718,7 @@ const AppointmentModal = ({ isOpen, onClose, onSave, onDelete, onRefresh, select
                 <button
                   type="button"
                   onClick={() => setIsAddingManualSession(false)}
-                  className="inline-flex min-h-11 items-center px-3 py-1.5 text-[10px] font-black uppercase text-slate-400 hover:text-slate-600"
+                  className="inline-flex min-h-11 items-center px-3 py-1.5 text-xs font-black uppercase text-slate-500 hover:text-slate-600"
                 >
                   Cancelar
                 </button>
@@ -756,7 +726,7 @@ const AppointmentModal = ({ isOpen, onClose, onSave, onDelete, onRefresh, select
                   type="button"
                   onClick={handleCreateIndividualSession}
                   disabled={loading}
-                  className="inline-flex min-h-11 items-center rounded-lg bg-teal-600 px-3 py-1.5 text-[10px] font-black uppercase text-white shadow-sm hover:bg-teal-700"
+                  className="inline-flex min-h-11 items-center rounded-lg bg-teal-600 px-3 py-1.5 text-xs font-black uppercase text-white shadow-sm hover:bg-teal-700"
                 >
                   Agendar
                 </button>
@@ -778,13 +748,13 @@ const AppointmentModal = ({ isOpen, onClose, onSave, onDelete, onRefresh, select
                       <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
                         <input
                           type="date"
-                          className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-[11px] font-bold text-slate-700 outline-none focus:ring-2 ring-teal-500"
+                          className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-bold text-slate-700 outline-none focus:ring-2 ring-teal-500"
                           value={futureDraft.date}
                           onChange={(e) => handleFutureAppointmentChange('date', e.target.value)}
                         />
                         <input
                           type="time"
-                          className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-[11px] font-bold text-slate-700 outline-none focus:ring-2 ring-teal-500"
+                          className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-bold text-slate-700 outline-none focus:ring-2 ring-teal-500"
                           value={futureDraft.time}
                           onChange={(e) => handleFutureAppointmentChange('time', e.target.value)}
                         />
@@ -794,7 +764,7 @@ const AppointmentModal = ({ isOpen, onClose, onSave, onDelete, onRefresh, select
                           type="button"
                           onClick={cancelEditingFutureAppointment}
                           disabled={savingFutureId === apt.id}
-                          className="inline-flex min-h-11 items-center gap-1 rounded-xl border border-slate-200 px-3 py-2 text-[10px] font-black uppercase text-slate-400 transition-all hover:border-slate-300"
+                          className="inline-flex min-h-11 items-center gap-1 rounded-xl border border-slate-200 px-3 py-2 text-xs font-black uppercase text-slate-500 transition-all hover:border-slate-300"
                         >
                           <X size={12} />
                           Cancelar
@@ -803,7 +773,7 @@ const AppointmentModal = ({ isOpen, onClose, onSave, onDelete, onRefresh, select
                           type="button"
                           onClick={() => handleFutureAppointmentSave(apt)}
                           disabled={savingFutureId === apt.id}
-                          className="inline-flex min-h-11 items-center gap-1 rounded-xl bg-teal-600 px-3 py-2 text-[10px] font-black uppercase text-white transition-all hover:bg-teal-700"
+                          className="inline-flex min-h-11 items-center gap-1 rounded-xl bg-teal-600 px-3 py-2 text-xs font-black uppercase text-white transition-all hover:bg-teal-700"
                         >
                           {savingFutureId === apt.id ? <Loader2 size={12} className="animate-spin" /> : <Check size={12} />}
                           Guardar
@@ -813,10 +783,10 @@ const AppointmentModal = ({ isOpen, onClose, onSave, onDelete, onRefresh, select
                   ) : (
                     <>
                       <div className="min-w-0">
-                        <p className="text-[9px] font-black uppercase tracking-widest text-slate-400">
+                        <p className="text-xs font-black uppercase tracking-widest text-slate-500">
                           Sesión {apt.isFirstSession ? 1 : displaySessionNumber} {apt.isFirstSession && <span className="text-teal-600 ml-1 font-black">(Ingreso)</span>}
                         </p>
-                        <span className="text-[11px] font-bold text-slate-700">{format(new Date(apt.date), "dd 'de' MMMM", { locale: es })}</span>
+                        <span className="text-xs font-bold text-slate-700">{format(new Date(apt.date), "dd 'de' MMMM", { locale: es })}</span>
                         {isEditMode && apt.id && (
                           <div className="mt-1.5">
                             <SessionTokenField
@@ -826,18 +796,18 @@ const AppointmentModal = ({ isOpen, onClose, onSave, onDelete, onRefresh, select
                           </div>
                         )}
                         {apt.paidInAdvance && (
-                          <p className="mt-1 text-[9px] font-black uppercase tracking-wider text-emerald-700">
+                          <p className="mt-1 text-xs font-black uppercase tracking-wider text-emerald-700">
                             Pago adelantado
                           </p>
                         )}
                       </div>
                       <div className="flex items-center gap-2">
-                        <span className="text-[10px] font-black text-teal-600 bg-teal-50 px-2 py-1 rounded-lg">{apt.time} hs</span>
+                        <span className="text-xs font-black text-teal-600 bg-teal-50 px-2 py-1 rounded-lg">{apt.time} hs</span>
                         {isEditMode && apt.id && (
                           <button
                             type="button"
                             onClick={() => startEditingFutureAppointment(apt)}
-                            className="inline-flex h-11 w-11 items-center justify-center rounded-lg border border-slate-200 text-slate-400 transition-all hover:border-teal-400 hover:text-teal-600"
+                            className="inline-flex h-11 w-11 items-center justify-center rounded-lg border border-slate-200 text-slate-500 transition-all hover:border-teal-400 hover:text-teal-600"
                             aria-label="Editar sesión futura"
                           >
                             <Pencil size={13} />
@@ -853,7 +823,7 @@ const AppointmentModal = ({ isOpen, onClose, onSave, onDelete, onRefresh, select
           <button
             onClick={handleOpenTicket}
             disabled={ticketLoading}
-            className="mt-6 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-2xl border-2 border-slate-200 bg-white py-4 text-[10px] font-black uppercase tracking-widest text-slate-500 shadow-sm transition-all hover:border-teal-500 hover:text-teal-600"
+            className="mt-6 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-2xl border-2 border-slate-200 bg-white py-4 text-xs font-black uppercase tracking-widest text-slate-600 shadow-sm transition-all hover:border-teal-500 hover:text-teal-600"
           >
             {ticketLoading ? <Loader2 size={16} className="animate-spin" /> : <Printer size={16} />}
             Vista Ticket

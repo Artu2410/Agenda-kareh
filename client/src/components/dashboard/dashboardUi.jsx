@@ -6,9 +6,9 @@ import { clampPercent } from './dashboardStyles';
 export const SectionHeading = ({ eyebrow, title, description, aside }) => (
   <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
     <div className="min-w-0">
-      {eyebrow && <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-teal-700">{eyebrow}</p>}
+      {eyebrow && <p className="text-xs font-bold uppercase tracking-[0.2em] text-teal-700">{eyebrow}</p>}
       <h2 className="mt-1 text-lg font-black tracking-tight text-slate-900 sm:text-xl">{title}</h2>
-      {description && <p className="mt-1 max-w-2xl text-sm font-medium text-slate-500">{description}</p>}
+      {description && <p className="mt-1 max-w-2xl text-sm font-medium text-slate-600">{description}</p>}
     </div>
     {aside}
   </div>
@@ -17,11 +17,11 @@ export const SectionHeading = ({ eyebrow, title, description, aside }) => (
 export const StatTile = ({ label, value, hint, icon, accent = 'bg-teal-50 text-teal-600', valueClassName = 'text-slate-900' }) => (
   <div className="flex flex-col rounded-2xl bg-slate-50 p-4 ring-1 ring-slate-200/70">
     <div className="flex items-center justify-between gap-2">
-      <p className="text-xs font-bold text-slate-500">{label}</p>
+      <p className="text-xs font-bold text-slate-600">{label}</p>
       {icon && <span className={`rounded-lg p-1.5 ${accent}`}>{React.createElement(icon, { size: 14, 'aria-hidden': true })}</span>}
     </div>
     <p className={`mt-2 text-2xl font-black tracking-tight tabular-nums ${valueClassName}`}>{value}</p>
-    {hint && <p className="mt-0.5 text-xs font-medium leading-snug text-slate-500">{hint}</p>}
+    {hint && <p className="mt-0.5 text-xs font-medium leading-snug text-slate-600">{hint}</p>}
   </div>
 );
 
@@ -33,7 +33,7 @@ export const RankBar = ({ label, value, valueLabel, max, barClassName = 'bg-teal
       <div className="flex items-baseline justify-between gap-3 text-sm">
         <span className="min-w-0 truncate font-semibold capitalize text-slate-700">
           {label}
-          {sublabel && <span className="ml-1.5 text-xs font-medium normal-case text-slate-400">{sublabel}</span>}
+          {sublabel && <span className="ml-1.5 text-xs font-medium normal-case text-slate-500">{sublabel}</span>}
         </span>
         <span className="shrink-0 font-black tabular-nums text-slate-900">{valueLabel ?? value}</span>
       </div>
@@ -70,7 +70,7 @@ export const StackedBar = ({ segments, total, ariaLabel }) => {
 };
 
 export const EmptyState = ({ children }) => (
-  <div className="rounded-2xl border border-dashed border-slate-200 bg-slate-50 px-6 py-10 text-center text-sm font-semibold text-slate-400">
+  <div className="rounded-2xl border border-dashed border-slate-200 bg-slate-50 px-6 py-10 text-center text-sm font-semibold text-slate-500">
     {children}
   </div>
 );

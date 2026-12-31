@@ -54,12 +54,12 @@ export default function ReleaseVersionBadge({ className = '' }) {
       role="status"
       aria-label={title}
       title={title}
-      className={`text-[10px] font-semibold uppercase tracking-[0.18em] text-slate-400 ${className}`.trim()}
+      className={`text-xs font-semibold uppercase tracking-[0.18em] text-slate-500 ${className}`.trim()}
     >
-      <span className="text-slate-500">UI</span> {clientInfo.version}
+      <span className="text-slate-600">UI</span> {clientInfo.version}
       {clientCommit ? ` · ${clientCommit}` : ''}
       {' · '}
-      <span className="text-slate-500">API</span> {runtimeLabel}
+      <span className="text-slate-600">API</span> {runtimeLabel}
       {runtimeCommit ? ` · ${runtimeCommit}` : ''}
     </div>
   );

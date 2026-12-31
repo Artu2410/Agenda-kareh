@@ -423,12 +423,12 @@ const SlotTimersPanel = ({ currentTime, appointments = [], agendaConfig = null }
                   <span className="text-[28px] leading-none">{timer.slotNumber}</span>
 
                   {timerMeta.label && (
-                    <span className="mt-2 text-[9px] font-black uppercase tracking-[0.16em] opacity-80">
+                    <span className="mt-2 text-xs font-black uppercase tracking-[0.16em] opacity-80">
                       {timerMeta.label}
                     </span>
                   )}
 
-                  <span className={`${!timerMeta.label ? 'mt-2' : ''} text-[11px] font-black leading-tight`}>
+                  <span className={`${!timerMeta.label ? 'mt-2' : ''} text-xs font-black leading-tight`}>
                     {timerMeta.value}
                   </span>
                 </button>

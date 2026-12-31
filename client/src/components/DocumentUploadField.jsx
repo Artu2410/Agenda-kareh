@@ -17,7 +17,7 @@ const isPdfUrl = (url = '') => /\.pdf(\?.*)?$/i.test(url);
 
 const ActionLabel = ({ children, disabled = false, tone = 'primary' }) => {
   const toneClass = disabled
-    ? 'cursor-not-allowed bg-slate-200 text-slate-500'
+    ? 'cursor-not-allowed bg-slate-200 text-slate-600'
     : tone === 'ghost'
       ? 'border border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
       : tone === 'success'
@@ -46,11 +46,11 @@ const DocumentUploadField = ({
     <div className="flex flex-col gap-4">
       <div className="flex flex-col gap-3 lg:flex-row lg:items-start lg:justify-between">
         <div className="min-w-0">
-          <p className="text-[10px] font-black uppercase tracking-[0.24em] text-slate-400">{label}</p>
+          <p className="text-xs font-black uppercase tracking-[0.24em] text-slate-500">{label}</p>
           <p className="mt-1 text-sm font-bold text-slate-700">
             {value ? 'Archivo disponible' : 'Todavía no hay archivo cargado'}
           </p>
-          <p className="mt-2 text-[11px] font-semibold text-slate-400">{helperText}</p>
+          <p className="mt-2 text-xs font-semibold text-slate-500">{helperText}</p>
         </div>
 
         <div className="flex flex-wrap gap-2 lg:max-w-[18rem] lg:justify-end">
@@ -128,13 +128,13 @@ const DocumentUploadField = ({
             <div className="absolute inset-0 flex items-center justify-center bg-slate-900/5 transition-all hover:bg-transparent">
               <div className="flex flex-col items-center gap-2 rounded-2xl bg-white/90 p-4 shadow-xl border border-white/20 backdrop-blur-sm">
                 <FileText size={24} className="text-rose-500" />
-                <span className="text-[10px] font-black uppercase tracking-widest text-slate-600">Vista Previa PDF</span>
+                <span className="text-xs font-black uppercase tracking-widest text-slate-600">Vista Previa PDF</span>
               </div>
             </div>
           </div>
         ) : (
           <div className="flex h-28 items-center justify-center rounded-3xl border border-dashed border-slate-300 bg-white shadow-sm">
-            <div className="flex items-center gap-3 text-slate-500">
+            <div className="flex items-center gap-3 text-slate-600">
               <FileText size={22} />
               <span className="text-sm font-bold">Documento cargado (PDF u otro)</span>
             </div>

@@ -5,7 +5,7 @@ import { buildClinicalHistoryPath, persistClinicalHistoryContext } from '../../u
 import { PATIENT_DOCUMENT_FIELDS } from '../../hooks/useAppointmentForm';
 import AddressAutocomplete from '../patients/AddressAutocomplete';
 
-export const formLabelClass = 'text-[9px] font-black text-slate-400 uppercase tracking-widest ml-1';
+export const formLabelClass = 'text-xs font-black text-slate-500 uppercase tracking-widest ml-1';
 export const formInputClass = 'w-full min-h-11 rounded-2xl border bg-slate-50 p-3 font-bold outline-none focus:ring-2 ring-teal-500';
 const labelClass = formLabelClass;
 const inputClass = formInputClass;
@@ -21,7 +21,7 @@ export function ClinicalHistoryLink({ patientData, patientId }) {
       target="_blank"
       rel="noreferrer"
       onClick={() => persistClinicalHistoryContext({ patientId, patientName: fullName })}
-      className="inline-flex min-h-11 items-center gap-2 rounded-2xl border border-teal-200 bg-teal-50 px-4 py-2 text-[10px] font-black uppercase tracking-widest text-teal-700 transition hover:bg-teal-100"
+      className="inline-flex min-h-11 items-center gap-2 rounded-2xl border border-teal-200 bg-teal-50 px-4 py-2 text-xs font-black uppercase tracking-widest text-teal-700 transition hover:bg-teal-100"
     >
       <FileText size={14} /> Historia clínica <ExternalLink size={12} />
     </a>
@@ -101,7 +101,7 @@ export function AppointmentPatientDocuments({
   return (
       <div className="space-y-2">
         {!patientId ? (
-          <p className="rounded-2xl bg-slate-50 px-3 py-3 text-[11px] font-semibold text-slate-500">
+          <p className="rounded-2xl bg-slate-50 px-3 py-3 text-xs font-semibold text-slate-600">
             Guardá el turno para poder adjuntar DNI, credencial y CUD.
           </p>
         ) : (
@@ -111,23 +111,23 @@ export function AppointmentPatientDocuments({
               const busy = uploadingDocumentField === field;
               return (
                 <div key={field} className="flex min-h-11 items-center justify-between gap-2 rounded-2xl border border-slate-200 bg-slate-50 px-3 py-2">
-                  <span className={`text-[10px] font-black uppercase ${fileUrl ? 'text-teal-700' : 'text-slate-400'}`}>{label}</span>
+                  <span className={`text-xs font-black uppercase ${fileUrl ? 'text-teal-700' : 'text-slate-500'}`}>{label}</span>
                   <div className="flex items-center gap-1">
-                    {busy && <Loader2 size={14} className="animate-spin text-slate-400" />}
+                    {busy && <Loader2 size={14} className="animate-spin text-slate-500" />}
                     {!busy && fileUrl && (
                       <>
                         <a
                           href={getAuthenticatedFileUrl(fileUrl)}
                           target="_blank"
                           rel="noreferrer"
-                          className="rounded-lg px-2 py-1 text-[10px] font-black uppercase text-teal-700 underline"
+                          className="rounded-lg px-2 py-1 text-xs font-black uppercase text-teal-700 underline"
                         >
                           Ver
                         </a>
                         <button
                           type="button"
                           onClick={() => onRemoveDocument(field)}
-                          className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-slate-400 hover:bg-rose-50 hover:text-rose-600"
+                          className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-slate-500 hover:bg-rose-50 hover:text-rose-600"
                           aria-label={`Quitar ${label}`}
                         >
                           <X size={14} />
@@ -135,7 +135,7 @@ export function AppointmentPatientDocuments({
                       </>
                     )}
                     {!busy && !fileUrl && (
-                      <label className="inline-flex cursor-pointer items-center gap-1 rounded-lg px-2 py-1 text-[10px] font-black uppercase text-slate-600 hover:bg-white">
+                      <label className="inline-flex cursor-pointer items-center gap-1 rounded-lg px-2 py-1 text-xs font-black uppercase text-slate-600 hover:bg-white">
                         <Paperclip size={12} /> Adjuntar
                         <input
                           type="file"

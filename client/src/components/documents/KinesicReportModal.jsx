@@ -240,7 +240,7 @@ export default function KinesicReportModal({ patient, report = null, onClose, on
               placeholder={metric.placeholder}
               onChange={(event) => setValues((prev) => ({ ...prev, [metric.key]: event.target.value }))}
             />
-            {metric.suffix && <span className="shrink-0 text-xs font-black text-slate-400">{metric.suffix}</span>}
+            {metric.suffix && <span className="shrink-0 text-xs font-black text-slate-500">{metric.suffix}</span>}
           </div>
         </label>
       ))}
@@ -286,12 +286,12 @@ export default function KinesicReportModal({ patient, report = null, onClose, on
         </section>
 
         <section className="rounded-2xl border border-slate-100 bg-slate-50 p-4">
-          <p className="mb-3 text-[11px] font-black uppercase tracking-[0.18em] text-teal-700">1. Datos del paciente (desde la ficha)</p>
+          <p className="mb-3 text-xs font-black uppercase tracking-[0.18em] text-teal-700">1. Datos del paciente (desde la ficha)</p>
           <dl className="grid gap-x-6 gap-y-2 text-sm sm:grid-cols-2">
-            <div><dt className="text-xs font-bold text-slate-400">Nombre</dt><dd className="font-black text-slate-800">{patient.fullName}</dd></div>
-            <div><dt className="text-xs font-bold text-slate-400">DNI</dt><dd className="font-black text-slate-800">{formatDniAR(patient.dni)}</dd></div>
-            <div><dt className="text-xs font-bold text-slate-400">Nacimiento / edad</dt><dd className="font-black text-slate-800">{age ? `${formatDateAR(patient.birthDate)} · ${age} años` : 'Sin dato en la ficha'}</dd></div>
-            <div><dt className="text-xs font-bold text-slate-400">Cobertura</dt><dd className="font-black text-slate-800">{coverage}{affiliateNumber ? ` · ${affiliateNumber}` : ''}</dd></div>
+            <div><dt className="text-xs font-bold text-slate-500">Nombre</dt><dd className="font-black text-slate-800">{patient.fullName}</dd></div>
+            <div><dt className="text-xs font-bold text-slate-500">DNI</dt><dd className="font-black text-slate-800">{formatDniAR(patient.dni)}</dd></div>
+            <div><dt className="text-xs font-bold text-slate-500">Nacimiento / edad</dt><dd className="font-black text-slate-800">{age ? `${formatDateAR(patient.birthDate)} · ${age} años` : 'Sin dato en la ficha'}</dd></div>
+            <div><dt className="text-xs font-bold text-slate-500">Cobertura</dt><dd className="font-black text-slate-800">{coverage}{affiliateNumber ? ` · ${affiliateNumber}` : ''}</dd></div>
           </dl>
           <div className="mt-4 grid gap-3 sm:grid-cols-3">
             <label className="block sm:col-span-2">
@@ -317,7 +317,7 @@ export default function KinesicReportModal({ patient, report = null, onClose, on
         </section>
 
         <section className="space-y-3">
-          <p className="text-[11px] font-black uppercase tracking-[0.18em] text-teal-700">2. Estado funcional de ingreso</p>
+          <p className="text-xs font-black uppercase tracking-[0.18em] text-teal-700">2. Estado funcional de ingreso</p>
           <label className="block">
             <span className={fieldLabelClass}>Anamnesis y motivo de consulta</span>
             <textarea rows={3} className={inputClass} value={anamnesis} onChange={(event) => setAnamnesis(event.target.value)} />
@@ -327,9 +327,9 @@ export default function KinesicReportModal({ patient, report = null, onClose, on
 
         <section className="space-y-3">
           <div className="flex flex-wrap items-end justify-between gap-3">
-            <p className="text-[11px] font-black uppercase tracking-[0.18em] text-teal-700">3. Tratamiento efectuado y evolución</p>
+            <p className="text-xs font-black uppercase tracking-[0.18em] text-teal-700">3. Tratamiento efectuado y evolución</p>
             <label className="flex items-center gap-2">
-              <span className="text-xs font-black text-slate-500">Sesiones realizadas</span>
+              <span className="text-xs font-black text-slate-600">Sesiones realizadas</span>
               <input type="number" min="1" className={`${inputClass} w-24`} value={sessions} onChange={(event) => setSessions(event.target.value)} />
             </label>
           </div>
@@ -337,7 +337,7 @@ export default function KinesicReportModal({ patient, report = null, onClose, on
             <div key={index} className="grid gap-2 rounded-2xl border border-slate-100 p-3 sm:grid-cols-[1fr_2fr_auto]">
               <input className={inputClass} value={row.name} placeholder="Técnica" onChange={(event) => updateTechnique(index, 'name', event.target.value)} />
               <textarea rows={2} className={inputClass} value={row.detail} placeholder="Objetivo, aplicación y evolución observada" onChange={(event) => updateTechnique(index, 'detail', event.target.value)} />
-              <button type="button" className="self-start rounded-xl p-2 text-slate-400 hover:bg-rose-50 hover:text-rose-600" aria-label="Quitar técnica" onClick={() => setTechniques((rows) => rows.filter((_, rowIndex) => rowIndex !== index))}>
+              <button type="button" className="self-start rounded-xl p-2 text-slate-500 hover:bg-rose-50 hover:text-rose-600" aria-label="Quitar técnica" onClick={() => setTechniques((rows) => rows.filter((_, rowIndex) => rowIndex !== index))}>
                 <Trash2 size={16} />
               </button>
             </div>
@@ -348,7 +348,7 @@ export default function KinesicReportModal({ patient, report = null, onClose, on
         </section>
 
         <section className="space-y-3">
-          <p className="text-[11px] font-black uppercase tracking-[0.18em] text-teal-700">4. Estado de egreso y recomendaciones</p>
+          <p className="text-xs font-black uppercase tracking-[0.18em] text-teal-700">4. Estado de egreso y recomendaciones</p>
           <label className="block">
             <span className={fieldLabelClass}>Estado actual de egreso</span>
             <textarea rows={3} className={inputClass} value={dischargeStatus} onChange={(event) => setDischargeStatus(event.target.value)} />

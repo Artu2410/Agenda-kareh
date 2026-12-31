@@ -74,9 +74,9 @@ const AuditPage = () => {
       <div className="mx-auto max-w-7xl space-y-6">
         <header className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
           <div>
-            <p className="text-[11px] font-black uppercase tracking-[0.28em] text-teal-600">Control</p>
+            <p className="text-xs font-black uppercase tracking-[0.28em] text-teal-600">Control</p>
             <h1 className="mt-2 text-3xl font-black text-slate-900">Auditoría médica</h1>
-            <p className="mt-1 text-sm font-medium text-slate-500">
+            <p className="mt-1 text-sm font-medium text-slate-600">
               Registro persistente de accesos, cambios clínicos y acciones administrativas.
             </p>
           </div>
@@ -107,8 +107,8 @@ const AuditPage = () => {
 
         <section className="rounded-[2rem] border border-slate-200 bg-white p-4 shadow-sm sm:p-6">
           <div className="mb-4 flex items-center gap-2">
-            <Filter size={16} className="text-slate-400" />
-            <h2 className="text-sm font-black uppercase tracking-[0.2em] text-slate-500">Filtros</h2>
+            <Filter size={16} className="text-slate-500" />
+            <h2 className="text-sm font-black uppercase tracking-[0.2em] text-slate-600">Filtros</h2>
           </div>
           <div className="grid gap-3 md:grid-cols-5">
             <input
@@ -163,17 +163,17 @@ const AuditPage = () => {
 
         <section className="rounded-[2rem] border border-slate-200 bg-white shadow-sm">
           {loading ? (
-            <div className="p-10 text-center text-sm font-semibold text-slate-400">Cargando auditoría...</div>
+            <div className="p-10 text-center text-sm font-semibold text-slate-500">Cargando auditoría...</div>
           ) : filteredLogs.length === 0 ? (
             <div className="p-10 text-center">
-              <ShieldCheck className="mx-auto mb-3 text-slate-300" size={40} />
-              <p className="text-sm font-bold text-slate-500">No hay registros para esos filtros.</p>
+              <ShieldCheck className="mx-auto mb-3 text-slate-400" size={40} />
+              <p className="text-sm font-bold text-slate-600">No hay registros para esos filtros.</p>
             </div>
           ) : (
             <>
               <div className="hidden overflow-x-auto lg:block">
                 <table className="w-full text-left">
-                  <thead className="border-b border-slate-200 bg-slate-50 text-[11px] font-black uppercase tracking-[0.2em] text-slate-500">
+                  <thead className="border-b border-slate-200 bg-slate-50 text-xs font-black uppercase tracking-[0.2em] text-slate-600">
                     <tr>
                       <th className="px-6 py-4">Fecha</th>
                       <th className="px-6 py-4">Usuario</th>
@@ -189,12 +189,12 @@ const AuditPage = () => {
                         <td className="px-6 py-4 font-semibold text-slate-600">{formatDateTime(log.createdAt)}</td>
                         <td className="px-6 py-4">
                           <div className="font-bold text-slate-800">{log.user?.fullName || 'Sistema'}</div>
-                          <div className="text-xs text-slate-400">{log.user?.role || 'N/A'}</div>
+                          <div className="text-xs text-slate-500">{log.user?.role || 'N/A'}</div>
                         </td>
                         <td className="px-6 py-4 font-black text-teal-700">{log.action}</td>
                         <td className="px-6 py-4 font-semibold text-slate-700">{log.entityType}</td>
-                        <td className="px-6 py-4 text-slate-500">{log.entityId || '—'}</td>
-                        <td className="px-6 py-4 text-slate-500">{log.ipAddress || '—'}</td>
+                        <td className="px-6 py-4 text-slate-600">{log.entityId || '—'}</td>
+                        <td className="px-6 py-4 text-slate-600">{log.ipAddress || '—'}</td>
                       </tr>
                     ))}
                   </tbody>
@@ -207,14 +207,14 @@ const AuditPage = () => {
                       <div>
                         <p className="text-xs font-black uppercase tracking-[0.2em] text-teal-600">{log.action}</p>
                         <h3 className="mt-1 text-sm font-bold text-slate-800">{log.entityType}</h3>
-                        <p className="mt-1 text-xs text-slate-500">{log.user?.fullName || 'Sistema'} · {log.user?.role || 'N/A'}</p>
+                        <p className="mt-1 text-xs text-slate-600">{log.user?.fullName || 'Sistema'} · {log.user?.role || 'N/A'}</p>
                       </div>
-                      <span className="rounded-full bg-slate-100 px-3 py-1 text-[10px] font-black uppercase text-slate-500">
+                      <span className="rounded-full bg-slate-100 px-3 py-1 text-xs font-black uppercase text-slate-600">
                         {log.entityId || 'sin id'}
                       </span>
                     </div>
                     <p className="mt-3 text-sm font-semibold text-slate-600">{formatDateTime(log.createdAt)}</p>
-                    <p className="mt-1 text-xs text-slate-400">IP: {log.ipAddress || '—'}</p>
+                    <p className="mt-1 text-xs text-slate-500">IP: {log.ipAddress || '—'}</p>
                   </article>
                 ))}
               </div>

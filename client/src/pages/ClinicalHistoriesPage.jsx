@@ -191,7 +191,7 @@ export default function ClinicalHistoriesPage() {
 
         <div className="mb-6 grid gap-4 xl:grid-cols-[220px_minmax(0,1fr)_auto]">
           <div className="rounded-2xl border border-slate-200 bg-white p-3 shadow-sm">
-            <label className="mb-2 flex items-center gap-2 text-[10px] font-black uppercase tracking-[0.24em] text-slate-500">
+            <label className="mb-2 flex items-center gap-2 text-xs font-black uppercase tracking-[0.24em] text-slate-600">
               <CalendarDays size={14} />
               Fecha de atención
             </label>
@@ -205,14 +205,14 @@ export default function ClinicalHistoriesPage() {
               type="button"
               onClick={() => setSelectedDate(todayValue)}
               disabled={selectedDate === todayValue}
-              className="mt-3 w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-2 text-[10px] font-black uppercase tracking-widest text-slate-500 transition-all hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-50"
+              className="mt-3 w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-2 text-xs font-black uppercase tracking-widest text-slate-600 transition-all hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-50"
             >
               Ir a hoy
             </button>
           </div>
 
           <div className="relative">
-            <Search className="absolute left-4 top-3.5 text-slate-400" size={20} />
+            <Search className="absolute left-4 top-3.5 text-slate-500" size={20} />
             <input
               type="text"
               placeholder="Buscar por nombre, apellido, DNI o número de HC..."
@@ -220,7 +220,7 @@ export default function ClinicalHistoriesPage() {
               onChange={(e) => setSearchTerm(e.target.value)}
               className="w-full rounded-2xl border border-slate-300 py-3 pl-12 pr-4 shadow-sm focus:outline-none focus:ring-2 focus:ring-teal-500"
             />
-            <p className="mt-2 text-xs text-slate-500">
+            <p className="mt-2 text-xs text-slate-600">
               {isSearching
                 ? 'Búsqueda global activa: se revisa toda la base clínica.'
                 : `Vista diaria activa: ${dateLabel}.`}
@@ -230,7 +230,7 @@ export default function ClinicalHistoriesPage() {
           <button
             onClick={handleRenumber}
             disabled={loading}
-            className="flex items-center justify-center gap-2 rounded-2xl border border-slate-200 bg-slate-100 px-6 py-3 text-[10px] font-black uppercase tracking-widest text-slate-500 transition-all hover:bg-slate-200"
+            className="flex items-center justify-center gap-2 rounded-2xl border border-slate-200 bg-slate-100 px-6 py-3 text-xs font-black uppercase tracking-widest text-slate-600 transition-all hover:bg-slate-200"
             title="Renumerar todas las HC desde 0001"
           >
             <RefreshCcw size={14} className={loading ? 'animate-spin' : ''} />
@@ -247,7 +247,7 @@ export default function ClinicalHistoriesPage() {
               ? 'border-amber-500 bg-amber-500 text-white shadow-md'
               : pendingPatients.length > 0
                 ? 'border-amber-300 bg-amber-50 text-amber-900 hover:bg-amber-100'
-                : 'border-slate-200 bg-white text-slate-500 hover:bg-slate-50'
+                : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50'
           }`}
         >
           <span className="flex items-center gap-3">
@@ -258,7 +258,7 @@ export default function ClinicalHistoriesPage() {
                   ? 'no hay fichas de ingreso / reingreso sin hacer'
                   : `${pendingPatients.length} paciente${pendingPatients.length === 1 ? '' : 's'} sin ficha de ingreso / reingreso`}
               </span>
-              <span className="block text-[11px] font-semibold opacity-80">
+              <span className="block text-xs font-semibold opacity-80">
                 {showPendingOnly ? 'Mostrando solo fichas por completar. Tocá para volver.' : 'Tocá para ver solo las fichas por completar (últimos 90 días).'}
               </span>
             </span>
@@ -267,7 +267,7 @@ export default function ClinicalHistoriesPage() {
         </button>
 
         <div className="mb-5 rounded-3xl border border-teal-100 bg-white/90 px-5 py-4 shadow-sm backdrop-blur">
-          <p className="text-[11px] font-black uppercase tracking-[0.28em] text-slate-400">
+          <p className="text-xs font-black uppercase tracking-[0.28em] text-slate-500">
             {showPendingOnly ? 'Por completar' : (isSearching ? 'Resultados globales' : 'Pacientes del día')}
           </p>
           <div className="mt-2 flex flex-col gap-2 md:flex-row md:items-end md:justify-between">
@@ -275,7 +275,7 @@ export default function ClinicalHistoriesPage() {
               <h2 className="text-2xl font-black text-slate-900">
                 {showPendingOnly ? 'Fichas de ingreso / reingreso sin hacer' : (isSearching ? `Búsqueda: "${trimmedSearch}"` : dateLabel)}
               </h2>
-              <p className="text-sm text-slate-500">
+              <p className="text-sm text-slate-600">
                 {showPendingOnly
                   ? 'Abrí cada paciente y tocá el botón del ingreso que falta: la ficha se crea con la fecha y el diagnóstico del turno.'
                   : isSearching
@@ -284,7 +284,7 @@ export default function ClinicalHistoriesPage() {
               </p>
             </div>
             <div className="rounded-2xl bg-linear-to-br from-teal-500 to-emerald-500 px-5 py-2 text-right text-white shadow-md">
-              <p className="text-[10px] font-black uppercase tracking-widest text-white/80">Pacientes visibles</p>
+              <p className="text-xs font-black uppercase tracking-widest text-white/80">Pacientes visibles</p>
               <p className="text-3xl font-black">{visiblePatients.length}</p>
             </div>
           </div>
@@ -303,7 +303,7 @@ export default function ClinicalHistoriesPage() {
             <p className="text-lg font-black text-slate-700">
               {isSearching ? 'No se encontraron historias clínicas.' : 'No hay pacientes para esta fecha.'}
             </p>
-            <p className="mt-2 text-sm text-slate-500">
+            <p className="mt-2 text-sm text-slate-600">
               {isSearching
                 ? 'Prueba con otro nombre, DNI o número de HC.'
                 : 'Cuando haya turnos activos en ese día, aparecerán aquí ordenados por horario.'}
@@ -324,7 +324,7 @@ export default function ClinicalHistoriesPage() {
                   className="group relative cursor-pointer pt-4 transition-transform duration-200 hover:-translate-y-1"
                 >
                   {/* Pestaña de carpeta con el número de HC */}
-                  <span className={`absolute left-5 top-0 z-10 rounded-t-xl bg-linear-to-r ${theme.tab} px-4 py-1.5 text-[11px] font-black uppercase tracking-[0.22em] text-white shadow-sm`}>
+                  <span className={`absolute left-5 top-0 z-10 rounded-t-xl bg-linear-to-r ${theme.tab} px-4 py-1.5 text-xs font-black uppercase tracking-[0.22em] text-white shadow-sm`}>
                     {formatClinicalRecordNumber(patient.clinicalRecordNumber)}
                   </span>
                   <div className={`relative h-full overflow-hidden rounded-2xl rounded-tl-none border border-slate-200 bg-white p-5 shadow-[0_1px_2px_rgba(15,23,42,0.05),0_10px_28px_-14px_rgba(15,23,42,0.18)] ring-2 ring-transparent transition-all group-hover:shadow-[0_18px_40px_-16px_rgba(15,23,42,0.28)] ${theme.ring} sm:p-6`}>
@@ -340,9 +340,9 @@ export default function ClinicalHistoriesPage() {
                         <h3 className="truncate text-base font-black uppercase text-slate-900">
                           {patient.fullName}
                         </h3>
-                        <p className="mt-0.5 font-mono text-xs text-slate-500">DNI: {patient.dni}</p>
+                        <p className="mt-0.5 font-mono text-xs text-slate-600">DNI: {patient.dni}</p>
                         {getBirthInfo(patient.birthDate) && (
-                          <p className="mt-0.5 text-xs font-semibold text-slate-500">
+                          <p className="mt-0.5 text-xs font-semibold text-slate-600">
                             <span className="font-black text-slate-700">{getBirthInfo(patient.birthDate).age}</span>
                             {getSexLabel(patient.sex) ? ` · ${getSexLabel(patient.sex)}` : ''}
                             {' · '}Nac. {getBirthInfo(patient.birthDate).date}
@@ -355,7 +355,7 @@ export default function ClinicalHistoriesPage() {
                     </span>
                   </div>
 
-                  <div className="flex flex-wrap items-center gap-2 text-[11px] font-bold uppercase">
+                  <div className="flex flex-wrap items-center gap-2 text-xs font-bold uppercase">
                     <span className="rounded-full bg-slate-100 px-3 py-1 text-slate-600">Tel: {patient.phone || '---'}</span>
                     <span className={`rounded-full px-3 py-1 ${theme.soft}`}>
                       OS: {getCoverageLabel(patient.healthInsurance, patient.treatAsParticular)}
@@ -375,12 +375,12 @@ export default function ClinicalHistoriesPage() {
 
                   {pendingIntakes.length > 0 && (
                     <div className="mt-4 rounded-2xl border-2 border-amber-300 bg-amber-50 px-4 py-3">
-                      <p className="flex items-center gap-2 text-[11px] font-black uppercase text-amber-800">
+                      <p className="flex items-center gap-2 text-xs font-black uppercase text-amber-800">
                         <AlertTriangle size={14} /> Falta ficha
                       </p>
                       <ul className="mt-1 space-y-0.5">
                         {pendingIntakes.map((intake) => (
-                          <li key={intake.cycleNumber} className="text-[11px] font-bold text-amber-900">
+                          <li key={intake.cycleNumber} className="text-xs font-bold text-amber-900">
                             {intake.label} del {formatDateKey(intake.dateKey)}
                             {intake.diagnosis ? ` · ${intake.diagnosis}` : ''}
                           </li>
@@ -397,12 +397,12 @@ export default function ClinicalHistoriesPage() {
                           <Clock3 size={18} />
                           <span>{appointmentTimesLabel}</span>
                         </div>
-                        <p className="text-right text-[10px] font-black uppercase tracking-[0.18em] text-white/85">
+                        <p className="text-right text-xs font-black uppercase tracking-[0.18em] text-white/85">
                           {patient.appointmentCount === 1 ? '1 turno en esta fecha' : `${patient.appointmentCount} turnos en esta fecha`}
                         </p>
                       </div>
                     ) : (
-                      <p className="text-[10px] font-black uppercase tracking-[0.22em] text-slate-400">
+                      <p className="text-xs font-black uppercase tracking-[0.22em] text-slate-500">
                         Resultado global fuera del día seleccionado
                       </p>
                     )}

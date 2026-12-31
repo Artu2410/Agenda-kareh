@@ -82,12 +82,12 @@ export function SessionTokenField({ session, onSaveToken }) {
           }}
           aria-label={`Token de la sesión ${session.sessionNumber}`}
           placeholder="Token"
-          className="h-7 w-28 rounded-md border border-orange-200 bg-white px-2 text-[11px] font-bold text-slate-700 outline-none focus:border-orange-400"
+          className="h-7 w-28 rounded-md border border-orange-200 bg-white px-2 text-xs font-bold text-slate-700 outline-none focus:border-orange-400"
         />
         <button type="button" onClick={save} disabled={saving} aria-label="Guardar token" className="flex h-7 w-7 items-center justify-center rounded-md bg-teal-600 text-white disabled:opacity-60">
           {saving ? <Loader2 size={12} className="animate-spin" /> : <Check size={12} />}
         </button>
-        <button type="button" onClick={() => setEditing(false)} disabled={saving} aria-label="Cancelar" className="flex h-7 w-7 items-center justify-center rounded-md border border-slate-200 bg-white text-slate-500">
+        <button type="button" onClick={() => setEditing(false)} disabled={saving} aria-label="Cancelar" className="flex h-7 w-7 items-center justify-center rounded-md border border-slate-200 bg-white text-slate-600">
           <X size={12} />
         </button>
       </div>
@@ -95,7 +95,7 @@ export function SessionTokenField({ session, onSaveToken }) {
   }
 
   if (!onSaveToken) {
-    return token ? <span className="text-[10px] font-bold text-orange-700">{token}</span> : null;
+    return token ? <span className="text-xs font-bold text-orange-700">{token}</span> : null;
   }
 
   return (
@@ -103,9 +103,9 @@ export function SessionTokenField({ session, onSaveToken }) {
       type="button"
       onClick={startEditing}
       title={token ? 'Editar token' : 'Cargar token'}
-      className={`flex h-7 items-center gap-1 rounded-md border px-2 text-[10px] font-black ${token
+      className={`flex h-7 items-center gap-1 rounded-md border px-2 text-xs font-black ${token
         ? 'border-orange-200 bg-orange-50 text-orange-700'
-        : 'border-dashed border-slate-300 bg-white text-slate-400 hover:border-orange-300 hover:text-orange-600'}`}
+        : 'border-dashed border-slate-300 bg-white text-slate-500 hover:border-orange-300 hover:text-orange-600'}`}
     >
       {token ? <KeyRound size={11} /> : <Pencil size={11} />}
       <span className="max-w-[7rem] truncate">{token || 'Token'}</span>
@@ -123,14 +123,14 @@ export default function AppointmentCycleHistory({ cycles = [], years = [], onSav
 
   return (
     <div className="mt-6 border-t border-slate-100 pt-6">
-      <h3 className="mb-3 flex items-center gap-2 text-[10px] font-black uppercase tracking-widest text-slate-400">
+      <h3 className="mb-3 flex items-center gap-2 text-xs font-black uppercase tracking-widest text-slate-500">
         <History size={14} className="text-teal-500" /> Ciclos y fechas
       </h3>
 
       {years.length > 0 && (
         <div className="mb-3 flex flex-wrap gap-2">
           {years.map((item) => (
-            <span key={item.year} className="rounded-xl border border-teal-100 bg-teal-50 px-3 py-1 text-[10px] font-black text-teal-700">
+            <span key={item.year} className="rounded-xl border border-teal-100 bg-teal-50 px-3 py-1 text-xs font-black text-teal-700">
               {item.year}: {item.totalCompleted} asistidas
             </span>
           ))}
@@ -139,7 +139,7 @@ export default function AppointmentCycleHistory({ cycles = [], years = [], onSav
 
       {cycles.length === 0 ? (
         <div className="rounded-[1.6rem] border border-dashed border-slate-200 bg-slate-50/40 p-5 text-center">
-          <p className="text-[10px] font-black uppercase tracking-widest text-slate-300">Sin ciclos registrados</p>
+          <p className="text-xs font-black uppercase tracking-widest text-slate-400">Sin ciclos registrados</p>
         </div>
       ) : (
         <div className="custom-scrollbar max-h-[420px] space-y-2 overflow-y-auto pr-1">
@@ -154,33 +154,33 @@ export default function AppointmentCycleHistory({ cycles = [], years = [], onSav
                   className="flex min-h-11 w-full items-center gap-3 px-3 py-2 text-left"
                   aria-expanded={isOpen}
                 >
-                  {isOpen ? <ChevronDown size={14} className="shrink-0 text-slate-400" /> : <ChevronRight size={14} className="shrink-0 text-slate-400" />}
+                  {isOpen ? <ChevronDown size={14} className="shrink-0 text-slate-500" /> : <ChevronRight size={14} className="shrink-0 text-slate-500" />}
                   <div className="min-w-0 flex-1">
-                    <p className="text-[10px] font-black uppercase text-slate-700">
+                    <p className="text-xs font-black uppercase text-slate-700">
                       Ciclo {cycle.cycleNumber}
-                      <span className="ml-2 font-semibold normal-case text-slate-500">{toDay(cycle.from)} → {toDay(cycle.to)}</span>
+                      <span className="ml-2 font-semibold normal-case text-slate-600">{toDay(cycle.from)} → {toDay(cycle.to)}</span>
                     </p>
-                    <p className="mt-0.5 text-[11px] font-semibold text-slate-600">
+                    <p className="mt-0.5 text-xs font-semibold text-slate-600">
                       {describeCycle(cycle)}
                       <span className="ml-1 text-orange-600">
                         · {cycle.sessions.filter((item) => item.sessionToken).length}/{cycle.sessions.length} tokens
                       </span>
                     </p>
                   </div>
-                  <span className={`shrink-0 rounded-lg px-2 py-1 text-[9px] font-black uppercase ${style.badge}`}>{style.label}</span>
+                  <span className={`shrink-0 rounded-lg px-2 py-1 text-xs font-black uppercase ${style.badge}`}>{style.label}</span>
                 </button>
                 {isOpen && (
                   <ul className="space-y-1 border-t border-white/70 px-3 py-2">
                     {cycle.sessions.map((session) => {
                       const status = STATUS_LABELS[session.status] || STATUS_LABELS.SCHEDULED;
                       return (
-                        <li key={session.id} className="flex items-center justify-between gap-2 text-[11px]">
+                        <li key={session.id} className="flex items-center justify-between gap-2 text-xs">
                           <span className="min-w-0 font-bold text-slate-700">
                             Sesión {session.sessionNumber} · {format(new Date(session.date), "EEE dd/MM/yy", { locale: es })} {session.time}
                           </span>
                           <span className="flex shrink-0 items-center gap-1.5">
                             <SessionTokenField session={session} onSaveToken={onSaveToken} />
-                            <span className={`rounded-md px-2 py-0.5 text-[9px] font-black uppercase ${status.classes}`}>{status.label}</span>
+                            <span className={`rounded-md px-2 py-0.5 text-xs font-black uppercase ${status.classes}`}>{status.label}</span>
                           </span>
                         </li>
                       );

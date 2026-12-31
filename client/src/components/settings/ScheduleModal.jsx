@@ -106,10 +106,10 @@ const ScheduleModal = ({ professional, onClose, onSave }) => {
             </div>
             <div>
               <h2 className="text-xl font-bold text-slate-800 leading-tight">Disponibilidad Horaria</h2>
-              <p className="text-sm text-slate-500">{professional.fullName}</p>
+              <p className="text-sm text-slate-600">{professional.fullName}</p>
             </div>
           </div>
-          <button onClick={onClose} className="text-slate-400 hover:text-slate-600 p-1 hover:bg-slate-200 rounded-full transition-all">
+          <button onClick={onClose} className="text-slate-500 hover:text-slate-600 p-1 hover:bg-slate-200 rounded-full transition-all">
             <X size={20} />
           </button>
         </div>
@@ -126,11 +126,11 @@ const ScheduleModal = ({ professional, onClose, onSave }) => {
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-3">
                   <span className={`w-10 h-10 rounded-full flex items-center justify-center font-bold text-xs ${
-                    schedule[number].active ? 'bg-teal-600 text-white' : 'bg-slate-200 text-slate-500'
+                    schedule[number].active ? 'bg-teal-600 text-white' : 'bg-slate-200 text-slate-600'
                   }`}>
                     {name.substring(0, 1)}
                   </span>
-                  <h3 className={`font-bold ${schedule[number].active ? 'text-teal-900' : 'text-slate-500'}`}>{name}</h3>
+                  <h3 className={`font-bold ${schedule[number].active ? 'text-teal-900' : 'text-slate-600'}`}>{name}</h3>
                 </div>
 
                 <label className="relative inline-flex items-center cursor-pointer">
@@ -148,7 +148,7 @@ const ScheduleModal = ({ professional, onClose, onSave }) => {
               {schedule[number].active && (
                 <div className="grid grid-cols-2 gap-4 mt-4 animate-in fade-in slide-in-from-top-2 duration-200">
                   <div className="space-y-1">
-                    <label className="text-[10px] font-bold text-teal-700 uppercase ml-1">Entrada</label>
+                    <label className="text-xs font-bold text-teal-700 uppercase ml-1">Entrada</label>
                     <div className="relative">
                       <Clock size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-teal-500" />
                       <input
@@ -160,7 +160,7 @@ const ScheduleModal = ({ professional, onClose, onSave }) => {
                     </div>
                   </div>
                   <div className="space-y-1">
-                    <label className="text-[10px] font-bold text-teal-700 uppercase ml-1">Salida</label>
+                    <label className="text-xs font-bold text-teal-700 uppercase ml-1">Salida</label>
                     <div className="relative">
                       <Clock size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-teal-500" />
                       <input
@@ -187,7 +187,7 @@ const ScheduleModal = ({ professional, onClose, onSave }) => {
           <div className="flex justify-end gap-3">
             <button 
               onClick={onClose} 
-              className="px-6 py-2.5 rounded-xl text-slate-500 bg-white border border-slate-200 hover:bg-slate-50 font-bold transition-all"
+              className="px-6 py-2.5 rounded-xl text-slate-600 bg-white border border-slate-200 hover:bg-slate-50 font-bold transition-all"
             >
               Cancelar
             </button>

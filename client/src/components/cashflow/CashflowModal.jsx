@@ -289,7 +289,7 @@ const CashflowModal = ({
             onClick={onClose}
             disabled={isSaving}
             aria-label="Cerrar"
-            className="rounded-full p-1 text-slate-400 transition-colors hover:bg-slate-200 hover:text-slate-600 disabled:cursor-not-allowed disabled:opacity-50"
+            className="rounded-full p-1 text-slate-500 transition-colors hover:bg-slate-200 hover:text-slate-600 disabled:cursor-not-allowed disabled:opacity-50"
           >
             <X size={20} />
           </button>
@@ -297,7 +297,7 @@ const CashflowModal = ({
 
         <form onSubmit={handleSubmit} className="min-h-0 flex-1 space-y-4 overflow-y-auto overscroll-contain p-5 sm:space-y-5 sm:p-6">
           <div>
-            <label className="ml-1 text-[10px] font-bold uppercase tracking-widest text-slate-400">
+            <label className="ml-1 text-xs font-bold uppercase tracking-widest text-slate-500">
               Tipo de Movimiento
             </label>
             <div className="mt-2 flex gap-3">
@@ -307,7 +307,7 @@ const CashflowModal = ({
                 className={`flex-1 rounded-xl border-2 px-4 py-3 font-bold transition-all ${
                   type === 'INCOME'
                     ? 'border-emerald-500 bg-emerald-50 text-emerald-700 shadow-sm'
-                    : 'border-slate-100 bg-white text-slate-400 hover:border-slate-200'
+                    : 'border-slate-100 bg-white text-slate-500 hover:border-slate-200'
                 }`}
               >
                 <span className="flex items-center justify-center gap-2">
@@ -321,7 +321,7 @@ const CashflowModal = ({
                 className={`flex-1 rounded-xl border-2 px-4 py-3 font-bold transition-all ${
                   type === 'EXPENSE'
                     ? 'border-red-500 bg-red-50 text-red-700 shadow-sm'
-                    : 'border-slate-100 bg-white text-slate-400 hover:border-slate-200'
+                    : 'border-slate-100 bg-white text-slate-500 hover:border-slate-200'
                 }`}
               >
                 <span className="flex items-center justify-center gap-2">
@@ -335,7 +335,7 @@ const CashflowModal = ({
                 className={`flex-1 rounded-xl border-2 px-4 py-3 font-bold transition-all ${
                   type === 'TRANSFER'
                     ? 'border-indigo-500 bg-indigo-50 text-indigo-700 shadow-sm'
-                    : 'border-slate-100 bg-white text-slate-400 hover:border-slate-200'
+                    : 'border-slate-100 bg-white text-slate-500 hover:border-slate-200'
                 }`}
               >
                 <span className="flex items-center justify-center gap-2">
@@ -348,7 +348,7 @@ const CashflowModal = ({
 
           {type === 'INCOME' && (
             <div>
-              <label className="ml-1 text-[10px] font-bold uppercase tracking-widest text-slate-400">
+              <label className="ml-1 text-xs font-bold uppercase tracking-widest text-slate-500">
                 Categoría
               </label>
               <select
@@ -368,11 +368,11 @@ const CashflowModal = ({
           )}
 
           <div>
-            <label className="ml-1 text-[10px] font-bold uppercase tracking-widest text-slate-400">
+            <label className="ml-1 text-xs font-bold uppercase tracking-widest text-slate-500">
               Monto ($)
             </label>
             <div className="relative mt-1">
-              <span className="absolute left-3 top-1/2 -translate-y-1/2 text-lg font-bold text-slate-400">$</span>
+              <span className="absolute left-3 top-1/2 -translate-y-1/2 text-lg font-bold text-slate-500">$</span>
               <input
                 type="number"
                 min="0"
@@ -389,7 +389,7 @@ const CashflowModal = ({
 
           <div className="grid grid-cols-[minmax(0,1fr)_8.5rem] gap-3">
           <div>
-            <label htmlFor="cashflow-date" className="ml-1 text-[10px] font-bold uppercase tracking-widest text-slate-400">
+            <label htmlFor="cashflow-date" className="ml-1 text-xs font-bold uppercase tracking-widest text-slate-500">
               Fecha del movimiento
             </label>
             <div className="relative mt-1">
@@ -409,7 +409,7 @@ const CashflowModal = ({
             )}
           </div>
           <div>
-            <label htmlFor="cashflow-time" className="ml-1 text-[10px] font-bold uppercase tracking-widest text-slate-400">
+            <label htmlFor="cashflow-time" className="ml-1 text-xs font-bold uppercase tracking-widest text-slate-500">
               Hora
             </label>
             <div className="relative mt-1">
@@ -425,12 +425,12 @@ const CashflowModal = ({
             </div>
           </div>
           {transaction && !time && (
-            <p className="col-span-2 -mt-1 text-xs font-semibold text-slate-500">Movimiento anterior sin hora registrada.</p>
+            <p className="col-span-2 -mt-1 text-xs font-semibold text-slate-600">Movimiento anterior sin hora registrada.</p>
           )}
           </div>
 
           <div>
-            <label className="ml-1 text-[10px] font-bold uppercase tracking-widest text-slate-400">
+            <label className="ml-1 text-xs font-bold uppercase tracking-widest text-slate-500">
               Concepto
             </label>
             <input
@@ -447,7 +447,7 @@ const CashflowModal = ({
           {type === 'TRANSFER' ? (
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div>
-                <label className="ml-1 text-[10px] font-bold uppercase tracking-widest text-slate-400">
+                <label className="ml-1 text-xs font-bold uppercase tracking-widest text-slate-500">
                   Sale de
                 </label>
                 <select
@@ -464,7 +464,7 @@ const CashflowModal = ({
                 </select>
               </div>
               <div>
-                <label className="ml-1 text-[10px] font-bold uppercase tracking-widest text-slate-400">
+                <label className="ml-1 text-xs font-bold uppercase tracking-widest text-slate-500">
                   Entra en
                 </label>
                 <select
@@ -480,13 +480,13 @@ const CashflowModal = ({
                   ))}
                 </select>
               </div>
-              <p className="text-xs font-semibold text-slate-500 sm:col-span-2">
+              <p className="text-xs font-semibold text-slate-600 sm:col-span-2">
                 El traspaso mueve saldo entre cuentas sin afectar el balance general.
               </p>
             </div>
           ) : (
             <div>
-              <label className="ml-1 text-[10px] font-bold uppercase tracking-widest text-slate-400">
+              <label className="ml-1 text-xs font-bold uppercase tracking-widest text-slate-500">
                 Cuenta que impacta
               </label>
               <select
@@ -505,7 +505,7 @@ const CashflowModal = ({
                   </option>
                 ))}
               </select>
-              <p className="mt-2 text-xs font-semibold text-slate-500">
+              <p className="mt-2 text-xs font-semibold text-slate-600">
                 Esto define si el saldo sube o baja en efectivo, Mercado Pago o Banco Provincia.
               </p>
             </div>
@@ -513,7 +513,7 @@ const CashflowModal = ({
 
           {type !== 'TRANSFER' && (
             <div>
-              <label className="ml-1 text-[10px] font-bold uppercase tracking-widest text-slate-400">
+              <label className="ml-1 text-xs font-bold uppercase tracking-widest text-slate-500">
                 Método de Pago
               </label>
               <select
@@ -535,7 +535,7 @@ const CashflowModal = ({
                 <option value="Tarjeta de Crédito">Tarjeta de Crédito</option>
                 <option value="Otro">Otro</option>
               </select>
-              <p className="mt-2 text-xs font-semibold text-slate-500">
+              <p className="mt-2 text-xs font-semibold text-slate-600">
                 El método explica cómo se cobró o pagó; la cuenta define dónde queda la plata.
               </p>
             </div>
@@ -559,7 +559,7 @@ const CashflowModal = ({
               </div>
 
               {!funding.split ? (
-                <p className="mt-2 text-xs font-semibold text-slate-500">Lo pagó todo Kareh: sale completo de la cuenta elegida.</p>
+                <p className="mt-2 text-xs font-semibold text-slate-600">Lo pagó todo Kareh: sale completo de la cuenta elegida.</p>
               ) : (
                 <div className="mt-3 space-y-3">
                   {EXPENSE_PAYERS.map((payer) => {
@@ -570,7 +570,7 @@ const CashflowModal = ({
                         <div className="flex items-center gap-3">
                           <label htmlFor={`funding-${payer.value}`} className="w-28 shrink-0 text-sm font-bold text-slate-700">{payer.label}</label>
                           <div className="relative min-w-0 flex-1">
-                            <span className="absolute left-3 top-1/2 -translate-y-1/2 font-bold text-slate-400">$</span>
+                            <span className="absolute left-3 top-1/2 -translate-y-1/2 font-bold text-slate-500">$</span>
                             <input
                               id={`funding-${payer.value}`}
                               type="number"

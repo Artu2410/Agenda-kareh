@@ -18,7 +18,7 @@ import { cardClassName, clampPercent } from './dashboardStyles';
 const SubCard = ({ title, description, children }) => (
   <div className="rounded-2xl border border-slate-200 p-4 sm:p-5">
     <h3 className="text-base font-black text-slate-900">{title}</h3>
-    {description && <p className="mt-0.5 text-xs font-medium text-slate-500">{description}</p>}
+    {description && <p className="mt-0.5 text-xs font-medium text-slate-600">{description}</p>}
     <div className="mt-4">{children}</div>
   </div>
 );
@@ -54,7 +54,7 @@ export const WeekSection = ({ weekly }) => {
       <dl className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
         {items.map((item) => (
           <div key={item.label} className="rounded-2xl bg-slate-50 px-4 py-3 ring-1 ring-slate-200/70">
-            <dt className="text-xs font-bold text-slate-500">{item.label}</dt>
+            <dt className="text-xs font-bold text-slate-600">{item.label}</dt>
             <dd className={`mt-1 text-2xl font-black tabular-nums ${item.className}`}>{item.value}</dd>
           </div>
         ))}
@@ -93,7 +93,7 @@ const CurrentMonthSection = ({ monthly, commercial, billingByCoverage, insights 
         <div>
           <div className="flex flex-wrap items-end gap-x-4 gap-y-1">
             <p className="text-5xl font-black tracking-tight text-slate-900 tabular-nums">{formatCount(monthly?.current)}</p>
-            <p className="pb-1.5 text-sm font-bold text-slate-500">turnos del mes</p>
+            <p className="pb-1.5 text-sm font-bold text-slate-600">turnos del mes</p>
             {hasChange && (
               <span className={`mb-1.5 rounded-full px-2.5 py-1 text-xs font-black ${change >= 0 ? 'bg-emerald-50 text-emerald-700' : 'bg-rose-50 text-rose-700'}`}>
                 {formatVolumeChange(change)} vs mes anterior
@@ -123,18 +123,18 @@ const CurrentMonthSection = ({ monthly, commercial, billingByCoverage, insights 
             valueClassName="text-emerald-700"
           />
           <div className="flex flex-col rounded-2xl bg-slate-50 p-4 ring-1 ring-slate-200/70">
-            <p className="text-xs font-bold text-slate-500">Ocupación</p>
+            <p className="text-xs font-bold text-slate-600">Ocupación</p>
             <p className="mt-2 text-2xl font-black tracking-tight text-teal-700 tabular-nums">{formatRate(occupancyRate)}</p>
             <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-slate-200/70">
               <div className="h-full rounded-full bg-teal-500" style={{ width: `${clampPercent(occupancyRate)}%` }} />
             </div>
             {hasCapacity && (
-              <p className="mt-1.5 text-xs font-medium text-slate-500">
+              <p className="mt-1.5 text-xs font-medium text-slate-600">
                 de {formatCount(monthly?.capacityMonthly)} lugares · {formatCount(monthly?.freeCapacity)} libres
               </p>
             )}
             {Number(monthly?.capacityPerSlot) > 0 && (
-              <p className="mt-1 text-[11px] font-medium leading-snug text-slate-400">
+              <p className="mt-1 text-xs font-medium leading-snug text-slate-500">
                 Calculada con {formatCount(monthly.capacityPerSlot)} pacientes a la vez por franja
                 {Number(monthly?.professionalCount) > 0 ? ` y ${formatCount(monthly.professionalCount)} profesional(es) activo(s)` : ''}.
                 Se ajusta en Configuración.
@@ -166,12 +166,12 @@ const CurrentMonthSection = ({ monthly, commercial, billingByCoverage, insights 
                 )}
                 <span className="rounded-full bg-slate-100 px-3 py-1">Vinieron una sola vez: {formatCount(commercial.singleVisitCount)}</span>
               </div>
-              <p className="mt-2 text-xs font-medium leading-snug text-slate-400">
+              <p className="mt-2 text-xs font-medium leading-snug text-slate-500">
                 La continuidad se mide sobre los pacientes que ya asistieron al menos una vez este mes, no sobre todos los que tienen turno.
               </p>
             </>
           ) : (
-            <p className="rounded-2xl border border-dashed border-slate-200 px-4 py-6 text-center text-sm font-semibold text-slate-400">
+            <p className="rounded-2xl border border-dashed border-slate-200 px-4 py-6 text-center text-sm font-semibold text-slate-500">
               Todavía no hay turnos este mes.
             </p>
           )}
@@ -193,7 +193,7 @@ const CurrentMonthSection = ({ monthly, commercial, billingByCoverage, insights 
               ))}
             </ul>
           ) : (
-            <p className="text-sm font-semibold text-slate-400">Sin desglose para mostrar.</p>
+            <p className="text-sm font-semibold text-slate-500">Sin desglose para mostrar.</p>
           )}
         </SubCard>
 
@@ -226,7 +226,7 @@ const CurrentMonthSection = ({ monthly, commercial, billingByCoverage, insights 
               })}
             </ul>
           ) : (
-            <p className="text-sm font-semibold text-slate-400">Sin datos</p>
+            <p className="text-sm font-semibold text-slate-500">Sin datos</p>
           )}
         </SubCard>
 
@@ -242,7 +242,7 @@ const CurrentMonthSection = ({ monthly, commercial, billingByCoverage, insights 
               ))}
             </ul>
           ) : (
-            <p className="text-sm font-semibold text-slate-400">Sin insights para mostrar.</p>
+            <p className="text-sm font-semibold text-slate-500">Sin insights para mostrar.</p>
           )}
         </SubCard>
       </div>
@@ -254,12 +254,12 @@ const CurrentMonthSection = ({ monthly, commercial, billingByCoverage, insights 
         </p>
       )}
       {Number(monthly?.scheduled) > 0 && (
-        <p className="mt-3 flex items-center gap-2 text-xs font-medium text-slate-400">
+        <p className="mt-3 flex items-center gap-2 text-xs font-medium text-slate-500">
           <Clock3 size={14} aria-hidden="true" />
           Los pendientes incluyen turnos pasados sin cerrar y los próximos del mes.
         </p>
       )}
-      <p className="mt-2 text-xs font-medium text-slate-400">
+      <p className="mt-2 text-xs font-medium text-slate-500">
         Los turnos cancelados no se cuentan en ningún número de este panel.
       </p>
     </section>

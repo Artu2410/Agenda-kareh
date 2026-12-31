@@ -296,10 +296,10 @@ const WeeklyCalendarGrid = ({ currentDate, visibleDate = null, scrollContainerRe
   if (!selectedProfessional && !appointments.length) {
     return (
       <div className="flex min-h-[420px] flex-col items-center justify-center gap-3 bg-slate-50 text-center">
-        <CalendarClock size={36} className="text-slate-300" />
+        <CalendarClock size={36} className="text-slate-400" />
         <div>
           <p className="text-lg font-black text-slate-700">Selecciona un profesional</p>
-          <p className="text-sm font-medium text-slate-400">La agenda se construye con la disponibilidad del profesional.</p>
+          <p className="text-sm font-medium text-slate-500">La agenda se construye con la disponibilidad del profesional.</p>
         </div>
       </div>
     );
@@ -334,17 +334,17 @@ const WeeklyCalendarGrid = ({ currentDate, visibleDate = null, scrollContainerRe
 
         {dayColumns.map((day) => (
           <div key={day.date.toString()} className={`sticky-day-header z-40 border-b border-r border-slate-200/80 p-2 text-center backdrop-blur sm:p-3 ${closedDayByDate.has(format(day.date, 'yyyy-MM-dd')) ? 'bg-amber-50/95' : 'bg-white/95'}`}>
-            <p className={`text-[11px] font-bold capitalize sm:text-xs ${isToday(day.date) ? 'text-teal-700' : 'text-slate-500'}`}>
+            <p className={`text-xs font-bold capitalize sm:text-xs ${isToday(day.date) ? 'text-teal-700' : 'text-slate-600'}`}>
               {format(day.date, 'EEEE', { locale: es })}
             </p>
             <p className={`mx-auto mt-1 flex h-9 w-9 items-center justify-center rounded-full text-lg font-black tabular-nums ${isToday(day.date) ? 'bg-teal-600 text-white shadow-sm shadow-teal-600/30' : 'text-slate-900'}`}>{format(day.date, 'd')}</p>
             {closedDayByDate.has(format(day.date, 'yyyy-MM-dd')) && (
-              <p className="mt-1 text-[10px] font-bold text-amber-800">
+              <p className="mt-1 text-xs font-bold text-amber-800">
                 Cerrado · {closedDayByDate.get(format(day.date, 'yyyy-MM-dd')).name}
               </p>
             )}
             {day.hasConfiguredSchedule && (
-              <p className="mt-1 text-[11px] font-semibold tabular-nums text-slate-400">
+              <p className="mt-1 text-xs font-semibold tabular-nums text-slate-500">
                 {day.startTime} - {day.endTime}
               </p>
             )}
@@ -365,7 +365,7 @@ const WeeklyCalendarGrid = ({ currentDate, visibleDate = null, scrollContainerRe
                   }`}
               >
                 <span
-                  className={`inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 text-[11px] font-bold tabular-nums sm:text-sm ${isCurrentTimeSlot ? 'bg-teal-600 text-white' : 'text-slate-500'
+                  className={`inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 text-xs font-bold tabular-nums sm:text-sm ${isCurrentTimeSlot ? 'bg-teal-600 text-white' : 'text-slate-600'
                     }`}
                 >
                   {slotTime}
@@ -404,13 +404,13 @@ const WeeklyCalendarGrid = ({ currentDate, visibleDate = null, scrollContainerRe
                             }`}
                         >
                           {app.isFirstSession && (
-                            <div className="absolute -right-1 -top-2 z-10 flex items-center gap-1 rounded-full bg-rose-500 px-2 py-0.5 text-[9px] font-black text-white shadow-md">
+                            <div className="absolute -right-1 -top-2 z-10 flex items-center gap-1 rounded-full bg-rose-500 px-2 py-0.5 text-xs font-black text-white shadow-md">
                               <Flag size={8} fill="currentColor" /> INGRESO
                             </div>
                           )}
 
                           <div className="flex justify-between items-start mb-0.5">
-                            <span className="truncate pr-1 text-[11px] font-bold leading-tight text-slate-900 sm:text-xs">
+                            <span className="truncate pr-1 text-xs font-bold leading-tight text-slate-900 sm:text-xs">
                               {app.patient?.fullName}
                             </span>
                             {statusMeta.icon}
@@ -419,20 +419,20 @@ const WeeklyCalendarGrid = ({ currentDate, visibleDate = null, scrollContainerRe
                           <div className="flex items-center justify-between gap-1">
                             <div className="flex min-w-0 flex-wrap items-center gap-1">
                             {statusMeta.showCoverageBadge && (
-                              <span className={`text-[9px] sm:text-[10px] font-extrabold px-1.5 py-0.5 rounded uppercase tracking-wider border ${statusMeta.coverageBorderClass} ${statusMeta.coverageBadgeClass}`}>
+                              <span className={`text-xs sm:text-xs font-extrabold px-1.5 py-0.5 rounded uppercase tracking-wider border ${statusMeta.coverageBorderClass} ${statusMeta.coverageBadgeClass}`}>
                                 {getCoverageLabel(app.patient?.healthInsurance, app.patient?.treatAsParticular)}
                               </span>
                             )}
                             <IomaAffiliateBadge variant="compact" patient={app.patient} />
                             </div>
-                            <span className="whitespace-nowrap text-[9px] font-semibold text-slate-400 sm:text-[10px]">
+                            <span className="whitespace-nowrap text-xs font-semibold text-slate-500 sm:text-xs">
                               SESIÓN {app.isFirstSession ? 1 : app.sessionNumber}
                             </span>
                           </div>
 
                           {app.sessionToken && (
                             <div className="mt-1 flex items-center gap-1">
-                              <span className="rounded-md bg-orange-50 px-1.5 py-0.5 text-[9px] font-bold text-orange-700 ring-1 ring-orange-100">
+                              <span className="rounded-md bg-orange-50 px-1.5 py-0.5 text-xs font-bold text-orange-700 ring-1 ring-orange-100">
                                 Token: {app.sessionToken}
                               </span>
                             </div>
@@ -441,19 +441,19 @@ const WeeklyCalendarGrid = ({ currentDate, visibleDate = null, scrollContainerRe
                           <div className="mt-2 flex justify-end">
                             <div className="flex flex-wrap justify-end gap-1">
                               {app.paidInAdvance && (
-                                <span className="inline-flex items-center gap-1 rounded-full bg-emerald-100 px-2 py-1 text-[8px] font-black uppercase tracking-wider text-emerald-700">
+                                <span className="inline-flex items-center gap-1 rounded-full bg-emerald-100 px-2 py-1 text-xs font-black uppercase tracking-wider text-emerald-700">
                                   <Banknote size={9} />
                                   Pago
                                 </span>
                               )}
-                              <span className={`rounded-full px-2 py-1 text-[8px] font-black uppercase tracking-wider ${statusMeta.badgeClass}`}>
+                              <span className={`rounded-full px-2 py-1 text-xs font-black uppercase tracking-wider ${statusMeta.badgeClass}`}>
                                 {statusMeta.label}
                               </span>
                             </div>
                           </div>
 
                           <div className="mt-1 rounded-lg bg-white/70 px-1.5 py-1">
-                            <p className="line-clamp-2 text-[10px] font-medium leading-tight text-slate-600 sm:text-[11px]">
+                            <p className="line-clamp-2 text-xs font-medium leading-tight text-slate-600 sm:text-xs">
                               {app.diagnosis || 'SIN ESPECIFICAR'}
                             </p>
                           </div>
@@ -475,7 +475,7 @@ const WeeklyCalendarGrid = ({ currentDate, visibleDate = null, scrollContainerRe
                         type="button"
                         aria-label={`Agregar turno ${formattedDate} ${slotTime}`}
                         onClick={() => onSlotClick({ date: formattedDate, time: slotTime })}
-                        className="mt-auto flex w-full items-center justify-center gap-1 rounded-xl border border-dashed border-slate-200 py-2.5 text-xs font-bold text-slate-400 opacity-0 transition-all hover:border-teal-400 hover:bg-teal-50 hover:text-teal-700 focus-visible:opacity-100 group-hover:opacity-100"
+                        className="mt-auto flex w-full items-center justify-center gap-1 rounded-xl border border-dashed border-slate-200 py-2.5 text-xs font-bold text-slate-500 opacity-0 transition-all hover:border-teal-400 hover:bg-teal-50 hover:text-teal-700 focus-visible:opacity-100 group-hover:opacity-100"
                       >
                         <Plus size={16} aria-hidden="true" /> Turno
                       </button>

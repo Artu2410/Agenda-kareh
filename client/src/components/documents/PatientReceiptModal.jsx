@@ -138,12 +138,12 @@ export default function PatientReceiptModal({ patient: initialPatient = null, on
 
         {patient && (
           <dl className="grid gap-x-6 gap-y-2 rounded-2xl border border-slate-100 bg-slate-50 p-4 text-sm sm:grid-cols-2">
-            <div><dt className="text-xs font-bold text-slate-400">Paciente</dt><dd className="font-black text-slate-800">{patient.fullName}</dd></div>
-            <div><dt className="text-xs font-bold text-slate-400">DNI</dt><dd className="font-black text-slate-800">{formatDniAR(patient.dni)}</dd></div>
-            <div><dt className="text-xs font-bold text-slate-400">Obra social / prepaga</dt><dd className="font-black text-slate-800">{coverageData.coverage}</dd></div>
-            <div><dt className="text-xs font-bold text-slate-400">N° de afiliado</dt><dd className="font-black text-slate-800">{coverageData.affiliateNumber || '—'}</dd></div>
-            <div className="sm:col-span-2"><dt className="text-xs font-bold text-slate-400">Diagnóstico</dt><dd className="font-black text-slate-800">{getLatestDiagnosis(patient) || '—'}</dd></div>
-            <p className="text-xs font-semibold text-slate-400 sm:col-span-2">El profesional y su matrícula se toman del último turno del paciente.</p>
+            <div><dt className="text-xs font-bold text-slate-500">Paciente</dt><dd className="font-black text-slate-800">{patient.fullName}</dd></div>
+            <div><dt className="text-xs font-bold text-slate-500">DNI</dt><dd className="font-black text-slate-800">{formatDniAR(patient.dni)}</dd></div>
+            <div><dt className="text-xs font-bold text-slate-500">Obra social / prepaga</dt><dd className="font-black text-slate-800">{coverageData.coverage}</dd></div>
+            <div><dt className="text-xs font-bold text-slate-500">N° de afiliado</dt><dd className="font-black text-slate-800">{coverageData.affiliateNumber || '—'}</dd></div>
+            <div className="sm:col-span-2"><dt className="text-xs font-bold text-slate-500">Diagnóstico</dt><dd className="font-black text-slate-800">{getLatestDiagnosis(patient) || '—'}</dd></div>
+            <p className="text-xs font-semibold text-slate-500 sm:col-span-2">El profesional y su matrícula se toman del último turno del paciente.</p>
           </dl>
         )}
 
@@ -185,7 +185,7 @@ export default function PatientReceiptModal({ patient: initialPatient = null, on
                 disabled={!patient}
               />
               {unitPrice && (
-                <span className={`mt-1 block text-xs font-bold ${unitPriceIsValid ? 'text-slate-500' : 'text-rose-600'}`}>
+                <span className={`mt-1 block text-xs font-bold ${unitPriceIsValid ? 'text-slate-600' : 'text-rose-600'}`}>
                   {unitPriceIsValid ? formatCurrencyAR(parsedUnitPrice) : 'Precio inválido'}
                 </span>
               )}
@@ -213,7 +213,7 @@ export default function PatientReceiptModal({ patient: initialPatient = null, on
                 {total !== null ? formatCurrencyAR(total) : '—'}
               </p>
               {total !== null && parsedQuantity > 1 && (
-                <p className="text-xs font-semibold text-slate-500">
+                <p className="text-xs font-semibold text-slate-600">
                   {parsedQuantity} × {formatCurrencyAR(parsedUnitPrice)}
                 </p>
               )}

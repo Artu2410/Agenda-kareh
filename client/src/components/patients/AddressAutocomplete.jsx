@@ -121,7 +121,7 @@ export default function AddressAutocomplete({
             onKeyDown={handleKeyDown}
           />
           {status === 'loading' && (
-            <Loader2 size={16} className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 animate-spin text-slate-400" />
+            <Loader2 size={16} className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 animate-spin text-slate-500" />
           )}
         </div>
         {showList && (
@@ -149,10 +149,10 @@ export default function AddressAutocomplete({
                 <span className="min-w-0">
                   <span className="block text-sm font-bold text-slate-700">
                     {suggestion.address}
-                    {suggestion.needsNumber && <span className="ml-1 text-[10px] font-black uppercase text-slate-400">· falta altura</span>}
+                    {suggestion.needsNumber && <span className="ml-1 text-xs font-black uppercase text-slate-500">· falta altura</span>}
                   </span>
                   {suggestion.locality && (
-                    <span className="block text-[11px] font-semibold text-slate-500">{suggestion.locality}</span>
+                    <span className="block text-xs font-semibold text-slate-600">{suggestion.locality}</span>
                   )}
                 </span>
               </li>
@@ -160,7 +160,7 @@ export default function AddressAutocomplete({
           </ul>
         )}
         {helper && !showList && (
-          <p role="status" className="ml-1 text-[10px] font-semibold text-slate-400">{helper}</p>
+          <p role="status" className="ml-1 text-xs font-semibold text-slate-500">{helper}</p>
         )}
       </div>
 

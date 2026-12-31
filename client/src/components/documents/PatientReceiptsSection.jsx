@@ -38,14 +38,14 @@ export default function PatientReceiptsSection({ patientId, refreshKey = 0 }) {
 
   return (
     <section className="bg-white p-6 rounded-4xl border border-slate-100 shadow-sm">
-      <h3 className="mb-4 flex items-center gap-2 text-[10px] font-black uppercase tracking-widest text-teal-600">
+      <h3 className="mb-4 flex items-center gap-2 text-xs font-black uppercase tracking-widest text-teal-600">
         <Receipt size={14} /> Comprobantes no fiscales
       </h3>
 
       {loading ? (
-        <p className="text-[10px] font-bold uppercase tracking-wide text-slate-400">Cargando comprobantes...</p>
+        <p className="text-xs font-bold uppercase tracking-wide text-slate-500">Cargando comprobantes...</p>
       ) : receipts.length === 0 ? (
-        <p className="text-[10px] font-bold uppercase tracking-wide text-slate-400">
+        <p className="text-xs font-bold uppercase tracking-wide text-slate-500">
           Todavía no se emitieron comprobantes.
         </p>
       ) : (
@@ -54,8 +54,8 @@ export default function PatientReceiptsSection({ patientId, refreshKey = 0 }) {
             <li key={receipt.id} className="flex items-start justify-between gap-3 rounded-3xl border border-slate-100 bg-slate-50 px-4 py-3">
               <div className="min-w-0">
                 <p className="text-sm font-black text-slate-800">{formatCurrencyAR(receipt.amount)}</p>
-                <p className="truncate text-xs font-semibold text-slate-500">{receipt.description}</p>
-                <p className="mt-1 text-[10px] font-semibold uppercase tracking-wide text-slate-400">
+                <p className="truncate text-xs font-semibold text-slate-600">{receipt.description}</p>
+                <p className="mt-1 text-xs font-semibold uppercase tracking-wide text-slate-500">
                   N° {receipt.displayNumber} · {formatDateAR(receipt.issueDate)}
                 </p>
               </div>
@@ -63,7 +63,7 @@ export default function PatientReceiptsSection({ patientId, refreshKey = 0 }) {
                 <button
                   type="button"
                   onClick={() => printPatientReceipt(receipt)}
-                  className="rounded-xl p-2 text-slate-500 transition hover:bg-teal-50 hover:text-teal-700"
+                  className="rounded-xl p-2 text-slate-600 transition hover:bg-teal-50 hover:text-teal-700"
                   aria-label={`Reimprimir comprobante N° ${receipt.displayNumber}`}
                   title="Reimprimir"
                 >
@@ -73,7 +73,7 @@ export default function PatientReceiptsSection({ patientId, refreshKey = 0 }) {
                   <button
                     type="button"
                     onClick={() => requestDelete(receipt)}
-                    className="rounded-xl p-2 text-slate-400 transition hover:bg-rose-50 hover:text-rose-600"
+                    className="rounded-xl p-2 text-slate-500 transition hover:bg-rose-50 hover:text-rose-600"
                     aria-label={`Eliminar comprobante N° ${receipt.displayNumber}`}
                     title="Eliminar (solo el último emitido, el mismo día)"
                   >

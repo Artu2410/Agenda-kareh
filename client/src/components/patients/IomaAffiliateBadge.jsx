@@ -14,7 +14,7 @@ export default function IomaAffiliateBadge({ patient, variant = 'chip', classNam
   if (variant === 'compact') {
     return (
       <span
-        className={`inline-flex items-center whitespace-nowrap rounded border px-1.5 py-0.5 text-[9px] font-black uppercase tracking-wide ${type.className} ${className}`}
+        className={`inline-flex items-center whitespace-nowrap rounded border px-1.5 py-0.5 text-xs font-black uppercase tracking-wide ${type.className} ${className}`}
         title={`IOMA ${type.label}: ${type.rule}`}
         data-testid="ioma-affiliate-badge"
       >
@@ -25,7 +25,7 @@ export default function IomaAffiliateBadge({ patient, variant = 'chip', classNam
 
   const chip = (
     <span
-      className={`inline-flex items-center gap-1 whitespace-nowrap rounded-full border px-2.5 py-0.5 text-[10px] font-black uppercase tracking-wider ${type.className}`}
+      className={`inline-flex items-center gap-1 whitespace-nowrap rounded-full border px-2.5 py-0.5 text-xs font-black uppercase tracking-wider ${type.className}`}
       title={`IOMA ${type.label}: ${type.rule}`}
       data-testid="ioma-affiliate-badge"
     >
@@ -40,7 +40,7 @@ export default function IomaAffiliateBadge({ patient, variant = 'chip', classNam
   return (
     <div className={`mt-1.5 flex flex-wrap items-center gap-2 ${className}`} role="status">
       {chip}
-      <span className="text-[10px] font-semibold text-slate-500">{type.rule}</span>
+      <span className="text-xs font-semibold text-slate-600">{type.rule}</span>
     </div>
   );
 }

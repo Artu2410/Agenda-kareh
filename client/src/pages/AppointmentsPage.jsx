@@ -373,7 +373,7 @@ const AppointmentsPage = () => {
                     <Loader2 size={16} className="animate-spin text-teal-500" aria-label="Actualizando agenda" />
                   )}
                 </h1>
-                <h2 className="truncate text-sm font-semibold capitalize text-slate-500">{currentRangeLabel}</h2>
+                <h2 className="truncate text-sm font-semibold capitalize text-slate-600">{currentRangeLabel}</h2>
               </div>
             </div>
             <div className="flex flex-wrap items-center gap-2">
@@ -431,7 +431,7 @@ const AppointmentsPage = () => {
                   aria-pressed={viewMode === option.mode}
                   onClick={() => setViewMode(option.mode)}
                   className={`min-h-10 rounded-lg px-4 text-sm font-bold transition ${
-                    viewMode === option.mode ? 'bg-white text-teal-700 shadow-sm' : 'text-slate-500 hover:text-slate-800'
+                    viewMode === option.mode ? 'bg-white text-teal-700 shadow-sm' : 'text-slate-600 hover:text-slate-800'
                   }`}
                 >
                   {option.label}
@@ -482,7 +482,7 @@ const AppointmentsPage = () => {
                       <ChevronLeft size={18} />
                     </button>
                     <div className="min-w-0 flex-1 text-center">
-                      <p className="text-[11px] font-bold text-slate-400">Agenda del día</p>
+                      <p className="text-xs font-bold text-slate-500">Agenda del día</p>
                       <p className="mt-1 truncate text-sm font-black capitalize text-slate-800">
                         {format(currentDate, "EEEE d 'de' MMMM", { locale: es })}
                       </p>
@@ -500,7 +500,7 @@ const AppointmentsPage = () => {
                     <button
                       type="button"
                       onClick={handleGoToToday}
-                      className={`inline-flex min-h-11 shrink-0 items-center justify-center rounded-2xl border px-3 py-2 text-[10px] font-black uppercase tracking-wide transition ${
+                      className={`inline-flex min-h-11 shrink-0 items-center justify-center rounded-2xl border px-3 py-2 text-xs font-black uppercase tracking-wide transition ${
                         isToday(currentDate)
                           ? 'border-teal-600 bg-teal-600 text-white shadow-sm'
                           : 'border-teal-200 bg-teal-50 text-teal-700 hover:bg-teal-100'
@@ -524,7 +524,7 @@ const AppointmentsPage = () => {
                               }}
                               type="button"
                               onClick={() => setCurrentDate(day.date)}
-                              className={`flex min-h-11 min-w-[4.75rem] snap-center flex-col items-center justify-center rounded-2xl border px-2 py-2 text-[10px] font-black uppercase tracking-wide transition ${
+                              className={`flex min-h-11 min-w-[4.75rem] snap-center flex-col items-center justify-center rounded-2xl border px-2 py-2 text-xs font-black uppercase tracking-wide transition ${
                                 day.isSelected
                                   ? 'border-teal-600 bg-teal-600 text-white shadow-sm'
                                   : day.isToday
@@ -534,8 +534,8 @@ const AppointmentsPage = () => {
                               aria-label={`${day.label} ${day.dayNumber} con ${day.appointmentCount} turnos`}
                             >
                               <span>{day.label}</span>
-                              <span className="text-[11px] font-extrabold normal-case">{day.dayNumber}</span>
-                              <span className="mt-0.5 rounded-full bg-white/80 px-1.5 py-0.5 text-[9px] font-black leading-none text-inherit">
+                              <span className="text-xs font-extrabold normal-case">{day.dayNumber}</span>
+                              <span className="mt-0.5 rounded-full bg-white/80 px-1.5 py-0.5 text-xs font-black leading-none text-inherit">
                                 {day.appointmentCount}
                               </span>
                             </button>
@@ -550,12 +550,12 @@ const AppointmentsPage = () => {
                 <p className="text-lg font-black capitalize text-slate-900">
                   {format(currentDate, "EEEE d 'de' MMMM", { locale: es })}
                 </p>
-                <p className="shrink-0 text-sm font-bold text-slate-500">
+                <p className="shrink-0 text-sm font-bold text-slate-600">
                   {mobileDayAppointments.length} turno{mobileDayAppointments.length === 1 ? '' : 's'} programado{mobileDayAppointments.length === 1 ? '' : 's'}
                 </p>
               </div>
               {mobileDayAppointments.length === 0 ? (
-                <div className="rounded-2xl border border-dashed border-slate-200 bg-white p-6 text-center text-sm font-semibold text-slate-400">
+                <div className="rounded-2xl border border-dashed border-slate-200 bg-white p-6 text-center text-sm font-semibold text-slate-500">
                   No hay turnos para este día.
                 </div>
               ) : mobileDayAppointments.map((appointment) => {
@@ -581,7 +581,7 @@ const AppointmentsPage = () => {
                       {badges.map((badge) => (
                         <span
                           key={`${appointment.id}-${badge.key}`}
-                          className={`inline-flex min-h-8 items-center gap-1 rounded-full px-2.5 py-1 text-[10px] font-black uppercase tracking-[0.16em] ${badge.className}`}
+                          className={`inline-flex min-h-8 items-center gap-1 rounded-full px-2.5 py-1 text-xs font-black uppercase tracking-[0.16em] ${badge.className}`}
                         >
                           {badge.icon}
                           <span>{badge.label}</span>
@@ -599,7 +599,7 @@ const AppointmentsPage = () => {
                     {clinicalIcons.length > 0 && (
                       <div className="mt-3 flex flex-wrap items-center gap-2">
                         {clinicalIcons.map((item) => (
-                          <span key={`${appointment.id}-${item.key}`} className="inline-flex items-center gap-1 rounded-full border border-white/70 bg-white/70 px-2 py-1 text-[11px] font-bold text-slate-600" title={item.title}>
+                          <span key={`${appointment.id}-${item.key}`} className="inline-flex items-center gap-1 rounded-full border border-white/70 bg-white/70 px-2 py-1 text-xs font-bold text-slate-600" title={item.title}>
                             {item.icon}
                           </span>
                         ))}

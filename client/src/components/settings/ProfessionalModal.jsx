@@ -184,7 +184,7 @@ const ProfessionalModal = ({ isOpen, onClose, onSave, onDeleted, professional })
               <h2 className="text-2xl font-black text-slate-800">
                 {professional ? 'Editar Profesional' : 'Nuevo Profesional'}
               </h2>
-              <p className="mt-1 text-sm font-semibold text-slate-500">
+              <p className="mt-1 text-sm font-semibold text-slate-600">
                 Datos personales, matrículas y documentación respaldatoria.
               </p>
             </div>
@@ -192,14 +192,14 @@ const ProfessionalModal = ({ isOpen, onClose, onSave, onDeleted, professional })
 
           <div className="flex items-center gap-2">
             {!isNewProfessional && (
-              <span className="rounded-full bg-white px-4 py-2 text-[11px] font-black uppercase tracking-[0.22em] text-slate-500 ring-1 ring-slate-200">
+              <span className="rounded-full bg-white px-4 py-2 text-xs font-black uppercase tracking-[0.22em] text-slate-600 ring-1 ring-slate-200">
                 {uploadedDocuments.length} archivos
               </span>
             )}
             <button
               type="button"
               onClick={onClose}
-              className="rounded-2xl p-2 text-slate-400 transition hover:bg-white hover:text-slate-700"
+              className="rounded-2xl p-2 text-slate-500 transition hover:bg-white hover:text-slate-700"
             >
               <X size={20} />
             </button>
@@ -216,13 +216,13 @@ const ProfessionalModal = ({ isOpen, onClose, onSave, onDeleted, professional })
                   </div>
                   <div>
                     <h3 className="text-lg font-black text-slate-800">Identidad y matrícula</h3>
-                    <p className="text-xs font-semibold uppercase tracking-[0.18em] text-slate-400">Base profesional</p>
+                    <p className="text-xs font-semibold uppercase tracking-[0.18em] text-slate-500">Base profesional</p>
                   </div>
                 </div>
 
                 <div className="grid gap-4 md:grid-cols-2">
                   <div className="md:col-span-2">
-                    <label className="mb-1 block text-[10px] font-black uppercase tracking-[0.22em] text-slate-400">Nombre completo</label>
+                    <label className="mb-1 block text-xs font-black uppercase tracking-[0.22em] text-slate-500">Nombre completo</label>
                     <input
                       type="text"
                       name="fullName"
@@ -235,7 +235,7 @@ const ProfessionalModal = ({ isOpen, onClose, onSave, onDeleted, professional })
                   </div>
 
                   <div>
-                    <label className="mb-1 block text-[10px] font-black uppercase tracking-[0.22em] text-slate-400">Matrícula MN</label>
+                    <label className="mb-1 block text-xs font-black uppercase tracking-[0.22em] text-slate-500">Matrícula MN</label>
                     <input
                       type="text"
                       name="licenseNumber"
@@ -248,7 +248,7 @@ const ProfessionalModal = ({ isOpen, onClose, onSave, onDeleted, professional })
                   </div>
 
                   <div>
-                    <label className="mb-1 block text-[10px] font-black uppercase tracking-[0.22em] text-slate-400">Matrícula MP</label>
+                    <label className="mb-1 block text-xs font-black uppercase tracking-[0.22em] text-slate-500">Matrícula MP</label>
                     <input
                       type="text"
                       name="licenseNumberMP"
@@ -260,7 +260,7 @@ const ProfessionalModal = ({ isOpen, onClose, onSave, onDeleted, professional })
                   </div>
 
                   <div>
-                    <label className="mb-1 block text-[10px] font-black uppercase tracking-[0.22em] text-slate-400">Especialidad</label>
+                    <label className="mb-1 block text-xs font-black uppercase tracking-[0.22em] text-slate-500">Especialidad</label>
                     <input
                       type="text"
                       name="specialty"
@@ -271,7 +271,7 @@ const ProfessionalModal = ({ isOpen, onClose, onSave, onDeleted, professional })
                   </div>
 
                   <div>
-                    <label className="mb-1 block text-[10px] font-black uppercase tracking-[0.22em] text-slate-400">Tipo principal</label>
+                    <label className="mb-1 block text-xs font-black uppercase tracking-[0.22em] text-slate-500">Tipo principal</label>
                     <select
                       name="type"
                       value={formData.type}
@@ -292,13 +292,13 @@ const ProfessionalModal = ({ isOpen, onClose, onSave, onDeleted, professional })
                   </div>
                   <div>
                     <h3 className="text-lg font-black text-slate-800">Contacto y antecedentes</h3>
-                    <p className="text-xs font-semibold uppercase tracking-[0.18em] text-slate-400">Datos ampliados</p>
+                    <p className="text-xs font-semibold uppercase tracking-[0.18em] text-slate-500">Datos ampliados</p>
                   </div>
                 </div>
 
                 <div className="grid gap-4 md:grid-cols-2">
                   <div>
-                    <label className="mb-1 block text-[10px] font-black uppercase tracking-[0.22em] text-slate-400">DNI</label>
+                    <label className="mb-1 block text-xs font-black uppercase tracking-[0.22em] text-slate-500">DNI</label>
                     <input
                       type="text"
                       name="dni"
@@ -309,7 +309,7 @@ const ProfessionalModal = ({ isOpen, onClose, onSave, onDeleted, professional })
                   </div>
 
                   <div>
-                    <label className="mb-1 block text-[10px] font-black uppercase tracking-[0.22em] text-slate-400">Teléfono</label>
+                    <label className="mb-1 block text-xs font-black uppercase tracking-[0.22em] text-slate-500">Teléfono</label>
                     <input
                       type="tel"
                       name="phone"
@@ -320,7 +320,7 @@ const ProfessionalModal = ({ isOpen, onClose, onSave, onDeleted, professional })
                   </div>
 
                   <div>
-                    <label className="mb-1 block text-[10px] font-black uppercase tracking-[0.22em] text-slate-400">Fecha de nacimiento</label>
+                    <label className="mb-1 block text-xs font-black uppercase tracking-[0.22em] text-slate-500">Fecha de nacimiento</label>
                     <input
                       type="date"
                       name="birthDate"
@@ -331,7 +331,7 @@ const ProfessionalModal = ({ isOpen, onClose, onSave, onDeleted, professional })
                   </div>
 
                   <div>
-                    <label className="mb-1 block text-[10px] font-black uppercase tracking-[0.22em] text-slate-400">Teléfono de emergencia</label>
+                    <label className="mb-1 block text-xs font-black uppercase tracking-[0.22em] text-slate-500">Teléfono de emergencia</label>
                     <input
                       type="tel"
                       name="emergencyPhone"
@@ -342,7 +342,7 @@ const ProfessionalModal = ({ isOpen, onClose, onSave, onDeleted, professional })
                   </div>
 
                   <div className="md:col-span-2">
-                    <label className="mb-1 block text-[10px] font-black uppercase tracking-[0.22em] text-slate-400">Dirección</label>
+                    <label className="mb-1 block text-xs font-black uppercase tracking-[0.22em] text-slate-500">Dirección</label>
                     <input
                       type="text"
                       name="address"
@@ -353,7 +353,7 @@ const ProfessionalModal = ({ isOpen, onClose, onSave, onDeleted, professional })
                   </div>
 
                   <div className="md:col-span-2">
-                    <label className="mb-1 block text-[10px] font-black uppercase tracking-[0.22em] text-slate-400">Enfermedad o antecedente</label>
+                    <label className="mb-1 block text-xs font-black uppercase tracking-[0.22em] text-slate-500">Enfermedad o antecedente</label>
                     <textarea
                       name="medicalHistory"
                       value={formData.medicalHistory}
@@ -373,14 +373,14 @@ const ProfessionalModal = ({ isOpen, onClose, onSave, onDeleted, professional })
                   </div>
                   <div>
                     <h3 className="text-lg font-black text-slate-800">Estado de agenda</h3>
-                    <p className="text-xs font-semibold uppercase tracking-[0.18em] text-slate-400">Disponibilidad</p>
+                    <p className="text-xs font-semibold uppercase tracking-[0.18em] text-slate-500">Disponibilidad</p>
                   </div>
                 </div>
 
                 <div className="grid gap-4 md:grid-cols-2">
                   <div className="flex items-center justify-between rounded-3xl border border-slate-200 bg-slate-50 px-4 py-4">
                     <div>
-                      <p className="text-[10px] font-black uppercase tracking-[0.22em] text-slate-400">Activo</p>
+                      <p className="text-xs font-black uppercase tracking-[0.22em] text-slate-500">Activo</p>
                       <p className={`mt-1 text-sm font-black ${formData.isActive ? 'text-teal-600' : 'text-rose-500'}`}>
                         {formData.isActive ? 'Recibe turnos' : 'No disponible'}
                       </p>
@@ -400,8 +400,8 @@ const ProfessionalModal = ({ isOpen, onClose, onSave, onDeleted, professional })
                   {!isNewProfessional && (
                     <div className="flex items-center justify-between rounded-3xl border border-amber-200 bg-amber-50 px-4 py-4">
                       <div>
-                        <p className="text-[10px] font-black uppercase tracking-[0.22em] text-amber-600">Archivado</p>
-                        <p className={`mt-1 text-sm font-black ${formData.isArchived ? 'text-amber-700' : 'text-slate-500'}`}>
+                        <p className="text-xs font-black uppercase tracking-[0.22em] text-amber-600">Archivado</p>
+                        <p className={`mt-1 text-sm font-black ${formData.isArchived ? 'text-amber-700' : 'text-slate-600'}`}>
                           {formData.isArchived ? 'Oculto del staff activo' : 'Visible en sistema'}
                         </p>
                       </div>
@@ -429,7 +429,7 @@ const ProfessionalModal = ({ isOpen, onClose, onSave, onDeleted, professional })
                   </div>
                   <div>
                     <h3 className="text-lg font-black text-slate-800">Documentación</h3>
-                    <p className="text-xs font-semibold uppercase tracking-[0.18em] text-slate-400">Abrir, descargar, quitar o actualizar</p>
+                    <p className="text-xs font-semibold uppercase tracking-[0.18em] text-slate-500">Abrir, descargar, quitar o actualizar</p>
                   </div>
                 </div>
 
@@ -449,7 +449,7 @@ const ProfessionalModal = ({ isOpen, onClose, onSave, onDeleted, professional })
                 </div>
 
                 {isNewProfessional && (
-                  <div className="mt-4 rounded-3xl border border-dashed border-slate-200 bg-slate-50 px-4 py-4 text-sm font-semibold text-slate-500">
+                  <div className="mt-4 rounded-3xl border border-dashed border-slate-200 bg-slate-50 px-4 py-4 text-sm font-semibold text-slate-600">
                     Guarda primero la ficha del profesional. Después podrás cargar DNI, matrículas, título, registro y seguro.
                   </div>
                 )}
@@ -481,7 +481,7 @@ const ProfessionalModal = ({ isOpen, onClose, onSave, onDeleted, professional })
                 type="button"
                 onClick={onClose}
                 disabled={saving}
-                className="rounded-2xl border border-slate-200 bg-white px-5 py-3 font-black text-slate-500 transition hover:bg-slate-100 disabled:opacity-50"
+                className="rounded-2xl border border-slate-200 bg-white px-5 py-3 font-black text-slate-600 transition hover:bg-slate-100 disabled:opacity-50"
               >
                 Cancelar
               </button>
@@ -508,7 +508,7 @@ const ProfessionalModal = ({ isOpen, onClose, onSave, onDeleted, professional })
                 <button
                   type="button"
                   onClick={() => setShowDeleteConfirm(false)}
-                  className="flex-1 rounded-2xl border border-slate-200 px-4 py-3 font-black text-slate-500 transition hover:bg-slate-100"
+                  className="flex-1 rounded-2xl border border-slate-200 px-4 py-3 font-black text-slate-600 transition hover:bg-slate-100"
                 >
                   Cancelar
                 </button>

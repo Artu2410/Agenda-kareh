@@ -1,6 +1,12 @@
 @import "tailwindcss";
 
 @theme {
+  /* Letra más grande y legible en todo el sistema */
+  --text-xs: 0.8125rem;
+  --text-xs--line-height: 1.15rem;
+  --text-sm: 0.9375rem;
+  --text-sm--line-height: 1.35rem;
+  --font-sans: "Segoe UI", Roboto, "Helvetica Neue", Arial, system-ui, sans-serif;
   --color-kareh-teal: #0d9488;
   --color-kareh-bg: #f8fafc;
   --radius-kareh: 2.5rem;
@@ -65,7 +71,7 @@
     line-height: 1.4;
   }
   body {
-    font-size: clamp(0.875rem, 2vw, 1rem);
+    font-size: 1rem;
     line-height: 1.6;
   }
 }

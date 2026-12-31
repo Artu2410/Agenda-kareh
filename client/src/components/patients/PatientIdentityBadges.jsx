@@ -14,12 +14,12 @@ export default function PatientIdentityBadges({ patient, className = '' }) {
   return (
     <span className={`inline-flex flex-wrap gap-1.5 ${className}`}>
       {showAffiliate && (
-        <span className="inline-flex items-center gap-1 rounded-full bg-slate-100 px-2.5 py-0.5 text-[11px] font-black text-slate-600">
+        <span className="inline-flex items-center gap-1 rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-black text-slate-600">
           <IdCard size={12} /> N° afil. {patient.affiliateNumber}
         </span>
       )}
       {hasCud && (
-        <span className="inline-flex items-center gap-1 rounded-full bg-amber-100 px-2.5 py-0.5 text-[11px] font-black uppercase text-amber-800">
+        <span className="inline-flex items-center gap-1 rounded-full bg-amber-100 px-2.5 py-0.5 text-xs font-black uppercase text-amber-800">
           <BadgeCheck size={12} /> CUD{patient.cudNumber ? ` ${patient.cudNumber}` : ''}
         </span>
       )}

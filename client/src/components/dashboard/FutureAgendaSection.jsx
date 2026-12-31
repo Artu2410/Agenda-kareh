@@ -31,9 +31,9 @@ const HorizonTrack = ({ coverageStats }) => {
           return (
             <li
               key={mark}
-              className={`flex items-center gap-2 rounded-xl px-3 py-2 text-sm ${covered ? 'bg-emerald-50 text-emerald-800' : 'bg-slate-50 text-slate-500'}`}
+              className={`flex items-center gap-2 rounded-xl px-3 py-2 text-sm ${covered ? 'bg-emerald-50 text-emerald-800' : 'bg-slate-50 text-slate-600'}`}
             >
-              <span className={`rounded-full p-0.5 ${covered ? 'bg-emerald-500 text-white' : 'bg-slate-200 text-slate-500'}`}>
+              <span className={`rounded-full p-0.5 ${covered ? 'bg-emerald-500 text-white' : 'bg-slate-200 text-slate-600'}`}>
                 {covered ? <Check size={12} strokeWidth={3} aria-hidden="true" /> : <X size={12} strokeWidth={3} aria-hidden="true" />}
               </span>
               <span className="font-bold">Turnos a +{mark} días</span>
@@ -42,7 +42,7 @@ const HorizonTrack = ({ coverageStats }) => {
           );
         })}
       </ul>
-      <p className="mt-2 text-xs font-medium text-slate-400">
+      <p className="mt-2 text-xs font-medium text-slate-500">
         Indica si hay al menos un turno cargado más allá de ese horizonte. No significa que la agenda esté llena.
       </p>
     </div>
@@ -62,7 +62,7 @@ const PatientsWithoutNext = ({ data }) => {
           <h3 className="text-base font-black text-slate-900">
             Pacientes sin próximo turno <span className="tabular-nums text-amber-700">({formatCount(count)})</span>
           </h3>
-          <p className="mt-0.5 text-xs font-medium text-slate-500">
+          <p className="mt-0.5 text-xs font-medium text-slate-600">
             Vinieron en los últimos 30 días y no tienen turno cargado. No incluye a quienes terminaron su ciclo ni a los marcados como abandono.
           </p>
         </div>
@@ -74,18 +74,18 @@ const PatientsWithoutNext = ({ data }) => {
           {patients.map((patient) => (
             <li key={patient.patientId} className="flex flex-wrap items-center gap-x-4 gap-y-1 px-4 py-2.5 text-sm">
               <span className="min-w-0 flex-1 font-bold text-slate-900">{patient.fullName}</span>
-              {patient.coverage && <span className="text-xs font-semibold text-slate-500">{patient.coverage}</span>}
+              {patient.coverage && <span className="text-xs font-semibold text-slate-600">{patient.coverage}</span>}
               {patient.sessionNumber && patient.totalSessions ? (
-                <span className="text-xs font-semibold text-slate-500">Sesión {patient.sessionNumber}/{patient.totalSessions}</span>
+                <span className="text-xs font-semibold text-slate-600">Sesión {patient.sessionNumber}/{patient.totalSessions}</span>
               ) : null}
-              <span className="text-xs font-semibold text-slate-500">Última: {formatShortDate(patient.lastDate)}</span>
+              <span className="text-xs font-semibold text-slate-600">Última: {formatShortDate(patient.lastDate)}</span>
               {patient.phone && <span className="text-xs font-bold tabular-nums text-teal-700">{patient.phone}</span>}
             </li>
           ))}
         </ul>
       )}
       {count > patients.length && (
-        <p className="mt-2 text-xs font-medium text-slate-500">Se muestran los {formatCount(patients.length)} que hace más tiempo vinieron.</p>
+        <p className="mt-2 text-xs font-medium text-slate-600">Se muestran los {formatCount(patients.length)} que hace más tiempo vinieron.</p>
       )}
     </div>
   );
@@ -118,9 +118,9 @@ const FutureAgendaSection = ({ futureAgenda }) => {
               <div className="flex items-start gap-3">
                 <span className="rounded-2xl bg-teal-50 p-2.5 text-teal-600"><CalendarClock size={20} aria-hidden="true" /></span>
                 <div>
-                  <p className="text-sm font-bold text-slate-500">Último turno agendado</p>
+                  <p className="text-sm font-bold text-slate-600">Último turno agendado</p>
                   <p className="text-2xl font-black tracking-tight text-slate-900 tabular-nums">{lastDateLabel}</p>
-                  <p className="text-sm font-medium text-slate-500">
+                  <p className="text-sm font-medium text-slate-600">
                     {futureAgenda.farthestLabel}
                     {daysToLast ? ` · en ${formatCount(daysToLast)} días` : ''}
                   </p>
@@ -161,7 +161,7 @@ const FutureAgendaSection = ({ futureAgenda }) => {
             <div className="rounded-2xl border border-slate-200 p-4 sm:p-5">
               <div className="flex items-center justify-between gap-3">
                 <h3 className="text-base font-black text-slate-900">Agenda próximos 60 días</h3>
-                <CalendarRange size={18} className="text-slate-300" aria-hidden="true" />
+                <CalendarRange size={18} className="text-slate-400" aria-hidden="true" />
               </div>
               <p className="mt-2 text-3xl font-black tracking-tight text-indigo-700 tabular-nums">
                 {windowRate === null || windowRate === undefined ? 'No disponible' : formatRate(windowRate)}
@@ -169,14 +169,14 @@ const FutureAgendaSection = ({ futureAgenda }) => {
               <div className="mt-2 h-2 w-full overflow-hidden rounded-full bg-slate-100">
                 <div className="h-full rounded-full bg-indigo-500" style={{ width: `${clampPercent(windowRate)}%` }} />
               </div>
-              <p className="mt-2 text-xs font-medium text-slate-500">
+              <p className="mt-2 text-xs font-medium text-slate-600">
                 {formatCount(futureAgenda?.window?.reserved)} turnos sobre {formatCount(futureAgenda?.window?.capacity)} lugares disponibles.
               </p>
             </div>
 
             <div className="rounded-2xl border border-slate-200 p-4 sm:p-5">
               <h3 className="text-base font-black text-slate-900">Turnos futuros por mes</h3>
-              <p className="mt-0.5 text-xs font-medium text-slate-500">Turnos, pacientes únicos y % del total futuro.</p>
+              <p className="mt-0.5 text-xs font-medium text-slate-600">Turnos, pacientes únicos y % del total futuro.</p>
               {coverage.length > 0 ? (
                 <ul className="mt-4 space-y-3">
                   {coverage.map((row) => (
@@ -191,7 +191,7 @@ const FutureAgendaSection = ({ futureAgenda }) => {
                   ))}
                 </ul>
               ) : (
-                <p className="mt-4 text-sm font-semibold text-slate-400">No hay cobertura futura para mostrar.</p>
+                <p className="mt-4 text-sm font-semibold text-slate-500">No hay cobertura futura para mostrar.</p>
               )}
             </div>
           </div>

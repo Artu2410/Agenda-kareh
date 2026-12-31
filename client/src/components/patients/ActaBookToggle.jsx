@@ -51,7 +51,7 @@ export default function ActaBookToggle({ patient, onChange, onRequestUnmark, com
 
   return (
     <div className={`flex ${compact ? 'flex-row flex-wrap items-center' : 'flex-col'} gap-1.5`}>
-      <label className={`inline-flex cursor-pointer items-center gap-2 text-xs font-black uppercase ${recorded ? 'text-emerald-700' : 'text-slate-500'}`}>
+      <label className={`inline-flex cursor-pointer items-center gap-2 text-xs font-black uppercase ${recorded ? 'text-emerald-700' : 'text-slate-600'}`}>
         <input
           type="checkbox"
           className="h-4 w-4 accent-emerald-600"

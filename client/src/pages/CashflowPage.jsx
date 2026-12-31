@@ -400,14 +400,14 @@ const CashflowPage = () => {
           <div className="flex items-center gap-4">
             <div>
               <h1 className="text-3xl font-black tracking-tight text-slate-900">Caja Chica</h1>
-              <p className="mt-1 text-sm font-medium text-slate-500">
+              <p className="mt-1 text-sm font-medium text-slate-600">
                 Cada movimiento impacta en una cuenta concreta para no mezclar efectivo, Mercado Pago y Banco Provincia.
               </p>
             </div>
             <button
               type="button"
               onClick={() => setShowBalances(!showBalances)}
-              className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-white text-slate-500 shadow-sm ring-1 ring-slate-200 transition hover:text-teal-700"
+              className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-white text-slate-600 shadow-sm ring-1 ring-slate-200 transition hover:text-teal-700"
               aria-label={showBalances ? 'Ocultar saldos' : 'Mostrar saldos'}
               title={showBalances ? 'Ocultar saldos' : 'Mostrar saldos'}
             >
@@ -426,11 +426,11 @@ const CashflowPage = () => {
                   <Icon className={card.iconClassName} size={22} strokeWidth={2.25} aria-hidden="true" />
                 </div>
                 <div className="min-w-0 flex-1">
-                  <p className="text-sm font-semibold leading-snug text-slate-500">{card.label}</p>
+                  <p className="text-sm font-semibold leading-snug text-slate-600">{card.label}</p>
                   <p className={`mt-1 wrap-break-word text-xl font-black leading-tight tabular-nums sm:text-2xl ${card.valueClassName}`}>
                     {card.value}
                   </p>
-                  {card.hint && <p className="mt-1 text-xs font-semibold text-slate-500">{card.hint}</p>}
+                  {card.hint && <p className="mt-1 text-xs font-semibold text-slate-600">{card.hint}</p>}
                 </div>
               </div>
             );
@@ -452,7 +452,7 @@ const CashflowPage = () => {
                 <li key={funding.id} className="flex flex-wrap items-center justify-between gap-2 rounded-2xl bg-white p-3 ring-1 ring-amber-100">
                   <div className="min-w-0">
                     <p className="text-sm font-bold text-slate-800">{funding.expense.concept}</p>
-                    <p className="text-xs font-semibold text-slate-500">
+                    <p className="text-xs font-semibold text-slate-600">
                       {getPayerLabel(funding.payer)} · {formatMovementDateTime({ date: funding.paidAt, hasTime: funding.expense.hasTime })} · falta {formatCurrency(funding.pending)} de {formatCurrency(funding.amount)}
                     </p>
                   </div>
@@ -472,34 +472,34 @@ const CashflowPage = () => {
         {/* Weekly Stats Section */}
         {weeklyStats.length > 0 && (
           <div className="mb-8">
-            <h2 className="mb-4 text-xs font-black uppercase tracking-[0.3em] text-slate-400">Resumen Semanal (Últimas 4 semanas)</h2>
+            <h2 className="mb-4 text-xs font-black uppercase tracking-[0.3em] text-slate-500">Resumen Semanal (Últimas 4 semanas)</h2>
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
               {weeklyStats.map((week) => (
                 <div key={week.label} className="rounded-2xl bg-white p-4 shadow-sm ring-1 ring-slate-200/80">
-                  <p className="text-[10px] font-black uppercase tracking-wider text-teal-600 mb-3">{week.label}</p>
+                  <p className="text-xs font-black uppercase tracking-wider text-teal-600 mb-3">{week.label}</p>
                   <div className="flex flex-col gap-2">
                     <div className="flex items-center justify-between">
-                      <span className="flex items-center gap-1 text-[11px] font-bold text-slate-500">
+                      <span className="flex items-center gap-1 text-xs font-bold text-slate-600">
                         <ArrowUpRight size={14} className="text-emerald-600" aria-hidden="true" /> Entra
                       </span>
                       <span className="text-sm font-black text-slate-800">{formatCurrency(week.income)}</span>
                     </div>
                     <div className="flex items-center justify-between">
-                      <span className="flex items-center gap-1 text-[11px] font-bold text-slate-500">
+                      <span className="flex items-center gap-1 text-xs font-bold text-slate-600">
                         <ArrowDownLeft size={14} className="text-rose-600" aria-hidden="true" /> Sale
                       </span>
                       <span className="text-sm font-black text-slate-800">{formatCurrency(week.expense)}</span>
                     </div>
                     <div className="mt-1 border-t border-slate-100 pt-2 flex items-center justify-between">
                       <div className="flex flex-col">
-                        <span className="text-[9px] font-black uppercase text-slate-400">Neto</span>
+                        <span className="text-xs font-black uppercase text-slate-500">Neto</span>
                         <span className={`text-xs font-black ${week.income - week.expense >= 0 ? 'text-teal-600' : 'text-red-600'}`}>
                           {formatCurrency(week.income - week.expense)}
                         </span>
                       </div>
                       
                       {week.diffNet !== 0 && (
-                        <div className={`flex items-center gap-0.5 rounded-md px-1.5 py-0.5 text-[9px] font-black ${week.diffNet > 0 ? 'bg-green-50 text-green-600' : 'bg-red-50 text-red-600'}`}>
+                        <div className={`flex items-center gap-0.5 rounded-md px-1.5 py-0.5 text-xs font-black ${week.diffNet > 0 ? 'bg-green-50 text-green-600' : 'bg-red-50 text-red-600'}`}>
                           {week.diffNet > 0 ? <TrendingUp size={11} aria-hidden="true" /> : <TrendingDown size={11} aria-hidden="true" />}
                           {formatCurrency(Math.abs(week.diffNet))}
                         </div>
@@ -517,7 +517,7 @@ const CashflowPage = () => {
           <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div>
               <h2 className="text-xl font-bold text-slate-700">Caja organizada por mes</h2>
-              <p className="text-sm font-medium text-slate-400">
+              <p className="text-sm font-medium text-slate-500">
                 El mes más reciente queda visible y los anteriores se pueden ocultar o mostrar cuando los necesites.
               </p>
             </div>
@@ -537,9 +537,9 @@ const CashflowPage = () => {
                     <div className={`bg-white px-4 py-4 sm:px-5 ${isCollapsed ? '' : 'border-b border-slate-200'}`}>
                       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                         <div>
-                          <p className="text-[11px] font-black uppercase tracking-[0.24em] text-slate-400">Mes contable</p>
+                          <p className="text-xs font-black uppercase tracking-[0.24em] text-slate-500">Mes contable</p>
                           <h3 className="mt-1 text-2xl font-black capitalize text-slate-900">{group.label}</h3>
-                          <p className="mt-1 text-sm font-semibold text-slate-500">
+                          <p className="mt-1 text-sm font-semibold text-slate-600">
                             {group.items.length} movimiento{group.items.length === 1 ? '' : 's'} registrados
                           </p>
                         </div>
@@ -547,15 +547,15 @@ const CashflowPage = () => {
                         <div className="flex items-center gap-6">
                           <div className="hidden sm:flex gap-6">
                             <div className="text-right">
-                              <p className="text-[9px] font-black uppercase text-green-600">Ingresos</p>
+                              <p className="text-xs font-black uppercase text-green-600">Ingresos</p>
                               <p className="text-sm font-black text-slate-900">{formatCurrency(group.income)}</p>
                             </div>
                             <div className="text-right">
-                              <p className="text-[9px] font-black uppercase text-red-600">Egresos</p>
+                              <p className="text-xs font-black uppercase text-red-600">Egresos</p>
                               <p className="text-sm font-black text-slate-900">{formatCurrency(group.expense)}</p>
                             </div>
                             <div className="text-right">
-                              <p className="text-[9px] font-black uppercase text-teal-600">Neto</p>
+                              <p className="text-xs font-black uppercase text-teal-600">Neto</p>
                               <p className={`text-sm font-black ${group.balance >= 0 ? 'text-teal-600' : 'text-red-600'}`}>{formatCurrency(group.balance)}</p>
                             </div>
                           </div>
@@ -577,7 +577,7 @@ const CashflowPage = () => {
                     <div className="hidden overflow-x-auto md:block">
                       <table className="w-full text-left">
                         <thead>
-                          <tr className="border-b border-slate-200 text-[11px] uppercase tracking-wider text-slate-500">
+                          <tr className="border-b border-slate-200 text-xs uppercase tracking-wider text-slate-600">
                             <th className="p-3">Fecha</th>
                             <th className="p-3">Concepto</th>
                             <th className="p-3">Categoría</th>
@@ -599,7 +599,7 @@ const CashflowPage = () => {
                                 <td className="p-3 font-medium text-slate-800">
                                   {transaction.concept}
                                   {formatFundingSummary(transaction) && (
-                                    <p className="mt-0.5 text-xs font-semibold text-slate-500">{formatFundingSummary(transaction)}</p>
+                                    <p className="mt-0.5 text-xs font-semibold text-slate-600">{formatFundingSummary(transaction)}</p>
                                   )}
                                 </td>
                                 <td className="p-3">
@@ -607,7 +607,7 @@ const CashflowPage = () => {
                                     {formatCategory(transaction)}
                                   </span>
                                 </td>
-                                <td className="p-3 text-slate-500">{transaction.paymentMethod}</td>
+                                <td className="p-3 text-slate-600">{transaction.paymentMethod}</td>
                                 <td className="p-3">
                                   <span className={`inline-flex rounded-full px-2.5 py-1 text-xs font-bold ${getAccountBadgeClass(transaction)}`}>
                                     {formatAccountFlow(transaction)}
@@ -621,7 +621,7 @@ const CashflowPage = () => {
                                   {transaction.type === 'INCOME' && (
                                     <button
                                       onClick={(event) => handlePrintReceipt(event, transaction)}
-                                      className="inline-flex h-9 w-9 items-center justify-center rounded-xl text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-800"
+                                      className="inline-flex h-9 w-9 items-center justify-center rounded-xl text-slate-600 transition-colors hover:bg-slate-100 hover:text-slate-800"
                                       aria-label="Imprimir comprobante"
                                       title="Imprimir comprobante"
                                     >
@@ -631,7 +631,7 @@ const CashflowPage = () => {
                                   <button
                                     type="button"
                                     onClick={(event) => { event.stopPropagation(); if (transaction.type !== 'REIMBURSEMENT') openModal(transaction); }}
-                                    className="inline-flex h-9 w-9 items-center justify-center rounded-xl text-slate-500 transition-colors hover:bg-teal-50 hover:text-teal-700"
+                                    className="inline-flex h-9 w-9 items-center justify-center rounded-xl text-slate-600 transition-colors hover:bg-teal-50 hover:text-teal-700"
                                     title="Editar movimiento"
                                     aria-label="Editar movimiento"
                                   >
@@ -668,18 +668,18 @@ const CashflowPage = () => {
                                 className="min-w-0 flex-1 text-left"
                               >
                                 <p className="text-sm font-black text-slate-800">{transaction.concept}</p>
-                                <p className="text-xs font-semibold text-slate-500">{formatMovementDateTime(transaction)}</p>
+                                <p className="text-xs font-semibold text-slate-600">{formatMovementDateTime(transaction)}</p>
                                 {formatFundingSummary(transaction) && (
-                                  <p className="mt-1 text-xs font-semibold text-slate-500">{formatFundingSummary(transaction)}</p>
+                                  <p className="mt-1 text-xs font-semibold text-slate-600">{formatFundingSummary(transaction)}</p>
                                 )}
                                 <div className="mt-2 flex flex-wrap items-center gap-2">
-                                  <span className={`inline-flex rounded-full px-2 py-1 text-[11px] font-bold ${getCategoryBadgeClass(transaction)}`}>
+                                  <span className={`inline-flex rounded-full px-2 py-1 text-xs font-bold ${getCategoryBadgeClass(transaction)}`}>
                                     {formatCategory(transaction)}
                                   </span>
-                                  <span className={`inline-flex rounded-full px-2 py-1 text-[11px] font-bold ${getAccountBadgeClass(transaction)}`}>
+                                  <span className={`inline-flex rounded-full px-2 py-1 text-xs font-bold ${getAccountBadgeClass(transaction)}`}>
                                     {formatAccountFlow(transaction)}
                                   </span>
-                                  <p className="text-xs text-slate-500">{transaction.paymentMethod}</p>
+                                  <p className="text-xs text-slate-600">{transaction.paymentMethod}</p>
                                 </div>
                               </button>
                               <div className="flex items-center gap-1">
@@ -687,7 +687,7 @@ const CashflowPage = () => {
                                   <button
                                     type="button"
                                     onClick={(event) => handlePrintReceipt(event, transaction)}
-                                    className="inline-flex h-9 w-9 items-center justify-center rounded-xl text-slate-500 hover:bg-slate-100 hover:text-slate-800"
+                                    className="inline-flex h-9 w-9 items-center justify-center rounded-xl text-slate-600 hover:bg-slate-100 hover:text-slate-800"
                                     aria-label="Imprimir comprobante"
                                   >
                                     <Printer size={16} />
@@ -696,7 +696,7 @@ const CashflowPage = () => {
                                 <button
                                   type="button"
                                   onClick={() => transaction.type !== 'REIMBURSEMENT' && openModal(transaction)}
-                                  className="inline-flex h-9 w-9 items-center justify-center rounded-xl text-slate-500 hover:bg-teal-50 hover:text-teal-700"
+                                  className="inline-flex h-9 w-9 items-center justify-center rounded-xl text-slate-600 hover:bg-teal-50 hover:text-teal-700"
                                   aria-label="Editar movimiento"
                                 >
                                   <Pencil size={16} />
@@ -727,7 +727,7 @@ const CashflowPage = () => {
             )}
 
             {!loading && transactions.length === 0 && (
-              <p className="p-8 text-center text-slate-500">No hay movimientos registrados.</p>
+              <p className="p-8 text-center text-slate-600">No hay movimientos registrados.</p>
             )}
           </div>
         </div>

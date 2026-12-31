@@ -388,7 +388,7 @@ const SettingsPage = () => {
     <div className="min-h-screen bg-slate-50 p-4 text-slate-900 sm:p-6">
       <header className="mb-6 sm:mb-8">
         <h1 className="text-3xl font-bold text-slate-800">Configuración</h1>
-        <p className="text-slate-500 font-medium">Gestiona el staff médico, sus datos y la disponibilidad de agenda.</p>
+        <p className="text-slate-600 font-medium">Gestiona el staff médico, sus datos y la disponibilidad de agenda.</p>
         <div className="mt-2">
           <ReleaseVersionBadge />
         </div>
@@ -399,7 +399,7 @@ const SettingsPage = () => {
           <div className="flex flex-col gap-4 border-b border-slate-100 bg-slate-50/50 p-4 sm:flex-row sm:items-center sm:justify-between sm:p-6">
             <div className="min-w-0">
               <h2 className="text-xl font-bold text-slate-700">Profesionales</h2>
-              <p className="text-xs font-bold uppercase tracking-wider text-slate-400">Staff disponible</p>
+              <p className="text-xs font-bold uppercase tracking-wider text-slate-500">Staff disponible</p>
             </div>
             <button
               onClick={() => handleOpenProfessionalModal()}
@@ -412,7 +412,7 @@ const SettingsPage = () => {
 
           <div className="p-4">
             {loading && (
-              <div className="flex flex-col items-center py-12 text-slate-400">
+              <div className="flex flex-col items-center py-12 text-slate-500">
                 <Loader2 className="mb-2 animate-spin" size={32} />
                 <p className="text-sm font-bold">Cargando profesionales...</p>
               </div>
@@ -425,7 +425,7 @@ const SettingsPage = () => {
             )}
 
             {!loading && professionals.length === 0 && (
-              <p className="py-12 text-center italic text-slate-400">No hay profesionales registrados.</p>
+              <p className="py-12 text-center italic text-slate-500">No hay profesionales registrados.</p>
             )}
 
             <div className="grid gap-3">
@@ -438,7 +438,7 @@ const SettingsPage = () => {
                     <div className={`h-12 w-2 rounded-full ${professional.isActive ? 'bg-teal-500' : professional.isArchived ? 'bg-amber-500' : 'bg-slate-300'}`} />
                     <div className="min-w-0">
                       <p className="font-bold text-slate-800">{professional.fullName}</p>
-                      <p className="text-xs font-medium text-slate-500">
+                      <p className="text-xs font-medium text-slate-600">
                         MN: <span className="font-bold text-slate-700">{professional.licenseNumber}</span>
                         {professional.licenseNumberMP && (
                           <>
@@ -447,14 +447,14 @@ const SettingsPage = () => {
                         )}
                         {' '}• {professional.specialty} • <span className={`font-bold ${professional.type === 'MN' ? 'text-blue-600' : 'text-green-600'}`}>{professional.type}</span>
                       </p>
-                      <p className="mt-1 text-[11px] font-semibold text-slate-500">
+                      <p className="mt-1 text-xs font-semibold text-slate-600">
                         {professional.dni ? `DNI ${professional.dni}` : 'Sin DNI'} • {professional.phone || 'Sin teléfono'} • {professional.emergencyPhone || 'Sin emergencia'}
                       </p>
-                      <p className="mt-1 text-[11px] font-semibold text-slate-400">
+                      <p className="mt-1 text-xs font-semibold text-slate-500">
                         {formatScheduleSummary(professional.workSchedule)}
                       </p>
                       {professional.isArchived && (
-                        <p className="mt-1 text-[10px] font-bold uppercase tracking-wider text-amber-600">
+                        <p className="mt-1 text-xs font-bold uppercase tracking-wider text-amber-600">
                           ARCHIVADO
                         </p>
                       )}
@@ -464,14 +464,14 @@ const SettingsPage = () => {
                   <div className="flex items-center gap-2 self-end sm:self-auto">
                     <button
                       onClick={() => handleOpenScheduleModal(professional)}
-                      className="rounded-lg p-2 text-slate-400 transition-colors hover:bg-teal-50 hover:text-teal-600"
+                      className="rounded-lg p-2 text-slate-500 transition-colors hover:bg-teal-50 hover:text-teal-600"
                       title="Gestionar Horario"
                     >
                       <Clock size={20} />
                     </button>
                     <button
                       onClick={() => handleOpenProfessionalModal(professional)}
-                      className="rounded-lg p-2 text-slate-400 transition-colors hover:bg-blue-50 hover:text-blue-600"
+                      className="rounded-lg p-2 text-slate-500 transition-colors hover:bg-blue-50 hover:text-blue-600"
                       title="Editar Profesional"
                     >
                       <Edit size={20} />
@@ -486,12 +486,12 @@ const SettingsPage = () => {
         <section className="mt-6 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
           <div className="border-b border-slate-100 bg-slate-50/50 p-6">
             <h2 className="text-xl font-bold text-slate-700">Configuración de Agenda</h2>
-            <p className="text-xs font-bold uppercase tracking-wider text-slate-400">Ajustes generales del sistema</p>
+            <p className="text-xs font-bold uppercase tracking-wider text-slate-500">Ajustes generales del sistema</p>
           </div>
 
           <div className="p-6">
             {configLoading ? (
-              <div className="flex items-center gap-2 text-slate-500">
+              <div className="flex items-center gap-2 text-slate-600">
                 <Loader2 className="animate-spin" size={16} />
                 Cargando configuración...
               </div>
@@ -509,7 +509,7 @@ const SettingsPage = () => {
                     onChange={handleAgendaInputChange('capacityPerSlot')}
                     className="rounded-lg border border-slate-300 px-3 py-2 focus:border-teal-500 focus:ring-2 focus:ring-teal-500"
                   />
-                  <p className="mt-1 text-xs text-slate-500">
+                  <p className="mt-1 text-xs text-slate-600">
                     Número máximo de pacientes que pueden agendarse en cada horario de inicio.
                   </p>
                 </div>
@@ -526,7 +526,7 @@ const SettingsPage = () => {
                     onChange={handleAgendaInputChange('slotDuration')}
                     className="rounded-lg border border-slate-300 px-3 py-2 focus:border-teal-500 focus:ring-2 focus:ring-teal-500"
                   />
-                  <p className="mt-1 text-xs text-slate-500">
+                  <p className="mt-1 text-xs text-slate-600">
                     La capacidad se recalcula usando esta duración y los horarios configurados para cada profesional.
                   </p>
                 </div>
@@ -542,7 +542,7 @@ const SettingsPage = () => {
                   />
                   <span>
                     Cerrar el centro en feriados nacionales
-                    <span className="mt-1 block text-xs font-medium text-slate-500">
+                    <span className="mt-1 block text-xs font-medium text-slate-600">
                       Los días no laborables y turísticos no cierran automáticamente la agenda.
                     </span>
                   </span>
@@ -560,7 +560,7 @@ const SettingsPage = () => {
                     onChange={handleAgendaInputChange('timerDurationMinutes', 25)}
                     className="rounded-lg border border-slate-300 px-3 py-2 focus:border-teal-500 focus:ring-2 focus:ring-teal-500"
                   />
-                  <p className="mt-1 text-xs text-slate-500">
+                  <p className="mt-1 text-xs text-slate-600">
                     Este valor define en cuánto arrancan los cronómetros de la agenda antes de cualquier ajuste manual.
                   </p>
                 </div>
@@ -569,13 +569,13 @@ const SettingsPage = () => {
                   <label className="mb-2 block text-sm font-medium text-slate-700">
                     Duración por cronómetro
                   </label>
-                  <p className="mb-3 text-xs text-slate-500">
+                  <p className="mb-3 text-xs text-slate-600">
                     Ajusta cada slot de forma independiente. Si quieres, puedes dejar uno en 20 min y otro en 30 min.
                   </p>
                   <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
                     {(agendaConfig.timerDurations || []).map((duration, index) => (
                       <div key={`timer-duration-${index}`} className="rounded-xl border border-slate-200 bg-slate-50 p-3">
-                        <label className="mb-2 block text-xs font-black uppercase tracking-[0.2em] text-slate-500">
+                        <label className="mb-2 block text-xs font-black uppercase tracking-[0.2em] text-slate-600">
                           Cronómetro {index + 1}
                         </label>
                         <input
@@ -604,7 +604,7 @@ const SettingsPage = () => {
                 </div>
               </div>
             ) : (
-              <p className="text-slate-500">No se pudo cargar la configuración.</p>
+              <p className="text-slate-600">No se pudo cargar la configuración.</p>
             )}
           </div>
         </section>
@@ -612,7 +612,7 @@ const SettingsPage = () => {
         <section className="mt-6 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
           <div className="border-b border-slate-100 bg-slate-50/50 p-6">
             <h2 className="text-xl font-bold text-slate-700">Feriados, cierres y excepciones</h2>
-            <p className="text-xs font-bold uppercase tracking-wider text-slate-400">Calendario operativo de Kareh</p>
+            <p className="text-xs font-bold uppercase tracking-wider text-slate-500">Calendario operativo de Kareh</p>
           </div>
 
           <div className="space-y-5 p-6">
@@ -622,7 +622,7 @@ const SettingsPage = () => {
                   {formatCount(upcomingCalendarEntries.length)} próximos · {formatCount(manualCalendarEntries.length)} cierres y aperturas propias de Kareh
                 </p>
                 {upcomingCalendarEntries[0] && (
-                  <p className="mt-1 text-xs text-slate-500">
+                  <p className="mt-1 text-xs text-slate-600">
                     Próximo: {upcomingCalendarEntries[0].date} · {upcomingCalendarEntries[0].name}
                   </p>
                 )}
@@ -725,7 +725,7 @@ const SettingsPage = () => {
             )}
 
             {!calendarExpanded ? null : visibleCalendarEntries.length === 0 ? (
-              <p className="py-6 text-center text-sm font-medium text-slate-500">No hay entradas para este filtro.</p>
+              <p className="py-6 text-center text-sm font-medium text-slate-600">No hay entradas para este filtro.</p>
             ) : (
               <ul className="divide-y divide-slate-100">
                 {visibleCalendarEntries.map((entry) => {
@@ -733,8 +733,8 @@ const SettingsPage = () => {
                   return (
                     <li key={entry.id} className="flex flex-col gap-3 py-3 sm:flex-row sm:items-center sm:justify-between">
                       <div className="min-w-0">
-                        <p className={`font-bold ${entry.isActive ? 'text-slate-800' : 'text-slate-400 line-through'}`}>{entry.name}</p>
-                        <p className="mt-1 text-xs font-semibold text-slate-500">
+                        <p className={`font-bold ${entry.isActive ? 'text-slate-800' : 'text-slate-500 line-through'}`}>{entry.name}</p>
+                        <p className="mt-1 text-xs font-semibold text-slate-600">
                           {entry.date} · {calendarEntryLabels[entry.type] || entry.type} · {professionalName || 'Toda la agenda'}
                           {entry.type === 'SCHEDULE_EXCEPTION' && entry.isOperational ? ' · Operativo' : ''}
                           {entry.entrySource === 'NATIONAL_HOLIDAY_CALENDAR' ? ' · Calendario automático AR' : ''}
@@ -771,14 +771,14 @@ const SettingsPage = () => {
           <section className="mt-6 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
             <div className="border-b border-slate-100 bg-slate-50/50 p-6">
               <h2 className="text-xl font-bold text-slate-700">Usuarios y roles</h2>
-              <p className="text-xs font-bold uppercase tracking-wider text-slate-400">
+              <p className="text-xs font-bold uppercase tracking-wider text-slate-500">
                 Accesos administrativos y profesionales
               </p>
             </div>
 
             <div className="grid gap-6 p-6 xl:grid-cols-[320px_minmax(0,1fr)]">
               <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4">
-                <h3 className="text-sm font-black uppercase tracking-[0.2em] text-slate-500">Nuevo usuario</h3>
+                <h3 className="text-sm font-black uppercase tracking-[0.2em] text-slate-600">Nuevo usuario</h3>
                 <div className="mt-4 space-y-3">
                   <input
                     type="email"
@@ -810,7 +810,7 @@ const SettingsPage = () => {
                       </option>
                     ))}
                   </select>
-                  <p className="text-xs font-semibold text-slate-500">{ROLE_HELP[userForm.role]}</p>
+                  <p className="text-xs font-semibold text-slate-600">{ROLE_HELP[userForm.role]}</p>
                   {userForm.role === 'PROFESSIONAL' && (
                   <select
                     aria-label="Profesional vinculado"
@@ -839,19 +839,19 @@ const SettingsPage = () => {
 
               <div className="space-y-3">
                 {usersLoading ? (
-                  <div className="flex items-center gap-2 text-slate-500">
+                  <div className="flex items-center gap-2 text-slate-600">
                     <Loader2 size={16} className="animate-spin" />
                     Cargando usuarios...
                   </div>
                 ) : users.length === 0 ? (
-                  <p className="text-sm font-semibold text-slate-400">No hay usuarios disponibles.</p>
+                  <p className="text-sm font-semibold text-slate-500">No hay usuarios disponibles.</p>
                 ) : (
                   users.map((user) => (
                     <article key={user.id} className="rounded-2xl border border-slate-200 bg-white p-4">
                       <div className="flex flex-col gap-3">
                         <div className="min-w-0">
                           <p className="text-base font-black text-slate-800">{user.fullName}</p>
-                          <p className="break-all text-sm font-semibold text-slate-500">{user.email}</p>
+                          <p className="break-all text-sm font-semibold text-slate-600">{user.email}</p>
                           <p className="mt-1 text-xs font-bold uppercase tracking-[0.18em] text-teal-600">
                             {formatRoleDisplayName(user.role)}
                             {user.professional?.fullName ? ` · ${user.professional.fullName}` : ''}
@@ -869,7 +869,7 @@ const SettingsPage = () => {
                               title={user.id === currentUser.id ? 'No podés cambiar tu propio rol' : undefined}
                               aria-label={`Rol de ${user.fullName}`}
                               onChange={(event) => handleChangeUserRole(user, event.target.value)}
-                              className="min-h-11 rounded-xl border border-slate-200 px-4 py-2 text-sm font-semibold outline-none disabled:bg-slate-50 disabled:text-slate-400"
+                              className="min-h-11 rounded-xl border border-slate-200 px-4 py-2 text-sm font-semibold outline-none disabled:bg-slate-50 disabled:text-slate-500"
                             >
                               {!assignableRoleOptions.some((option) => option.value === user.role) && (
                                 <option value={user.role}>{formatRoleDisplayName(user.role)}</option>
@@ -902,7 +902,7 @@ const SettingsPage = () => {
                             className={`min-h-11 rounded-xl px-4 py-2 text-sm font-bold disabled:cursor-not-allowed disabled:opacity-60 ${
                               user.isActive
                                 ? 'bg-emerald-100 text-emerald-700'
-                                : 'bg-slate-100 text-slate-500'
+                                : 'bg-slate-100 text-slate-600'
                             }`}
                           >
                             {user.isActive ? 'Activo' : 'Inactivo'}

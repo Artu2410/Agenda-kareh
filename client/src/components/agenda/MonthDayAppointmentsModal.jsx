@@ -41,13 +41,13 @@ const MonthDayAppointmentsModal = ({
       >
         <div className="flex items-start justify-between gap-4 border-b border-slate-100 px-4 py-4 sm:px-6">
           <div className="min-w-0">
-            <p className="text-[10px] font-black uppercase tracking-[0.28em] text-teal-600">
+            <p className="text-xs font-black uppercase tracking-[0.28em] text-teal-600">
               Vista mensual
             </p>
             <h2 id="month-day-appointments-title" className="mt-1 truncate text-lg font-black capitalize text-slate-800">
               {dateLabel}
             </h2>
-            <p className="mt-1 text-sm font-semibold text-slate-500">
+            <p className="mt-1 text-sm font-semibold text-slate-600">
               {buildCountLabel(dayAppointments.length)} programado{dayAppointments.length === 1 ? '' : 's'}
             </p>
           </div>
@@ -55,7 +55,7 @@ const MonthDayAppointmentsModal = ({
           <button
             type="button"
             onClick={onClose}
-            className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-2xl border border-slate-200 bg-white text-slate-500 transition hover:border-teal-300 hover:text-teal-600"
+            className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-2xl border border-slate-200 bg-white text-slate-600 transition hover:border-teal-300 hover:text-teal-600"
             aria-label="Cerrar"
           >
             <X size={18} />
@@ -65,9 +65,9 @@ const MonthDayAppointmentsModal = ({
         <div className="flex-1 overflow-y-auto bg-slate-50 p-3 sm:p-6">
           {dayAppointments.length === 0 ? (
             <div className="flex min-h-[280px] flex-col items-center justify-center gap-3 rounded-[1.75rem] border border-dashed border-slate-200 bg-white px-6 py-10 text-center">
-              <CalendarClock size={32} className="text-slate-300" />
+              <CalendarClock size={32} className="text-slate-400" />
               <p className="text-lg font-black text-slate-700">No hay turnos para este día</p>
-              <p className="max-w-sm text-sm font-medium text-slate-400">
+              <p className="max-w-sm text-sm font-medium text-slate-500">
                 La lista completa del día aparece cuando hay pacientes cargados en la agenda mensual.
               </p>
             </div>
@@ -89,7 +89,7 @@ const MonthDayAppointmentsModal = ({
                         <p className="truncate text-lg font-black text-slate-800">
                           {appointment.patient?.fullName}
                         </p>
-                        <p className="mt-1 text-[11px] font-black uppercase tracking-[0.18em] text-slate-500">
+                        <p className="mt-1 text-xs font-black uppercase tracking-[0.18em] text-slate-600">
                           {appointment.time}
                         </p>
                       </div>
@@ -103,7 +103,7 @@ const MonthDayAppointmentsModal = ({
                       {badges.map((badge) => (
                         <span
                           key={`${appointment.id}-${badge.key}`}
-                          className={`inline-flex min-h-8 items-center gap-1 rounded-full px-2.5 py-1 text-[10px] font-black uppercase tracking-[0.16em] ${badge.className}`}
+                          className={`inline-flex min-h-8 items-center gap-1 rounded-full px-2.5 py-1 text-xs font-black uppercase tracking-[0.16em] ${badge.className}`}
                         >
                           {badge.icon}
                           <span>{badge.label}</span>
@@ -122,7 +122,7 @@ const MonthDayAppointmentsModal = ({
                         {clinicalIcons.map((item) => (
                           <span
                             key={`${appointment.id}-${item.key}`}
-                            className="inline-flex items-center gap-1 rounded-full border border-white/70 bg-white/70 px-2 py-1 text-[11px] font-bold text-slate-600"
+                            className="inline-flex items-center gap-1 rounded-full border border-white/70 bg-white/70 px-2 py-1 text-xs font-bold text-slate-600"
                             title={item.title}
                           >
                             {item.icon}
@@ -131,7 +131,7 @@ const MonthDayAppointmentsModal = ({
                       </div>
                     )}
 
-                    <div className="mt-3 inline-flex items-center gap-1 text-[11px] font-black uppercase tracking-[0.18em] text-slate-400">
+                    <div className="mt-3 inline-flex items-center gap-1 text-xs font-black uppercase tracking-[0.18em] text-slate-500">
                       Tocar para abrir o editar
                       <ChevronRight size={14} />
                     </div>

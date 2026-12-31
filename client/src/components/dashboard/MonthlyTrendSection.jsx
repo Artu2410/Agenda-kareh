@@ -71,7 +71,7 @@ const MonthlyTrendTooltip = ({ active, payload }) => {
           </div>
         ))}
       </div>
-      <p className="mt-2 rounded-xl bg-slate-50 px-3 py-2 text-xs font-bold text-slate-500">
+      <p className="mt-2 rounded-xl bg-slate-50 px-3 py-2 text-xs font-bold text-slate-600">
         Asistencia real: <span className="text-slate-900">{formatRate(row.attendanceRate)}</span>
       </p>
     </div>
@@ -80,7 +80,7 @@ const MonthlyTrendTooltip = ({ active, payload }) => {
 
 const ChangeBadge = ({ value }) => {
   if (value === null || value === undefined) {
-    return <span className="text-xs font-bold text-slate-400">Sin base</span>;
+    return <span className="text-xs font-bold text-slate-500">Sin base</span>;
   }
   const positive = value >= 0;
   const Icon = positive ? TrendingUp : TrendingDown;
@@ -98,7 +98,7 @@ const InsuranceSummary = ({ items }) => {
   const visible = sorted.slice(0, 3);
   const rest = sorted.slice(3);
   return (
-    <p className="mt-1 text-[11px] font-medium text-slate-400" title={rest.map((item) => `${item.name}: ${item.count}`).join(' · ')}>
+    <p className="mt-1 text-xs font-medium text-slate-500" title={rest.map((item) => `${item.name}: ${item.count}`).join(' · ')}>
       {visible.map((item) => `${item.name}: ${item.count}`).join(' · ')}
       {rest.length > 0 ? ` · +${rest.length} más` : ''}
     </p>
@@ -111,7 +111,7 @@ const ChartToggle = ({ selected, value, children, onChange }) => (
     aria-pressed={selected === value}
     onClick={() => onChange(value)}
     className={`rounded-lg px-3 py-2 text-xs font-bold transition ${
-      selected === value ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-500 hover:text-slate-800'
+      selected === value ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-600 hover:text-slate-800'
     }`}
   >
     {children}
@@ -134,16 +134,16 @@ const MonthlyTrendSection = ({ chartData, chartType, currentMonthRow, monthlyRow
 
     <dl className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-3">
       <div className="rounded-2xl bg-slate-50 px-4 py-3 ring-1 ring-slate-200/70">
-        <dt className="text-xs font-bold text-slate-500">Último mes con actividad</dt>
+        <dt className="text-xs font-bold text-slate-600">Último mes con actividad</dt>
         <dd className="mt-1 text-lg font-black capitalize text-slate-900">{currentMonthRow?.label || 'Sin datos'}</dd>
-        <dd className="text-xs font-medium text-slate-500">{formatCount(currentMonthRow?.appointmentCount)} turnos cargados</dd>
+        <dd className="text-xs font-medium text-slate-600">{formatCount(currentMonthRow?.appointmentCount)} turnos cargados</dd>
       </div>
       <div className="rounded-2xl bg-slate-50 px-4 py-3 ring-1 ring-slate-200/70">
-        <dt className="text-xs font-bold text-slate-500">Asistencia del mes</dt>
+        <dt className="text-xs font-bold text-slate-600">Asistencia del mes</dt>
         <dd className="mt-1 text-2xl font-black text-emerald-700 tabular-nums">{formatRate(currentMonthRow?.attendanceRate)}</dd>
       </div>
       <div className="rounded-2xl bg-slate-50 px-4 py-3 ring-1 ring-slate-200/70">
-        <dt className="text-xs font-bold text-slate-500">Cambio de volumen vs mes previo</dt>
+        <dt className="text-xs font-bold text-slate-600">Cambio de volumen vs mes previo</dt>
         <dd className="mt-2"><ChangeBadge value={currentMonthRow?.volumeChange} /></dd>
       </div>
     </dl>
@@ -185,14 +185,14 @@ const MonthlyTrendSection = ({ chartData, chartType, currentMonthRow, monthlyRow
         <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-4 py-3">
           <span>
             <span className="block text-sm font-black text-slate-900">Registro mensual del consultorio</span>
-            <span className="block text-xs font-medium text-slate-500">Tabla mes por mes con obras sociales y variación.</span>
+            <span className="block text-xs font-medium text-slate-600">Tabla mes por mes con obras sociales y variación.</span>
           </span>
-          <ChevronDown size={18} className="shrink-0 text-slate-400 transition group-open:rotate-180" aria-hidden="true" />
+          <ChevronDown size={18} className="shrink-0 text-slate-500 transition group-open:rotate-180" aria-hidden="true" />
         </summary>
         <div className="overflow-x-auto border-t border-slate-100">
           <table className="min-w-full text-left text-sm">
             <caption className="sr-only">Registro mensual del consultorio</caption>
-            <thead className="text-[11px] font-bold uppercase tracking-[0.12em] text-slate-400">
+            <thead className="text-xs font-bold uppercase tracking-[0.12em] text-slate-500">
               <tr>
                 <th scope="col" className="px-4 py-3">Mes</th>
                 <th scope="col" className="px-4 py-3 text-right">Turnos</th>
@@ -208,7 +208,7 @@ const MonthlyTrendSection = ({ chartData, chartType, currentMonthRow, monthlyRow
                 <tr key={row.monthKey} className={index === 0 ? 'bg-teal-50/40' : ''}>
                   <th scope="row" className="min-w-[200px] px-4 py-3 align-top font-normal">
                     <span className="text-sm font-black capitalize text-slate-900">{row.label}</span>
-                    {index === 0 && <span className="ml-2 rounded-full bg-teal-100 px-2 py-0.5 text-[10px] font-black text-teal-800">Mes actual</span>}
+                    {index === 0 && <span className="ml-2 rounded-full bg-teal-100 px-2 py-0.5 text-xs font-black text-teal-800">Mes actual</span>}
                     <InsuranceSummary items={row.insuranceBreakdown} />
                   </th>
                   <td className="px-4 py-3 text-right align-top font-black tabular-nums text-slate-900">{formatCount(row.appointmentCount)}</td>

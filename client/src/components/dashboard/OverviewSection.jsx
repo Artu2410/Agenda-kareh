@@ -12,9 +12,9 @@ const OverviewCard = ({ eyebrow, title, description, icon, iconClassName, childr
   <section className="rounded-4xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
     <div className="flex items-start justify-between gap-4">
       <div>
-        <p className="text-[11px] font-black uppercase tracking-[0.28em] text-slate-400">{eyebrow}</p>
+        <p className="text-xs font-black uppercase tracking-[0.28em] text-slate-500">{eyebrow}</p>
         <h2 className="mt-3 text-4xl font-black text-slate-900 sm:text-5xl">{title}</h2>
-        <p className="mt-2 text-sm font-semibold text-slate-500">{description}</p>
+        <p className="mt-2 text-sm font-semibold text-slate-600">{description}</p>
       </div>
       <div className={`rounded-full p-3 ${iconClassName}`}>
         {icon}
@@ -26,7 +26,7 @@ const OverviewCard = ({ eyebrow, title, description, icon, iconClassName, childr
 );
 
 const WeeklyMetricTile = ({ value, label, tileClassName, valueClassName, labelClassName }) => (
-  <div className={`rounded-2xl px-3 py-4 text-center text-[10px] font-black uppercase tracking-wide ${tileClassName}`}>
+  <div className={`rounded-2xl px-3 py-4 text-center text-xs font-black uppercase tracking-wide ${tileClassName}`}>
     <p className={`text-lg ${valueClassName}`}>{formatCount(value)}</p>
     <span className={labelClassName}>{label}</span>
   </div>
@@ -34,7 +34,7 @@ const WeeklyMetricTile = ({ value, label, tileClassName, valueClassName, labelCl
 
 const AnnualSummaryRow = ({ label, value, rowClassName, labelClassName, valueClassName }) => (
   <div className={`flex items-center justify-between rounded-2xl px-4 py-4 ${rowClassName}`}>
-    <span className={`text-[10px] font-black uppercase tracking-[0.24em] ${labelClassName}`}>{label}</span>
+    <span className={`text-xs font-black uppercase tracking-[0.24em] ${labelClassName}`}>{label}</span>
     <span className={`text-2xl font-black ${valueClassName}`}>{formatCount(value)}</span>
   </div>
 );
@@ -48,7 +48,7 @@ const WeeklyCard = ({ weekly }) => (
     iconClassName="bg-teal-100 text-teal-700"
   >
     <div className="mt-5 rounded-2xl border border-teal-200 bg-teal-50 px-4 py-4">
-      <p className="text-[10px] font-black uppercase tracking-[0.24em] text-teal-700">Asistencia efectiva</p>
+      <p className="text-xs font-black uppercase tracking-[0.24em] text-teal-700">Asistencia efectiva</p>
       <p className="mt-2 text-2xl font-black text-teal-700">{formatRate(weekly?.attendanceRate)}</p>
     </div>
 
@@ -58,7 +58,7 @@ const WeeklyCard = ({ weekly }) => (
         label="Pendientes"
         tileClassName="bg-slate-50 text-slate-600"
         valueClassName="text-slate-900"
-        labelClassName="text-slate-400"
+        labelClassName="text-slate-500"
       />
       <WeeklyMetricTile
         value={weekly?.completed}
@@ -79,14 +79,14 @@ const WeeklyCard = ({ weekly }) => (
     <div className="mt-4 grid gap-3 md:grid-cols-2">
       <div className="flex items-center justify-between rounded-2xl border border-purple-200 bg-purple-50 p-4">
         <div>
-          <p className="text-[10px] font-black uppercase tracking-[0.2em] text-purple-700">🫁 Respiratorios</p>
+          <p className="text-xs font-black uppercase tracking-[0.2em] text-purple-700">🫁 Respiratorios</p>
           <p className="mt-0.5 text-sm font-bold text-slate-600">Semana actual</p>
         </div>
         <span className="text-2xl font-black text-purple-900">{formatCount(weekly?.respiratory)}</span>
       </div>
       <div className="flex items-center justify-between rounded-2xl border border-orange-200 bg-orange-50 p-4">
         <div>
-          <p className="text-[10px] font-black uppercase tracking-[0.2em] text-orange-700">💧 I.U. / Piso Pélvico</p>
+          <p className="text-xs font-black uppercase tracking-[0.2em] text-orange-700">💧 I.U. / Piso Pélvico</p>
           <p className="mt-0.5 text-sm font-bold text-slate-600">Semana actual</p>
         </div>
         <span className="text-2xl font-black text-orange-900">{formatCount(weekly?.iu)}</span>
@@ -109,12 +109,12 @@ const MonthlyCard = ({ monthly }) => (
         : 'border-rose-200 bg-rose-50 text-rose-700'
     }`}
     >
-      <p className="text-[10px] font-black uppercase tracking-[0.24em]">Variación vs mes anterior</p>
+      <p className="text-xs font-black uppercase tracking-[0.24em]">Variación vs mes anterior</p>
       <p className="mt-2 text-2xl font-black">{monthly?.changeLabel || 'Sin base'}</p>
       {monthly?.changeBasis && <p className="mt-1 text-xs font-semibold opacity-80">{monthly.changeBasis}</p>}
     </div>
 
-    <div className="mt-5 grid grid-cols-2 gap-3 text-[10px] font-black uppercase tracking-wide">
+    <div className="mt-5 grid grid-cols-2 gap-3 text-xs font-black uppercase tracking-wide">
       <div className="rounded-2xl border border-emerald-100 bg-emerald-50 px-4 py-4 text-emerald-700">
         <div className="flex items-center gap-2">
           <CheckCircle2 size={14} />
@@ -134,27 +134,27 @@ const MonthlyCard = ({ monthly }) => (
     <div className="mt-3 flex items-center justify-between rounded-2xl border border-rose-100 bg-rose-50 px-4 py-4">
       <div className="flex items-center gap-2 text-rose-700">
         <AlertTriangle size={16} />
-        <span className="text-[10px] font-black uppercase tracking-[0.24em]">Inasistencias</span>
+        <span className="text-xs font-black uppercase tracking-[0.24em]">Inasistencias</span>
       </div>
       <span className="text-xl font-black text-rose-700">{formatCount(monthly?.noShow)}</span>
     </div>
 
     <div className="mt-3 rounded-2xl border border-slate-200 bg-slate-50 px-4 py-4">
-      <p className="text-[10px] font-black uppercase tracking-[0.24em] text-slate-500">Asistencia real del mes</p>
+      <p className="text-xs font-black uppercase tracking-[0.24em] text-slate-600">Asistencia real del mes</p>
       <p className="mt-2 text-2xl font-black text-slate-900">{formatRate(monthly?.attendanceRate)}</p>
     </div>
 
     <div className="mt-3 grid gap-3 md:grid-cols-2">
       <div className="flex items-center justify-between rounded-2xl border border-purple-200 bg-purple-50 px-4 py-4">
         <div>
-          <p className="text-[10px] font-black uppercase tracking-[0.2em] text-purple-700">🫁 Respiratorios</p>
+          <p className="text-xs font-black uppercase tracking-[0.2em] text-purple-700">🫁 Respiratorios</p>
           <p className="mt-0.5 text-sm font-bold text-slate-600">Mes actual</p>
         </div>
         <span className="text-xl font-black text-purple-900">{formatCount(monthly?.respiratory)}</span>
       </div>
       <div className="flex items-center justify-between rounded-2xl border border-orange-200 bg-orange-50 px-4 py-4">
         <div>
-          <p className="text-[10px] font-black uppercase tracking-[0.2em] text-orange-700">💧 I.U. / Piso Pélvico</p>
+          <p className="text-xs font-black uppercase tracking-[0.2em] text-orange-700">💧 I.U. / Piso Pélvico</p>
           <p className="mt-0.5 text-sm font-bold text-slate-600">Mes actual</p>
         </div>
         <span className="text-xl font-black text-orange-900">{formatCount(monthly?.iu)}</span>
@@ -176,7 +176,7 @@ const AnnualCard = ({ annual }) => (
         label="Turnos del año"
         value={annual?.appointmentCount}
         rowClassName="border border-slate-200 bg-slate-50"
-        labelClassName="text-slate-500"
+        labelClassName="text-slate-600"
         valueClassName="text-slate-900"
       />
       <AnnualSummaryRow

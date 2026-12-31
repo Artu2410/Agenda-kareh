@@ -44,7 +44,7 @@ const ReimbursementModal = ({ funding, isSaving = false, onClose, onSave }) => {
       <div role="dialog" aria-modal="true" aria-labelledby="reimbursement-modal-title" className="w-full max-w-sm overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl">
         <div className="flex items-center justify-between border-b border-slate-100 bg-slate-50/50 px-5 py-4">
           <h2 id="reimbursement-modal-title" className="text-lg font-bold text-slate-800">Reintegrar a {payerLabel}</h2>
-          <button type="button" onClick={onClose} disabled={isSaving} aria-label="Cerrar" className="rounded-full p-1 text-slate-400 hover:bg-slate-200 hover:text-slate-600">
+          <button type="button" onClick={onClose} disabled={isSaving} aria-label="Cerrar" className="rounded-full p-1 text-slate-500 hover:bg-slate-200 hover:text-slate-600">
             <X size={20} />
           </button>
         </div>
@@ -53,7 +53,7 @@ const ReimbursementModal = ({ funding, isSaving = false, onClose, onSave }) => {
             {funding.expense.concept}: falta devolver <span className="font-black text-slate-800">{formatMoney(funding.pending)}</span>.
           </p>
           <div>
-            <label htmlFor="reimbursement-amount" className="ml-1 text-[10px] font-bold uppercase tracking-widest text-slate-400">Monto ($)</label>
+            <label htmlFor="reimbursement-amount" className="ml-1 text-xs font-bold uppercase tracking-widest text-slate-500">Monto ($)</label>
             <input
               id="reimbursement-amount"
               type="number"
@@ -72,7 +72,7 @@ const ReimbursementModal = ({ funding, isSaving = false, onClose, onSave }) => {
             )}
           </div>
           <div>
-            <label htmlFor="reimbursement-account" className="ml-1 text-[10px] font-bold uppercase tracking-widest text-slate-400">Sale de</label>
+            <label htmlFor="reimbursement-account" className="ml-1 text-xs font-bold uppercase tracking-widest text-slate-500">Sale de</label>
             <select
               id="reimbursement-account"
               value={account}
@@ -85,15 +85,15 @@ const ReimbursementModal = ({ funding, isSaving = false, onClose, onSave }) => {
           </div>
           <div className="grid grid-cols-[minmax(0,1fr)_8rem] gap-3">
             <div>
-              <label htmlFor="reimbursement-date" className="ml-1 text-[10px] font-bold uppercase tracking-widest text-slate-400">Fecha</label>
+              <label htmlFor="reimbursement-date" className="ml-1 text-xs font-bold uppercase tracking-widest text-slate-500">Fecha</label>
               <input id="reimbursement-date" type="date" value={date} max={now.date} onChange={(event) => setDate(event.target.value || now.date)} className="mt-1 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-3 font-semibold text-slate-700 outline-none focus:border-teal-500" disabled={isSaving} />
             </div>
             <div>
-              <label htmlFor="reimbursement-time" className="ml-1 text-[10px] font-bold uppercase tracking-widest text-slate-400">Hora</label>
+              <label htmlFor="reimbursement-time" className="ml-1 text-xs font-bold uppercase tracking-widest text-slate-500">Hora</label>
               <input id="reimbursement-time" type="time" value={time} onChange={(event) => setTime(event.target.value)} className="mt-1 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-3 font-semibold text-slate-700 outline-none focus:border-teal-500" disabled={isSaving} />
             </div>
           </div>
-          <p className="text-xs font-semibold text-slate-500">Baja el saldo de la cuenta, pero no cuenta como gasto nuevo.</p>
+          <p className="text-xs font-semibold text-slate-600">Baja el saldo de la cuenta, pero no cuenta como gasto nuevo.</p>
           <button type="submit" disabled={isSaving || !isValid} className="flex w-full items-center justify-center gap-2 rounded-xl bg-amber-600 py-3.5 font-bold text-white hover:bg-amber-700 disabled:cursor-not-allowed disabled:opacity-60">
             <Undo2 size={18} aria-hidden="true" /> {isSaving ? 'Guardando...' : 'Registrar reintegro'}
           </button>

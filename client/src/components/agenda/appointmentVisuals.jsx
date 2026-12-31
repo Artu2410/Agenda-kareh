@@ -45,7 +45,7 @@ export const getStatusMeta = (appointment = {}) => {
       cardClass: 'bg-slate-50 border-slate-300',
       badgeClass: 'bg-slate-200 text-slate-700',
       label: 'Cancelado',
-      icon: <X size={16} className="text-slate-500 shrink-0" />,
+      icon: <X size={16} className="text-slate-600 shrink-0" />,
       ...coverageClasses,
     };
   }

@@ -46,13 +46,13 @@ function AppBootSplash() {
         <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-slate-900 text-white shadow-lg">
           <div className="h-6 w-6 animate-spin rounded-full border-2 border-white/35 border-t-white" />
         </div>
-        <p className="mt-6 text-[11px] font-black uppercase tracking-[0.3em] text-teal-600">
+        <p className="mt-6 text-xs font-black uppercase tracking-[0.3em] text-teal-600">
           Agenda Kareh
         </p>
         <h1 className="mt-3 text-2xl font-black text-slate-900">
           Preparando panel
         </h1>
-        <p className="mt-2 text-sm font-medium text-slate-500">
+        <p className="mt-2 text-sm font-medium text-slate-600">
           Verificando tu sesión y cargando la interfaz.
         </p>
       </div>

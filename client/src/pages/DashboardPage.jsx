@@ -66,7 +66,7 @@ const DashboardPage = () => {
         <div className="flex flex-col items-center text-center">
           <Loader2 className="animate-spin text-teal-600" size={32} aria-hidden="true" />
           <h1 className="mt-4 text-lg font-black text-slate-900">Cargando métricas</h1>
-          <p className="text-sm font-medium text-slate-500">
+          <p className="text-sm font-medium text-slate-600">
             Preparando el resumen semanal, mensual y anual del consultorio.
           </p>
         </div>

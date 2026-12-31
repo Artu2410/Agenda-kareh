@@ -34,14 +34,14 @@ export default function PatientReportsSection({ patientId, refreshKey = 0, onEdi
 
   return (
     <section className="bg-white p-6 rounded-4xl border border-slate-100 shadow-sm">
-      <h3 className="mb-4 flex items-center gap-2 text-[10px] font-black uppercase tracking-widest text-teal-600">
+      <h3 className="mb-4 flex items-center gap-2 text-xs font-black uppercase tracking-widest text-teal-600">
         <FileText size={14} /> Informes kinésicos
       </h3>
 
       {loading ? (
-        <p className="text-[10px] font-bold uppercase tracking-wide text-slate-400">Cargando informes...</p>
+        <p className="text-xs font-bold uppercase tracking-wide text-slate-500">Cargando informes...</p>
       ) : reports.length === 0 ? (
-        <p className="text-[10px] font-bold uppercase tracking-wide text-slate-400">
+        <p className="text-xs font-bold uppercase tracking-wide text-slate-500">
           Todavía no hay informes guardados.
         </p>
       ) : (
@@ -50,7 +50,7 @@ export default function PatientReportsSection({ patientId, refreshKey = 0, onEdi
             <li key={report.id} className="flex items-start justify-between gap-3 rounded-3xl border border-slate-100 bg-slate-50 px-4 py-3">
               <div className="min-w-0">
                 <p className="text-sm font-black text-slate-800">{report.title}</p>
-                <p className="mt-1 text-[10px] font-semibold uppercase tracking-wide text-slate-400">
+                <p className="mt-1 text-xs font-semibold uppercase tracking-wide text-slate-500">
                   {formatDateAR(report.reportDate)}{report.professionalName ? ` · ${report.professionalName}` : ''}
                 </p>
               </div>
@@ -59,7 +59,7 @@ export default function PatientReportsSection({ patientId, refreshKey = 0, onEdi
                   <button
                     type="button"
                     onClick={() => onEdit(report)}
-                    className="rounded-xl p-2 text-slate-500 transition hover:bg-teal-50 hover:text-teal-700"
+                    className="rounded-xl p-2 text-slate-600 transition hover:bg-teal-50 hover:text-teal-700"
                     aria-label={`Editar ${report.title} del ${formatDateAR(report.reportDate)}`}
                     title="Editar"
                   >
@@ -69,7 +69,7 @@ export default function PatientReportsSection({ patientId, refreshKey = 0, onEdi
                 <button
                   type="button"
                   onClick={() => reprintReport(report)}
-                  className="rounded-xl p-2 text-slate-500 transition hover:bg-teal-50 hover:text-teal-700"
+                  className="rounded-xl p-2 text-slate-600 transition hover:bg-teal-50 hover:text-teal-700"
                   aria-label={`Reimprimir ${report.title} del ${formatDateAR(report.reportDate)}`}
                   title="Reimprimir"
                 >

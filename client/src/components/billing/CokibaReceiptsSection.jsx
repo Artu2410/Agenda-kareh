@@ -82,7 +82,7 @@ const suggestDeductions = (gross) => (gross > 0
   : { contributionAmount: '', subsidyAmount: '', bankFeeAmount: '' });
 
 const inputClassName = 'min-h-11 w-full rounded-xl border border-slate-200 px-3 py-2 text-sm font-bold text-slate-700 outline-none focus:border-teal-400';
-const labelClassName = 'mb-1 block text-[10px] font-black uppercase tracking-[0.16em] text-slate-400';
+const labelClassName = 'mb-1 block text-xs font-black uppercase tracking-[0.16em] text-slate-500';
 
 /**
  * Recibos de pago de COKIBA: un depósito que paga varias obras sociales juntas.
@@ -244,7 +244,7 @@ export default function CokibaReceiptsSection({ invoices = [], obrasSociales = [
       <div className="flex flex-col gap-3 border-b border-slate-100 px-5 py-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <h2 className="flex items-center gap-2 text-xl font-black text-slate-900"><Landmark size={20} /> Recibos COKIBA</h2>
-          <p className="mt-1 text-sm font-semibold text-slate-500">
+          <p className="mt-1 text-sm font-semibold text-slate-600">
             Cargá cada recibo de pago: el bruto de cada obra social, los descuentos y lo que te depositaron. Tiene que cerrar.
           </p>
         </div>
@@ -292,7 +292,7 @@ export default function CokibaReceiptsSection({ invoices = [], obrasSociales = [
           </div>
 
           <h3 className="mt-5 text-sm font-black text-slate-800">Obras sociales que paga el recibo</h3>
-          <p className="text-xs font-semibold text-slate-500">
+          <p className="text-xs font-semibold text-slate-600">
             Si elegís la factura, el bruto se descuenta de lo pendiente de esa factura.
           </p>
           <div className="mt-2 space-y-2">
@@ -352,7 +352,7 @@ export default function CokibaReceiptsSection({ invoices = [], obrasSociales = [
                   type="button"
                   onClick={() => setLines((previous) => (previous.length > 1 ? previous.filter((item) => item.key !== line.key) : previous))}
                   disabled={lines.length === 1}
-                  className="inline-flex min-h-11 items-center justify-center rounded-xl border border-slate-200 px-3 text-slate-400 hover:bg-rose-50 hover:text-rose-600 disabled:opacity-40"
+                  className="inline-flex min-h-11 items-center justify-center rounded-xl border border-slate-200 px-3 text-slate-500 hover:bg-rose-50 hover:text-rose-600 disabled:opacity-40"
                   title="Quitar línea"
                   aria-label={`Quitar línea ${index + 1}`}
                 >
@@ -411,9 +411,9 @@ export default function CokibaReceiptsSection({ invoices = [], obrasSociales = [
 
             <div className="rounded-2xl border border-slate-200 bg-white p-4">
               <dl className="space-y-1.5 text-sm">
-                <div className="flex justify-between"><dt className="font-bold text-slate-500">Bruto</dt><dd className="font-black text-slate-900">{formatCurrency(grossAmount)}</dd></div>
-                <div className="flex justify-between"><dt className="font-bold text-slate-500">− Descuentos</dt><dd className="font-black text-rose-700">{formatCurrency(totalDeductions)}</dd></div>
-                <div className="flex justify-between border-t border-slate-100 pt-1.5"><dt className="font-bold text-slate-500">Neto según recibo</dt><dd className="font-black text-slate-900">{formatCurrency(expectedNet)}</dd></div>
+                <div className="flex justify-between"><dt className="font-bold text-slate-600">Bruto</dt><dd className="font-black text-slate-900">{formatCurrency(grossAmount)}</dd></div>
+                <div className="flex justify-between"><dt className="font-bold text-slate-600">− Descuentos</dt><dd className="font-black text-rose-700">{formatCurrency(totalDeductions)}</dd></div>
+                <div className="flex justify-between border-t border-slate-100 pt-1.5"><dt className="font-bold text-slate-600">Neto según recibo</dt><dd className="font-black text-slate-900">{formatCurrency(expectedNet)}</dd></div>
               </dl>
               <label className="mt-3 block">
                 <span className={labelClassName}>Te depositaron</span>
@@ -453,9 +453,9 @@ export default function CokibaReceiptsSection({ invoices = [], obrasSociales = [
       )}
 
       {loading ? (
-        <p className="px-5 py-6 text-center text-sm font-semibold text-slate-400">Cargando recibos…</p>
+        <p className="px-5 py-6 text-center text-sm font-semibold text-slate-500">Cargando recibos…</p>
       ) : receipts.length === 0 ? (
-        <p className="px-5 py-6 text-center text-sm font-semibold text-slate-400">Todavía no cargaste recibos de COKIBA.</p>
+        <p className="px-5 py-6 text-center text-sm font-semibold text-slate-500">Todavía no cargaste recibos de COKIBA.</p>
       ) : (
         <ul className="divide-y divide-slate-100">
           {receipts.map((receipt) => (
@@ -464,11 +464,11 @@ export default function CokibaReceiptsSection({ invoices = [], obrasSociales = [
                 <div>
                   <p className="font-black text-slate-900">
                     Recibo {receipt.receiptNumber}
-                    <span className="ml-2 text-xs font-bold text-slate-400">
+                    <span className="ml-2 text-xs font-bold text-slate-500">
                       {formatDate(receipt.paymentDate)} · {accountLabels[receipt.account] || receipt.account}
                     </span>
                   </p>
-                  <p className="mt-0.5 text-sm font-semibold text-slate-500">
+                  <p className="mt-0.5 text-sm font-semibold text-slate-600">
                     Bruto {formatCurrency(receipt.grossAmount)} − descuentos {formatCurrency(receipt.totalDeductions)} ={' '}
                     <span className="font-black text-emerald-700">{formatCurrency(receipt.netAmount)}</span>
                     {!receipt.balanced && <span className="ml-2 font-black text-rose-600">· no cierra ({formatCurrency(receipt.difference)})</span>}
@@ -486,7 +486,7 @@ export default function CokibaReceiptsSection({ invoices = [], obrasSociales = [
                 {(receipt.lines || []).map((line) => (
                   <li key={line.id} className="rounded-lg bg-slate-50 px-2.5 py-1 text-xs font-bold text-slate-600">
                     {line.obraSocialName}
-                    {line.serviceMonth && <span className="text-slate-400"> · {formatMonth(line.serviceMonth)}</span>}
+                    {line.serviceMonth && <span className="text-slate-500"> · {formatMonth(line.serviceMonth)}</span>}
                     <span className="text-slate-900"> · {formatCurrency(line.grossAmount)}</span>
                     {line.invoice && <span className="text-teal-700"> · factura {line.invoice.invoiceNumber || line.invoice.payerName}</span>}
                   </li>
