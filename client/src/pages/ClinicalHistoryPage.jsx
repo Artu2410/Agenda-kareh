@@ -3,7 +3,7 @@ import { useParams, useNavigate, useLocation } from 'react-router-dom';
 import {
   Save, FileText, Eye, EyeOff, Trash2, AlertTriangle, PlusCircle,
   Loader, X, Upload, Camera, Printer, Calendar, CheckCircle2, ChevronLeft, Search, Maximize2, Receipt
-} from 'lucide-react';
+, Flag } from 'lucide-react';
 import api from '../services/api';
 import { getAuthenticatedFileUrl } from '../services/fileUrl';
 import toast from 'react-hot-toast';
@@ -889,7 +889,8 @@ const ClinicalHistoryPage = () => {
                         }}
                       />
                       {describeEntryAppointment(sessionCycles, entry.date) && (
-                        <span className="inline-flex w-fit rounded-xl bg-teal-50 px-3 py-1.5 text-xs font-black uppercase tracking-widest text-teal-700">
+                        <span className={`inline-flex w-fit items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-black uppercase tracking-widest ${describeEntryAppointment(sessionCycles, entry.date).kind === 'intake' ? 'bg-red-600 text-white' : 'bg-teal-50 text-teal-700'}`}>
+                          {describeEntryAppointment(sessionCycles, entry.date).kind === 'intake' && <Flag size={12} fill="currentColor" />}
                           Turno: {describeEntryAppointment(sessionCycles, entry.date).label}
                         </span>
                       )}

@@ -556,7 +556,7 @@ export default function PatientsPage() {
                     </td>
                     <td className="px-5 py-4">{renderPatientBadges(patient)}</td>
                     <td className="max-w-56 px-5 py-4 text-xs font-semibold text-slate-600">
-                      <p className="flex items-start gap-1.5"><MapPin size={13} className="mt-0.5 shrink-0 text-slate-500" /><span>{patient.address || 'Sin domicilio'}</span></p>
+                      <p className="flex items-start gap-1.5"><MapPin size={13} className="mt-0.5 shrink-0 text-slate-500" /><span>{[patient.address, patient.locality].filter(Boolean).join(' · ') || 'Sin domicilio'}</span></p>
                       <p className="mt-1 flex items-center gap-1.5"><Phone size={13} className="shrink-0 text-slate-500" />{patient.phone || 'Sin teléfono'}</p>
                     </td>
                     <td className="px-5 py-4">
@@ -625,7 +625,7 @@ export default function PatientsPage() {
                 </div>
 
                 <div className="mt-3 space-y-1 rounded-2xl bg-slate-50 px-3 py-2 text-xs font-semibold text-slate-600">
-                  <p className="flex items-start gap-1.5"><MapPin size={13} className="mt-0.5 shrink-0 text-slate-500" /><span>{patient.address || 'Sin domicilio'}</span></p>
+                  <p className="flex items-start gap-1.5"><MapPin size={13} className="mt-0.5 shrink-0 text-slate-500" /><span>{[patient.address, patient.locality].filter(Boolean).join(' · ') || 'Sin domicilio'}</span></p>
                   <p className="flex items-center gap-1.5"><Phone size={13} className="shrink-0 text-slate-500" />{patient.phone || 'Sin teléfono'}</p>
                 </div>
 

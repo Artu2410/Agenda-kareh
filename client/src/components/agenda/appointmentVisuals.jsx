@@ -183,7 +183,7 @@ export const buildAppointmentDailyPresentation = (appointment = {}) => {
     badges.push({
       key: 'first-session',
       label: 'INGRESO',
-      className: 'bg-rose-500 text-white',
+      className: 'bg-red-600 text-white',
       icon: <Flag size={8} fill="currentColor" />,
     });
   }

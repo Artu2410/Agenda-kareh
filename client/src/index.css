@@ -236,25 +236,25 @@ html.dark .custom-scrollbar { scrollbar-color: #334155 #0f172a; }
 /* Modo oscuro: cubrir TODOS los fondos claros (con opacidad o degradé) para que
    ningún texto claro quede sobre fondo claro. */
 html.dark [class*="bg-white"],
-html.dark [class*="bg-slate-50"], html.dark [class*="bg-slate-100"],
-html.dark [class*="bg-gray-50"], html.dark [class*="bg-gray-100"],
-html.dark [class*="bg-zinc-50"], html.dark [class*="bg-neutral-50"] { background-color: #111a2e; }
+html.dark [class~="bg-slate-50"], html.dark [class*="bg-slate-50/"], html.dark [class*="bg-slate-100"],
+html.dark [class~="bg-gray-50"], html.dark [class*="bg-gray-50/"], html.dark [class*="bg-gray-100"],
+html.dark [class~="bg-zinc-50"], html.dark [class*="bg-zinc-50/"], html.dark [class~="bg-neutral-50"], html.dark [class*="bg-neutral-50/"] { background-color: #111a2e; }
 html.dark [class*="bg-slate-200"], html.dark [class*="bg-gray-200"] { background-color: #1e293b; }
-html.dark [class*="bg-cyan-50"], html.dark [class*="bg-teal-50"], html.dark [class*="bg-emerald-50"],
-html.dark [class*="bg-green-50"], html.dark [class*="bg-sky-50"], html.dark [class*="bg-blue-50"],
-html.dark [class*="bg-indigo-50"], html.dark [class*="bg-violet-50"], html.dark [class*="bg-purple-50"],
-html.dark [class*="bg-amber-50"], html.dark [class*="bg-yellow-50"], html.dark [class*="bg-orange-50"],
-html.dark [class*="bg-red-50"], html.dark [class*="bg-rose-50"], html.dark [class*="bg-pink-50"] { background-color: #16233a; }
+html.dark [class~="bg-cyan-50"], html.dark [class*="bg-cyan-50/"], html.dark [class~="bg-teal-50"], html.dark [class*="bg-teal-50/"], html.dark [class~="bg-emerald-50"], html.dark [class*="bg-emerald-50/"],
+html.dark [class~="bg-green-50"], html.dark [class*="bg-green-50/"], html.dark [class~="bg-sky-50"], html.dark [class*="bg-sky-50/"], html.dark [class~="bg-blue-50"], html.dark [class*="bg-blue-50/"],
+html.dark [class~="bg-indigo-50"], html.dark [class*="bg-indigo-50/"], html.dark [class~="bg-violet-50"], html.dark [class*="bg-violet-50/"], html.dark [class~="bg-purple-50"], html.dark [class*="bg-purple-50/"],
+html.dark [class~="bg-amber-50"], html.dark [class*="bg-amber-50/"], html.dark [class~="bg-yellow-50"], html.dark [class*="bg-yellow-50/"], html.dark [class~="bg-orange-50"], html.dark [class*="bg-orange-50/"],
+html.dark [class~="bg-red-50"], html.dark [class*="bg-red-50/"], html.dark [class~="bg-rose-50"], html.dark [class*="bg-rose-50/"], html.dark [class~="bg-pink-50"], html.dark [class*="bg-pink-50/"] { background-color: #16233a; }
 html.dark [class*="bg-cyan-100"], html.dark [class*="bg-teal-100"], html.dark [class*="bg-emerald-100"],
 html.dark [class*="bg-green-100"], html.dark [class*="bg-sky-100"], html.dark [class*="bg-blue-100"],
 html.dark [class*="bg-indigo-100"], html.dark [class*="bg-violet-100"], html.dark [class*="bg-purple-100"],
 html.dark [class*="bg-amber-100"], html.dark [class*="bg-yellow-100"], html.dark [class*="bg-orange-100"],
 html.dark [class*="bg-red-100"], html.dark [class*="bg-rose-100"], html.dark [class*="bg-pink-100"] { background-color: #1c2b45; }
 /* Degradés claros: se reemplazan por fondo oscuro liso */
-html.dark [class*="from-white"], html.dark [class*="from-slate-50"], html.dark [class*="from-slate-100"],
-html.dark [class*="from-cyan-50"], html.dark [class*="from-teal-50"], html.dark [class*="from-emerald-50"],
-html.dark [class*="from-sky-50"], html.dark [class*="from-blue-50"], html.dark [class*="from-amber-50"],
-html.dark [class*="from-gray-50"] { background-image: none; background-color: #111a2e; }
+html.dark [class*="from-white"], html.dark [class~="from-slate-50"], html.dark [class*="from-slate-50/"], html.dark [class*="from-slate-100"],
+html.dark [class~="from-cyan-50"], html.dark [class*="from-cyan-50/"], html.dark [class~="from-teal-50"], html.dark [class*="from-teal-50/"], html.dark [class~="from-emerald-50"], html.dark [class*="from-emerald-50/"],
+html.dark [class~="from-sky-50"], html.dark [class*="from-sky-50/"], html.dark [class~="from-blue-50"], html.dark [class*="from-blue-50/"], html.dark [class~="from-amber-50"], html.dark [class*="from-amber-50/"],
+html.dark [class~="from-gray-50"], html.dark [class*="from-gray-50/"] { background-image: none; background-color: #111a2e; }
 /* Rayado de franjas bloqueadas de la agenda */
 html.dark [style*="repeating-linear-gradient"] { filter: brightness(0.35); }
 /* Textos de color oscuros (-700/-800/-900) se aclaran para leerse sobre oscuro */
@@ -265,3 +265,5 @@ html.dark [class*="text-red-7"], html.dark [class*="text-red-8"], html.dark [cla
 html.dark [class*="text-violet-7"], html.dark [class*="text-purple-7"] { color: #c4b5fd; }
 html.dark [class*="text-slate-4"], html.dark [class*="text-gray-4"] { color: #94a3b8; }
 html.dark thead, html.dark thead th { color: #cbd5e1; }
+html.dark [class*="bg-[#fff"], html.dark [class*="bg-[#fef"], html.dark [class*="bg-[#faf"] { background-color: #111a2e; border-color: #263449; }
+html.dark [contenteditable="true"] { color: #e2e8f0; }

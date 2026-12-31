@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Calendar as CalendarIcon, Printer, Loader2, Trash2, Pencil, Check, X, Flag, Plus, Banknote } from 'lucide-react';
 import { format } from 'date-fns';
 import { es } from 'date-fns/locale';
@@ -10,6 +10,7 @@ import AppointmentPatientRecord, {
   formLabelClass,
 } from './agenda/AppointmentPatientRecord';
 import IomaAffiliateBadge from './patients/IomaAffiliateBadge';
+import BulkSessionsForm from './agenda/BulkSessionsForm';
 import AppointmentCycleHistory, { SessionTokenField } from './agenda/AppointmentCycleHistory';
 import { useAppointmentForm } from '../hooks/useAppointmentForm';
 import { getCoverageLabel, isParticularCoverage } from '../utils/coverage';
@@ -138,6 +139,7 @@ const AppointmentModal = ({ isOpen, onClose, onSave, onDelete, onRefresh, select
     handleFutureAppointmentSave,
     handleCreateIndividualSession,
     handleGenerateAdditionalSessions,
+    handleCreateBulkSessions,
     handleOpenTicket,
     handlePrintModalClose,
     handlePatientDocumentUpload,
@@ -157,6 +159,7 @@ const AppointmentModal = ({ isOpen, onClose, onSave, onDelete, onRefresh, select
     appointment,
     professional,
   });
+  const [manualMode, setManualMode] = useState('bulk');
 
   if (!isOpen) return null;
 
@@ -699,7 +702,28 @@ const AppointmentModal = ({ isOpen, onClose, onSave, onDelete, onRefresh, select
 
           {isAddingManualSession && (
             <div className="mb-4 bg-teal-50/50 p-3 rounded-xl border border-teal-100 space-y-3 animate-in fade-in slide-in-from-top-2">
-              <p className="text-xs font-black text-teal-600 uppercase tracking-widest">Nueva sesión individual</p>
+              <div className="grid grid-cols-2 gap-1 rounded-xl bg-slate-100 p-1" role="group" aria-label="Cómo programar">
+                {[{ id: 'bulk', label: 'Varias sesiones' }, { id: 'single', label: 'Una sesión' }].map((mode) => (
+                  <button
+                    key={mode.id}
+                    type="button"
+                    aria-pressed={manualMode === mode.id}
+                    onClick={() => setManualMode(mode.id)}
+                    className={`min-h-10 rounded-lg text-xs font-black uppercase transition ${manualMode === mode.id ? 'bg-teal-600 text-white shadow' : 'text-slate-600'}`}
+                  >
+                    {mode.label}
+                  </button>
+                ))}
+              </div>
+              {manualMode === 'bulk' ? (
+                <BulkSessionsForm
+                  initialDate={manualDraft.date}
+                  initialTime={manualDraft.time}
+                  loading={loading}
+                  onSubmit={handleCreateBulkSessions}
+                  onCancel={() => setIsAddingManualSession(false)}
+                />
+              ) : (<>
               <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
                 <input
                   type="date"
@@ -731,6 +755,7 @@ const AppointmentModal = ({ isOpen, onClose, onSave, onDelete, onRefresh, select
                   Agendar
                 </button>
               </div>
+              </>)}
             </div>
           )}
           <div className="flex-1 overflow-y-auto space-y-2 pr-2 custom-scrollbar">
@@ -784,7 +809,7 @@ const AppointmentModal = ({ isOpen, onClose, onSave, onDelete, onRefresh, select
                     <>
                       <div className="min-w-0">
                         <p className="text-xs font-black uppercase tracking-widest text-slate-500">
-                          Sesión {apt.isFirstSession ? 1 : displaySessionNumber} {apt.isFirstSession && <span className="text-teal-600 ml-1 font-black">(Ingreso)</span>}
+                          Sesión {apt.isFirstSession ? 1 : displaySessionNumber} {apt.isFirstSession && <span className="ml-1 inline-flex items-center gap-1 rounded-full bg-red-600 px-2 py-0.5 text-xs font-black text-white"><Flag size={10} fill="currentColor" />INGRESO</span>}
                         </p>
                         <span className="text-xs font-bold text-slate-700">{format(new Date(apt.date), "dd 'de' MMMM", { locale: es })}</span>
                         {isEditMode && apt.id && (

@@ -434,6 +434,7 @@ describe('AppointmentModal · último turno, token y ciclos', () => {
     renderModal();
 
     fireEvent.click(await screen.findByTitle('Agregar sesión individual'));
+    fireEvent.click(screen.getByRole('button', { name: /^una sesión$/i }));
     fireEvent.click(screen.getByRole('button', { name: /^agendar$/i }));
 
     await waitFor(() => expect(createdPayload).not.toBeNull());

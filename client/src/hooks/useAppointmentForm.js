@@ -761,6 +761,42 @@ export const useAppointmentForm = ({
     }
   };
 
+  // Programa varias sesiones de una vez desde la columna de sesiones futuras:
+  // a partir de una fecha, en los días de la semana elegidos, a un mismo horario.
+  const handleCreateBulkSessions = async ({ date, time, days, count }) => {
+    const total = Number.parseInt(count, 10) || 0;
+    if (!date || !time || !days?.length || total <= 0) {
+      alert('Elegí fecha de inicio, horario, días y cantidad de sesiones.');
+      return false;
+    }
+
+    setLoading(true);
+    try {
+      await api.post('/appointments', {
+        patientId: appointment.patientId,
+        professionalId: appointment.professionalId || professional?.id,
+        date,
+        time,
+        diagnosis,
+        status: 'SCHEDULED',
+        documentsChecklist,
+        paidInAdvance: false,
+        sessionCount: total,
+        selectedDays: days,
+      });
+      await loadFutureAppointments();
+      await loadSessionCycles();
+      onRefresh?.();
+      setIsAddingManualSession(false);
+      return true;
+    } catch (error) {
+      alert(error.friendlyMessage || error.response?.data?.message || 'No se pudieron programar las sesiones.');
+      return false;
+    } finally {
+      setLoading(false);
+    }
+  };
+
   const handleGenerateAdditionalSessions = async () => {
     if (!selectedDays.length || sessionCount <= 0) {
       alert('Selecciona días y la cantidad de sesiones a generar.');
@@ -899,6 +935,7 @@ export const useAppointmentForm = ({
     handleFutureAppointmentSave,
     handleCreateIndividualSession,
     handleGenerateAdditionalSessions,
+    handleCreateBulkSessions,
     handleOpenTicket,
     handlePrintModalClose,
     handleAuthorizationFileUpload,
